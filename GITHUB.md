@@ -585,8 +585,15 @@ gh repo create REPO_NAME --private --source=. --remote=origin --push
 git branch -M main
 git remote add origin https://github.com/jjones3000/CUSTOM_TEXTBOOKS.git
 git remote -v
+git add .
+git status
+git commit -m "Initial commit."
 git push -u origin main
 ```
+
+`git add .` stages the project (respects `.gitignore`). `git status` is the check before you commit. **`git push` needs at least one local commit.** If you skip `add` / `commit`, Git says `src refspec main does not match any` and `git branch` prints nothing.
+
+If you already have commits, skip `add` / `commit` and only push.
 
 `-M` is explained in Option A. `-v` is verbose remotes ([section 3](#3-seeing-where-you-are-status-branch-repo-name)); `-u` sets upstream ([section 7](#7-pull)).
 
@@ -613,10 +620,13 @@ From inside the local repo, copy the remote URL from the repo page. Example: the
 git branch -M main
 git remote add origin https://github.com/jjones3000/CUSTOM_TEXTBOOKS.git
 git remote -v
+git add .
+git status
+git commit -m "Initial commit."
 git push -u origin main
 ```
 
-`-M` means “rename the current branch, even if `main` already exists.” Run it while you are on `master`, then the `git remote add` / `git push -u` lines.
+`-M` means “rename the current branch, even if `main` already exists.” Run it while you are on `master`, then the `git remote add` / `add` / `commit` / `git push -u` lines. If there is no commit yet, `git push -u origin main` fails with `src refspec main does not match any`.
 
 - `-M` — `--move --force` (first used in Option A)
 - `-v` — verbose: show remote URLs
@@ -1138,6 +1148,9 @@ Local repo → already-created empty remote:
 ```bash
 git branch -M main
 git remote add origin https://github.com/jjones3000/CUSTOM_TEXTBOOKS.git
+git add .
+git status
+git commit -m "Initial commit."
 git push -u origin main
 ```
 

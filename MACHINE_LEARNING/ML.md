@@ -182,32 +182,18 @@
 
 1. [What an embedding is](#what-an-embedding-is)
 2. [Fixed vs semantic (contextual)](#fixed-vs-semantic-contextual)
-
-   **Sparse / lexical**
-   3. [Sparse lexical methods](#sparse-lexical-methods)
-   4. [Bag-of-Words](#bag-of-words)
-   5. [TF-IDF](#tf-idf)
-
-   **Static (fixed) neural**
-   6. [Static (fixed) neural embeddings](#static-fixed-neural-embeddings) — Word2Vec, GloVe, fastText, Doc2Vec
-
-   **Contextual / sentence**
-   7. [Contextual and sentence embeddings](#contextual-and-sentence-embeddings) — ELMo, BERT, USE, SBERT, MiniLM
-
-   **Retrieval-tuned neural**
-   8. [Retrieval-oriented embedders](#retrieval-oriented-embedders) — BGE, E5, GTE, Qwen3, ColBERT, SPLADE
-
-   **Hosted APIs**
-   9. [Hosted / API embedding models](#hosted--api-embedding-models) — OpenAI, Voyage, Cohere, Gemini
-
-   **Libraries & infrastructure**
-   10. [Embedding libraries](#embedding-libraries) — scikit-learn, gensim, sentence-transformers, FlagEmbedding, HF
-   11. [Indexes (where vectors live)](#indexes-where-vectors-live) — NumPy, FAISS, Chroma, Qdrant, Pinecone
-
-   **Reference**
-   12. [Comparison of methods](#comparison-of-embedding-methods)
-   13. [In favor vs out of favor](#in-favor-vs-out-of-favor)
-   14. [How to choose an embedder](#how-to-choose-an-embedder)
+3. [Sparse lexical methods](#sparse-lexical-methods)
+4. [Bag-of-Words](#bag-of-words)
+5. [TF-IDF](#tf-idf)
+6. [Static (fixed) neural embeddings](#static-fixed-neural-embeddings) — Word2Vec, GloVe, fastText, Doc2Vec
+7. [Contextual and sentence embeddings](#contextual-and-sentence-embeddings) — ELMo, BERT, USE, SBERT, MiniLM
+8. [Retrieval-oriented embedders](#retrieval-oriented-embedders) — BGE, E5, GTE, Qwen3, ColBERT, SPLADE
+9. [Hosted / API embedding models](#hosted--api-embedding-models) — OpenAI, Voyage, Cohere, Gemini
+10. [Embedding libraries](#embedding-libraries) — scikit-learn, gensim, sentence-transformers, FlagEmbedding, HF
+11. [Indexes (where vectors live)](#indexes-where-vectors-live) — NumPy, FAISS, Chroma, Qdrant, Pinecone
+12. [Comparison of methods](#comparison-of-embedding-methods)
+13. [In favor vs out of favor](#in-favor-vs-out-of-favor)
+14. [How to choose an embedder](#how-to-choose-an-embedder)
 
 ### Agents and Protocols
 
