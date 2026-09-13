@@ -26,7 +26,9 @@
 9. [Softmax](#softmax)
 10. [Vectors, Distance, and Cosine Similarity](#vectors-distance-and-cosine-similarity)
 11. [Feature Scaling](#feature-scaling)
-12. [Overfitting and Generalization](#overfitting-and-generalization)
+12. [Feature Engineering](#feature-engineering)
+13. [Feature Selection](#feature-selection)
+14. [Overfitting and Generalization](#overfitting-and-generalization)
 
 ### The Python ML Stack
 
@@ -40,6 +42,105 @@
 8. [PyTorch](#pytorch)
 9. [Which Library When](#which-library-when)
 
+### Classification Models
+
+1. [Logistic Regression](#logistic-regression)
+2. [K-Nearest Neighbors (K-NN)](#k-nn)
+3. [Support Vector Machines (SVM)](#svm)
+4. [Naive Bayes](#naive-bayes)
+5. [Decision Tree Classification](#decision-tree-classification)
+6. [Random Forest Classification](#random-forest-classification)
+7. [Multiclass Classification](#multiclass-classification)
+
+### Regression Models
+
+1. [Multiple Linear Regression](#multiple-linear-regression)
+2. [Polynomial Regression](#polynomial-regression)
+3. [Support Vector Regression](#support-vector-regression)
+4. [Decision Tree Regression](#decision-tree-regression)
+5. [Random Forest Regression](#random-forest-regression)
+
+### Ensemble Models
+
+1. [What an ensemble is](#ensemble-models)
+2. [XGBoost](#xgboost)
+3. [LightGBM](#lightgbm)
+4. [XGBoost vs LightGBM](#xgboost-vs-lightgbm)
+
+### Clustering Models
+
+1. [K-Means Clustering](#k-means-clustering)
+2. [Hierarchical Clustering](#hierarchical-clustering)
+
+### Dimensionality Reduction
+
+1. [Principal Component Analysis (PCA)](#principal-component-analysis-pca)
+2. [Linear Discriminant Analysis (LDA)](#linear-discriminant-analysis-lda)
+
+### Reinforcement Learning
+
+1. Upper Confidence Bound (UCB)
+
+### Deep Learning
+
+1. [Shallow vs Wide vs Deep Networks](#shallow-vs-wide-vs-deep-networks)
+2. [Activation Functions](#activation-functions)
+3. [Step Functions](#step-functions)
+4. [Recurrent Neural Networks (RNNs)](#rnns)
+5. [Convolutional Neural Networks (CNNs)](#convolutional-neural-networks)
+6. [Generative Adversarial Networks (GANs)](#gans)
+7. [GAN vs two-persona LLM debate](#gan-vs-two-persona-llm-debate)
+
+#### Libraries (full pages under [The Python ML Stack](#the-python-ml-stack))
+
+8. [Deep Learning Libraries](#deep-learning-libraries)
+9. [NumPy](#numpy)
+10. [pandas](#pandas-and-dataframes)
+11. [matplotlib](#matplotlib)
+12. [scikit-learn](#scikit-learn)
+13. [Keras](#keras)
+14. [TensorFlow](#tensorflow)
+15. [PyTorch](#pytorch)
+16. [Which Library When](#which-library-when)
+
+### Language Models and Retrieval
+
+1. [NLP Overview](#nlp)
+2. [Bag-of-Words](#bag-of-words)
+3. [TF-IDF](#tf-idf)
+4. [Text Embeddings](#text-embeddings)
+5. BERT
+6. GPT-2
+7. [FlagEmbedding and BGE-M3](#flagembedding-and-bge-m3)
+8. [RAG](#rag)
+9. [GraphRAG](#graphrag)
+
+### Text Embeddings
+
+1. [What an embedding is](#what-an-embedding-is)
+2. [Fixed vs semantic (contextual)](#fixed-vs-semantic-contextual)
+3. [Sparse lexical methods](#sparse-lexical-methods)
+4. [Static (fixed) neural embeddings](#static-fixed-neural-embeddings)
+5. [Contextual and sentence embeddings](#contextual-and-sentence-embeddings)
+6. [Retrieval-oriented embedders](#retrieval-oriented-embedders)
+7. [Hosted / API embedding models](#hosted--api-embedding-models)
+8. [Embedding libraries](#embedding-libraries)
+9. [Indexes (where vectors live)](#indexes-where-vectors-live)
+10. [Comparison of methods](#comparison-of-embedding-methods)
+11. [In favor vs out of favor](#in-favor-vs-out-of-favor)
+12. [How to choose an embedder](#how-to-choose-an-embedder)
+
+### Agents and Protocols
+
+1. [AI Capability Levels (0–6)](#ai-capability-levels-06)
+2. [Agentic AI](#agentic-ai)
+3. [Multi-Agent Systems](#multi-agent-systems)
+4. [ReAct](#react)
+5. [Tool Calling](#tool-calling)
+6. [Chain-of-Thought (CoT)](#chain-of-thought-cot)
+7. [MCP (Model Context Protocol)](#mcp-model-context-protocol)
+8. [A2A (Agent-to-Agent)](#a2a-agent-to-agent)
+
 ### Evaluation Metrics
 
 #### Classification Metrics
@@ -49,6 +150,11 @@
 3. [Recall](#recall)
 4. [Precision–Recall Tradeoff](#precisionrecall-tradeoff)
 5. [F1 Score](#f1-score)
+
+#### Regression Metrics
+
+1. [Mean Squared Error (MSE)](#mean-squared-error-mse)
+2. [R-squared](#r-squared)
 
 #### Retrieval Metrics
 
@@ -91,6 +197,13 @@
 1. Pass@k
 2. Execution Success Rate
 
+#### RAGAS (**R**etrieval **A**ugmented **G**eneration **As**sessment)
+
+1. [Answer Correctness](#answer-correctness)
+2. [Context Precision](#context-precision)
+3. [Context Recall](#context-recall)
+4. [Context Relevancy](#context-relevancy)
+
 #### Agent Metrics
 
 1. [Tool Selection Accuracy](#tool-selection-accuracy)
@@ -126,13 +239,6 @@
 10. User Feedback Score
 11. Task Completion Rate
 
-#### RAGAS (**R**etrieval **A**ugmented **G**eneration **As**sessment)
-
-1. [Answer Correctness](#answer-correctness)
-2. [Context Precision](#context-precision)
-3. [Context Recall](#context-recall)
-4. [Context Relevancy](#context-relevancy)
-
 #### LangSmith Evaluators
 
 1. Hallucination Rate
@@ -140,92 +246,6 @@
 #### Amazon Bedrock and AgentCore
 
 1. Safety
-
-### Regression Models
-
-1. Multiple Linear Regression
-2. Polynomial Regression
-3. Support Vector Regression
-4. Decision Tree Regression
-5. Random Forest Regression
-
-### Classification Models
-
-1. [Logistic Regression](#logistic-regression)
-2. [K-Nearest Neighbors (K-NN)](#k-nn)
-3. [Support Vector Machines (SVM)](#svm)
-4. [Naive Bayes](#naive-bayes)
-5. [Decision Tree Classification](#decision-tree-classification)
-6. [Random Forest Classification](#random-forest-classification)
-7. [Multiclass Classification](#multiclass-classification)
-
-### Clustering Models
-
-1. [K-Means Clustering](#k-means-clustering)
-2. [Hierarchical Clustering](#hierarchical-clustering)
-
-### Reinforcement Learning
-
-1. Upper Confidence Bound (UCB)
-
-### Language Models and Retrieval
-
-1. [NLP Overview](#nlp)
-2. [Text Embeddings](#text-embeddings)
-3. BERT
-4. GPT-2
-5. [FlagEmbedding and BGE-M3](#flagembedding-and-bge-m3)
-6. [RAG](#rag)
-7. [GraphRAG](#graphrag)
-
-### Text Embeddings
-
-1. [What an embedding is](#what-an-embedding-is)
-2. [Fixed vs semantic (contextual)](#fixed-vs-semantic-contextual)
-3. [Sparse lexical methods](#sparse-lexical-methods)
-4. [Bag-of-Words](#bag-of-words)
-5. [TF-IDF](#tf-idf)
-6. [Static (fixed) neural embeddings](#static-fixed-neural-embeddings) — Word2Vec, GloVe, fastText, Doc2Vec
-7. [Contextual and sentence embeddings](#contextual-and-sentence-embeddings) — ELMo, BERT, USE, SBERT, MiniLM
-8. [Retrieval-oriented embedders](#retrieval-oriented-embedders) — BGE, E5, GTE, Qwen3, ColBERT, SPLADE
-9. [Hosted / API embedding models](#hosted--api-embedding-models) — OpenAI, Voyage, Cohere, Gemini
-10. [Embedding libraries](#embedding-libraries) — scikit-learn, gensim, sentence-transformers, FlagEmbedding, HF
-11. [Indexes (where vectors live)](#indexes-where-vectors-live) — NumPy, FAISS, Chroma, Qdrant, Pinecone
-12. [Comparison of methods](#comparison-of-embedding-methods)
-13. [In favor vs out of favor](#in-favor-vs-out-of-favor)
-14. [How to choose an embedder](#how-to-choose-an-embedder)
-
-### Agents and Protocols
-
-1. [AI Capability Levels (0–6)](#ai-capability-levels-06)
-2. [Agentic AI](#agentic-ai)
-3. [Multi-Agent Systems](#multi-agent-systems)
-4. [ReAct](#react)
-5. [Tool Calling](#tool-calling)
-6. [Chain-of-Thought (CoT)](#chain-of-thought-cot)
-7. [MCP (Model Context Protocol)](#mcp-model-context-protocol)
-8. [A2A (Agent-to-Agent)](#a2a-agent-to-agent)
-
-### Deep Learning
-
-1. [Activation Functions](#activation-functions)
-2. [Step Functions](#step-functions)
-3. [Recurrent Neural Networks (RNNs)](#rnns)
-4. [Convolutional Neural Networks (CNNs)](#convolutional-neural-networks)
-5. [Generative Adversarial Networks (GANs)](#gans)
-6. [GAN vs two-persona LLM debate](#gan-vs-two-persona-llm-debate)
-
-### Dimensionality Reduction
-
-1. Principal Component Analysis (PCA)
-2. Linear Discriminant Analysis (LDA)
-
-### Ensemble Models
-
-1. [What an ensemble is](#ensemble-models)
-2. [XGBoost](#xgboost)
-3. [LightGBM](#lightgbm)
-4. [XGBoost vs LightGBM](#xgboost-vs-lightgbm)
 
 ### Real World Use Cases
 
@@ -399,6 +419,7 @@ These pages are the **shared math and vocabulary** the rest of the notes use. Th
     surprise and training loss    →  entropy, cross entropy, loss
     how models actually learn     →  gradient descent, softmax
     “nearby” in feature space     →  vectors, distance, cosine, scaling
+    invent / keep columns         →  feature engineering, feature selection
     why train score ≠ real skill  →  overfitting, regularization
 ```
 
@@ -596,7 +617,7 @@ Same idea as in classical statistics: convert both variables to *z*-scores and a
 
 ### Why it matters in ML
 
-- Feature selection / multicollinearity checks (highly correlated features often carry redundant information).
+- [Feature selection](#feature-selection) / multicollinearity checks (highly correlated features often carry redundant information).
 - Interpreting relationships before modeling.
 - Still only captures **linear** association — nonlinear links can have *r* ≈ 0.
 
@@ -975,7 +996,7 @@ A **loss** (also **cost** or **objective**, up to a sign) is a number for “how
 
 Different tasks use different losses. Two you will see constantly:
 
-**Mean squared error (MSE)** — for **numbers** (regression):
+**Mean squared error (MSE)** — for **numbers** (regression). Same formula is also an [evaluation metric](#mean-squared-error-mse):
 
 ```text
     MSE  =  (1 / n)  Σ  (ŷᵢ − yᵢ)²
@@ -1305,6 +1326,156 @@ Ages 20, 30, 40. Mean = 30, SD ≈ 8.16 (population).
 
 Same people, now in “how many SDs from typical.” Mix these *z*s with similarly scaled lab values and K-NN / k-means will not ignore age just because labs are in the thousands.
 
+Scaling does **not** invent information. Creating or dropping columns is [feature engineering](#feature-engineering) and [feature selection](#feature-selection).
+
+---
+
+## Feature Engineering
+
+[← Back to Contents](#contents)
+
+### What it is
+
+**Feature engineering** is inventing **new columns** (or rewriting old ones) so the model can see a pattern that was buried in the raw fields.
+
+```text
+    Raw export          Engineered table
+    opened_at           hours_open, is_weekend, hour_of_day
+    short_description   n_words, has_allergy_term, [TF–IDF](#tf-idf) / [embedding](#text-embeddings)
+    urgency, impact     priority_score = urgency + impact
+```
+
+[Feature scaling](#feature-scaling) changes **units** (z-score, 0–1). Engineering changes **meaning**. [Feature selection](#feature-selection) then decides which of those columns to **keep**.
+
+| Kind | What you do | Example |
+| --- | --- | --- |
+| **Transform** | Log, clip, bin, rank one column | `log1p(n_words)` so a 2,000-word note does not dominate |
+| **Combine** | Arithmetic or a rule on several columns | `urgency + impact`; “high urgency **and** drug mentioned” |
+| **Datetime** | Pull parts or spans | hours since open, night shift, weekend |
+| **Categorical** | One-hot or a rare-level bucket | `assignment_group` → dummy columns |
+| **Text** | Counts, [bag-of-words](#bag-of-words), [TF–IDF](#tf-idf), [embeddings](#text-embeddings) | The short description is not a number until you make one |
+| **Domain** | A rule a clinician would write | “med + allergy keyword in the same note” |
+| **Polynomial** | Powers and products | *x*, *x*² — see [polynomial regression](#polynomial-regression) |
+
+**Plain English:** The annotator sees “P1 ticket, open 36 hours, note mentions warfarin and rash.” The spreadsheet may only have `urgency`, `opened_at`, and a blob of text. Engineering is turning that story into columns the model can multiply.
+
+**Leakage (the usual way this goes wrong):** a “feature” that is only known **after** the label, or that *is* the label in disguise.
+
+```text
+    Bad:   reviewed_by_safety_team   (almost the same as is_safety_signal)
+    Bad:   days_until_closed         (future — you do not have this at intake)
+    OK:    hours_open at prediction time
+    OK:    words in the short description
+```
+
+Fit any statistic used to *build* a column (IDF, embedding is frozen, median fill, one-hot vocabulary) on **train** only — same discipline as [scaling](#feature-scaling) and [overfitting](#overfitting-and-generalization). The keyboard is usually [pandas](#pandas-and-dataframes); sklearn `Pipeline` + custom transformers keep the same steps on val/test.
+
+**Deep learning does not erase this.** Pixels and raw tokens can skip a lot of hand features ([CNNs](#convolutional-neural-networks), Transformers). A **table** of tickets still needs engineered columns. A frozen [embedding](#embeddings-plus-a-neural-network) *is* feature engineering: the embedder maps text to numbers; you did not invent 768 columns by hand.
+
+### Why it matters in ML
+
+- Most tabular wins are better columns, not a deeper [net](#shallow-vs-wide-vs-deep-networks). Try engineering (and a [sklearn](#scikit-learn) / [XGBoost](#xgboost) baseline) before stacking `Dense` layers.  
+- Garbage in, garbage out: a perfect [loss](#loss-functions) cannot recover a signal you never put in `X`.  
+- The pandas page already does this in one line (`priority_score`). This page is the *idea*; that page is the *syntax*.
+
+### Easy example
+
+Same ServiceNow export, three new columns, then the usual 3-feature net becomes 6:
+
+```python
+df["priority_score"] = df["urgency"] + df["impact"]     # smaller = hotter
+df["n_words"] = df["short_description"].fillna("").str.split().str.len()
+df["mentions_drug"] = (
+    df["short_description"].fillna("").str.contains("warfarin|insulin", case=False)
+).astype(int)
+
+# Do not add: df["is_safety_signal"] into X  ← that is the label, not a feature
+```
+
+```text
+    Ticket:  "Possible warfarin rash, still taking the drug"
+    n_words = 8
+    mentions_drug = 1
+    priority_score = urgency + impact
+```
+
+A linear model can now use `mentions_drug` directly. Without that column it would have to rediscover the word from raw text (or you pass an [embedding](#text-embeddings) instead).
+
+---
+
+## Feature Selection
+
+[← Back to Contents](#contents)
+
+### What it is
+
+**Feature selection** is choosing a **subset** of columns and dropping the rest. You do it to cut noise, drop duplicates, shrink [overfitting](#overfitting-and-generalization), speed up [distance](#vectors-distance-and-cosine-similarity) models, and keep names a human can read.
+
+```text
+    Engineer  →  many candidate columns
+    Select    →  keep the useful ones (original names)
+    Scale     →  comparable units
+    Fit       →  [logistic](#logistic-regression) / tree / net
+```
+
+This is **not** the same as [PCA](#principal-component-analysis-pca) / [LDA](#linear-discriminant-analysis-lda). Those **mix** columns into new axes (`PC1`, `LD1`). Selection keeps `urgency`, `n_words`, … — you can still say which field mattered.
+
+Three families:
+
+| Family | How it chooses | Typical tools |
+| --- | --- | --- |
+| **Filter** | Score each column *without* (or before) the final model | [Correlation](#correlation) / multicollinearity; variance threshold; χ²; mutual information |
+| **Wrapper** | Try subsets; keep the set that helps a model on **validation** | Forward/backward add-a-column; `RFE` (recursive feature elimination) |
+| **Embedded** | The model **zeros or ranks** features while it fits | [L1](#regularization) logistic / SVM; [tree](#decision-tree-classification) / [forest](#random-forest-classification) / [XGBoost](#xgboost) importances |
+
+**Filter (plain version):** if two columns have *r* ≈ 0.98, one is often enough. If a column is almost constant, it cannot separate classes. Cheap; can miss a feature that only helps **in combination**.
+
+**Wrapper:** add columns one at a time (or strip them) and watch val [F1](#f1-score). Honest, slow, easy to overfit the *choice* of columns if you peek at test.
+
+**Embedded:** [L1](#regularization) drives some weights to **0** — that *is* selection. A forest’s importance ranking is a hint, not a proof; correlated features share credit.
+
+**Always on train (or via a Pipeline).** Picking “the top 10 columns” using the **test** set is leakage — you have already spent the test set on the shopping list. Same rule as [scaling](#feature-scaling).
+
+| Keep / drop | Why |
+| --- | --- |
+| Drop IDs, names, raw timestamps you already exploded | No signal, or leakage |
+| Drop a column that *is* the label | Cheating |
+| Drop one of two near-duplicate labs | [Correlation](#correlation) / multicollinearity |
+| Keep a weak column that clinicians insist on | Domain > a small val bump — document it |
+| Prefer selection over a huge [wide](#shallow-vs-wide-vs-deep-networks) layer on 80 rows | Fewer weights, clearer story |
+
+In Python: `sklearn.feature_selection` (`VarianceThreshold`, `SelectKBest`, `RFE`) and `LogisticRegression(penalty="l1")`. Trees expose `.feature_importances_`.
+
+### Why it matters in ML
+
+- Extra columns are extra [capacity](#overfitting-and-generalization). On a small annotated export, dropping junk beats adding [width](#shallow-vs-wide-vs-deep-networks).  
+- [Correlation](#correlation) already flagged this as a multicollinearity check; this page is the full menu.  
+- [Dimensionality reduction](#dimensionality-reduction) is the cousin that **rebuilds** the space; use it when you want 32 numbers from a 768-[embedding](#text-embeddings), not when you want to keep named ticket fields.
+
+### Easy example
+
+Four candidates, one is a leak, one is a twin:
+
+```text
+    urgency
+    impact
+    n_words
+    urgency_copy          ← r ≈ 1.0 with urgency   →  drop (filter)
+    reviewed_by_psq       ← almost the label       →  drop (leakage)
+```
+
+```python
+from sklearn.feature_selection import VarianceThreshold
+
+# after you have X_train as a DataFrame of candidates (no label column)
+X_train[["urgency", "impact", "n_words"]].corr()    # spot twins
+
+selector = VarianceThreshold(threshold=0.0)         # drop constants
+# X_keep = selector.fit_transform(X_train)          # fit on train only
+```
+
+A [logistic](#logistic-regression) with a small `C` and L1 is the embedded version: some coefficients go to 0; those features are out. Compare val [F1](#f1-score) **with** vs **without** `n_words` before you trust an importance bar chart.
+
 ---
 
 ## Overfitting and Generalization
@@ -1350,10 +1521,10 @@ You want both small; making the model more flexible usually cuts bias and raises
 | Idea | What you do |
 | --- | --- |
 | **L2** (weight decay) | Add λ Σ *w*² to the [loss](#loss-functions) — large weights cost extra |
-| **L1** | Add λ Σ \|*w*\| — can drive some weights to **0** (feature selection) |
+| **L1** | Add λ Σ \|*w*\| — can drive some weights to **0** ([feature selection](#feature-selection)) |
 | **Early stopping** | Stop [gradient descent](#gradient-descent) when **val** loss bottoms out, not train loss |
 | **Dropout** | In neural nets, randomly drop units during training so no single path can memorize |
-| **More data / simpler model** | Often the best regularizer: more examples, or a shallower tree / smaller net |
+| **More data / simpler model** | Often the best regularizer: more examples, or a shallower tree / [shallower or narrower net](#shallow-vs-wide-vs-deep-networks) |
 
 The λ (or an SVM’s *C*, which is a cousin) is a hyperparameter — tune it on **validation**, not test. In sklearn **logistic regression**, the knob is `C` and it is **upside down**: small `C` = strong penalty. [Decision trees](#decision-tree-classification) that overfit are often regularized by **max depth**, **min samples per leaf**, or by switching to a [forest](#random-forest-classification).
 
@@ -1385,7 +1556,7 @@ The tree found quirks of those twenty charts. The short rule captures a pattern 
 
 [← Back to Contents](#contents)
 
-The pages above are the **math**. These pages are the **keyboard**: the Python libraries almost every ML tutorial, notebook, and job posting assumes.
+The pages above are the **math**. These pages are the **keyboard**: the Python libraries almost every ML tutorial, notebook, and job posting assumes. For the same tools from the “I am training a net” angle, see [Deep Learning Libraries](#deep-learning-libraries).
 
 ```text
     ServiceNow incidents  →  Excel export
@@ -1615,7 +1786,7 @@ df.iloc[0, 0]                              # position-based: first row, first co
 df.loc[df["is_safety_signal"] == 1]        # only annotator-positive rows
 ```
 
-**A new column** (feature engineering in one line):
+**A new column** ([feature engineering](#feature-engineering) in one line):
 
 ```python
 df["priority_score"] = df["urgency"] + df["impact"]   # smaller = hotter ticket
@@ -1676,7 +1847,8 @@ The **short_description** text is still in the Excel file. This first model uses
 
 - This project starts with **`read_excel` → inspect annotator columns → clean → `X`, `y`**.  
 - Named columns prevent “which column was 7?” mistakes.  
-- Time spent here (missingness, leakage, unlabeled tickets mixed into train) saves more model-tuning time than any optimizer.
+- Time spent here (missingness, leakage, unlabeled tickets mixed into train) saves more model-tuning time than any optimizer.  
+- In a [deep-learning notebook](#deep-learning-libraries) pandas still comes first; the net never reads the Excel file itself.
 
 ### Easy example
 
@@ -1731,7 +1903,8 @@ When **validation** loss rises while train loss keeps falling, that is the [over
 ### Why it matters in ML
 
 - A plot catches unit errors, outliers, and separated classes faster than a metric table.  
-- Training curves are how you decide [early stopping](#overfitting-and-generalization).
+- Training curves are how you decide [early stopping](#overfitting-and-generalization).  
+- In a [deep-learning notebook](#deep-learning-libraries) this is how you *see* whether extra [width or depth](#shallow-vs-wide-vs-deep-networks) helped.
 
 ### Easy example
 
@@ -1868,7 +2041,8 @@ print(pipe.predict(new), pipe.predict_proba(new))
 
 - Default starting point for **tabular** problems (and a strong **baseline** even when you later use a net).  
 - Pipelines + `train_test_split` encode the anti-leakage rules from [overfitting](#overfitting-and-generalization).  
-- Metrics functions implement [accuracy](#accuracy), [precision](#precision), [recall](#recall), [F1](#f1-score).
+- Metrics functions implement [accuracy](#accuracy), [precision](#precision), [recall](#recall), [F1](#f1-score).  
+- Not a deep-learning engine — see [Deep Learning Libraries](#deep-learning-libraries) for where sklearn stops and [Keras](#keras) / [PyTorch](#pytorch) start.
 
 ### Easy example
 
@@ -2095,7 +2269,7 @@ After `fit`, the weights are no longer random. `predict` on a new row is the sam
 
 Today Keras usually arrives **inside TensorFlow** (`tensorflow.keras`). **Keras 3** can also use PyTorch or JAX as the engine. Beginners should start with `tensorflow.keras` unless a tutorial says otherwise.
 
-**Plain English:** scikit-learn’s `LogisticRegression` is one finished model. Keras is a box of Lego: an input, a hidden layer with [ReLU](#activation-functions), an output with [sigmoid](#softmax) or [softmax](#softmax). Same `fit` / `predict` feeling, but you choose the depth.
+**Plain English:** scikit-learn’s `LogisticRegression` is one finished model. Keras is a box of Lego: an input, a hidden layer with [ReLU](#activation-functions), an output with [sigmoid](#softmax) or [softmax](#softmax). Same `fit` / `predict` feeling, but you choose [width and depth](#shallow-vs-wide-vs-deep-networks).
 
 Reuse the 80-incident arrays from [scikit-learn](#scikit-learn) (or rebuild them from `read_excel`). Convert to NumPy:
 
@@ -2188,7 +2362,8 @@ multi.compile(
 
 - Fastest honest path from “I understand layers” to a trained net.  
 - `compile` is where you pick the [loss](#loss-functions) and optimizer — the same choices as the foundations pages.  
-- Production and research often *start* in Keras, then drop into raw TensorFlow or PyTorch when you need a custom loop.
+- Production and research often *start* in Keras, then drop into raw TensorFlow or PyTorch when you need a custom loop.  
+- How Keras sits next to pandas / sklearn / PyTorch: [Deep Learning Libraries](#deep-learning-libraries). How many layers to stack: [shallow vs wide vs deep](#shallow-vs-wide-vs-deep-networks).
 
 ### Easy example
 
@@ -2203,7 +2378,7 @@ logit.compile(optimizer="adam", loss="binary_crossentropy")
 # logit.fit(X_train_np, y_train_np)  — same API; fewer weights than the 8-unit network
 ```
 
-That *is* [logistic regression](#logistic-regression), written in Keras: “would an annotator mark this incident as a safety signal?” The hidden-layer version above is the step into [deep learning](#activation-functions).
+That *is* [logistic regression](#logistic-regression), written in Keras: “would an annotator mark this incident as a safety signal?” The hidden-layer version above is a [shallow net](#shallow-vs-wide-vs-deep-networks) — the first step into [deep learning](#activation-functions).
 
 ---
 
@@ -2255,7 +2430,8 @@ for step in range(3):
 
 - Default stack in many **production** Google-cloud / TF Serving shops.  
 - `tf.keras` is how you should write TensorFlow in 2.x.  
-- GradientTape is the “show your work” version of what [Keras](#keras) hides.
+- GradientTape is the “show your work” version of what [Keras](#keras) hides.  
+- Next to pandas / sklearn / PyTorch: [Deep Learning Libraries](#deep-learning-libraries).
 
 ### Easy example
 
@@ -2383,7 +2559,8 @@ net2.load_state_dict(torch.load("safety_signal.pt", weights_only=True))
 
 - Default for **research**, **Hugging Face**, and a huge share of GitHub model code.  
 - Writing the loop once makes [gradient descent](#gradient-descent) feel real — not a slogan.  
-- Same ideas as Keras (layers, ReLU, sigmoid, Adam, BCE); different spelling.
+- Same ideas as Keras (layers, ReLU, sigmoid, Adam, BCE); different spelling.  
+- Side-by-side with Keras / TensorFlow / sklearn: [Deep Learning Libraries](#deep-learning-libraries) and [Which Library When](#which-library-when).
 
 ### Easy example
 
@@ -2486,6 +2663,2784 @@ print("sklearn F1", f1_score(y_test, baseline.predict(X_test)))
 ```
 
 That is the whole beginner stack in one cell: annotated Excel → split → scale → model → [F1](#f1-score).
+
+---
+
+## Classification Models
+
+[← Back to Contents](#contents)
+
+**Classification** predicts a **discrete label** (spam / not spam, cat / dog / bird) from features.
+
+```text
+    Regression      →  predict a number (price, temperature)
+    Classification  →  predict a category (class)
+```
+
+Common algorithms below. Evaluate with [Accuracy](#accuracy), [Precision](#precision), [Recall](#recall), [F1 Score](#f1-score), etc. The usual Python home for these models is [scikit-learn](#scikit-learn); neural versions live in [Keras](#keras) / [PyTorch](#pytorch).
+
+---
+
+## Logistic Regression
+
+[← Back to Contents](#contents)
+
+### What it is
+
+**Logistic regression** is a linear classifier that outputs a **probability** between 0 and 1 using the sigmoid (logistic) function.
+
+```text
+    z  =  w · x + b          (linear score)
+    p  =  1 / (1 + e^(−z))   (probability of the positive class)
+
+    Predict class 1 if p ≥ 0.5 (threshold can be tuned)
+```
+
+Despite the name, it is used for **classification**, not regression. Training usually maximizes [likelihood](#probability-and-bayes-theorem) (or minimizes [log loss](#loss-functions) / [cross-entropy](#cross-entropy)).
+
+### Why it matters in ML
+
+- Strong, interpretable **baseline** (coefficients show feature influence).
+- Fast, works well when classes are roughly linearly separable.
+- Extends to more than two classes via [multiclass](#multiclass-classification) setups (one-vs-rest, [softmax](#softmax) / multinomial).
+- In Python: `sklearn.linear_model.LogisticRegression` — see [scikit-learn](#scikit-learn). A one-layer [Keras](#keras) net with sigmoid is the same model.
+
+### Easy example
+
+```text
+    Features:  hours studied, lectures attended
+    Label:     pass (1) or fail (0)
+
+    Model learns weights so more hours / attendance → higher p(pass)
+    Student with p = 0.82  →  predict pass
+```
+
+---
+
+## K-NN
+
+[← Back to Contents](#contents)
+
+### What it is
+
+**K-Nearest Neighbors (K-NN)** classifies a new point by looking at the **k closest** training examples (usually [Euclidean distance](#vectors-distance-and-cosine-similarity)) and taking a **majority vote** of their labels.
+
+**Plain English — the party:** You walk into a crowded room and want to guess whether a stranger is a **sports fan** or a **book person**. You don’t interview them. You just glance at the **3 people standing closest**.
+
+```text
+    k = 3 neighbors of the stranger:
+
+        sports   sports   books
+           \       |       /
+            \      |      /
+             →  majority = sports
+```
+
+Two sports, one books → you guess **sports**. That’s the whole algorithm. The stranger inherits the label of whoever they stand next to. “Closest” can mean physical distance, or **most similar** on other traits (age, job, zip code). No clever formula is learned — you store past examples and, at prediction time, ask “who is this most like?”
+
+The everyday saying *“you are the average of the five people you spend the most time with”* is K-NN in one sentence. *k* is how many neighbors you trust.
+
+**Why *k* matters:** *k* = 1 means you copy the single nearest person — one oddball neighbor can fool you. *k* too large means you start counting people across the room who have nothing in common with the stranger. A small odd number (3, 5, 7) is the usual compromise so there isn’t a tie.
+
+```text
+    1. Choose k (e.g. 3 or 5)
+    2. Find the k nearest training points to the query
+    3. Predict the most common class among those neighbors
+```
+
+No separate “training” phase beyond storing the data — it is a **lazy** learner. [Feature scaling](#feature-scaling) matters because distance is sensitive to units. (If one feature is income in dollars and another is age in years, income will dominate “closeness” unless you scale.)
+
+### Why it matters in ML
+
+- Simple intuition; good baseline for small/medium datasets.
+- Can model nonlinear boundaries.
+- Weaknesses: slow at prediction on large data, struggles in high dimensions, needs a sensible distance and *k*.
+
+### Easy example
+
+A fruit stand has labeled fruit plotted by **sweetness** and **crunch**. A mystery fruit lands in the middle:
+
+```text
+              crunch
+                ↑
+          apple •
+          apple •     ?   ← mystery fruit
+                orange •
+          apple •
+                orange •
+                ────────→ sweetness
+
+    k = 3 nearest:  apple, apple, orange
+    Vote → apple
+```
+
+Same idea for email: the 3 most similar past emails are spam, spam, not-spam → **spam**. For a number instead of a label (house price), average the neighbors’ values instead of voting.
+
+---
+
+## SVM
+
+[← Back to Contents](#contents)
+
+### What it is
+
+A **Support Vector Machine (SVM)** finds a decision boundary (a hyperplane) that separates classes with the **largest margin** — the widest gap between the boundary and the nearest points of each class (the **support vectors**).
+
+```text
+    Goal:  maximize margin while classifying training points correctly
+           (soft-margin SVMs allow a few mistakes via a penalty C —
+            a cousin of [regularization](#overfitting-and-generalization))
+```
+
+With a **kernel** (e.g. RBF), SVMs can separate data that is not linearly separable in the original feature space.
+
+### Why it matters in ML
+
+- Strong on medium-sized problems with clear margins; effective in high dimensions.
+- Choice of kernel and *C* matters a lot.
+- Less common as a default now than trees/boosting/neural nets on huge messy data, but still a core method to know.
+
+### Easy example
+
+```text
+    Points:  ○ ○ ○ | gap | ● ● ●
+                    ↑
+              SVM puts the boundary in the middle of the widest gap
+```
+
+---
+
+## Naive Bayes
+
+[← Back to Contents](#contents)
+
+### What it is
+
+**Naive Bayes** classifies using **[Bayes' theorem](#probability-and-bayes-theorem)**, with a “naive” assumption that features are **conditionally independent** given the class.
+
+```text
+                    P(class) × P(features | class)
+    P(class|features)  ∝  ─────────────────────────
+                              P(features)
+
+    “Naive”:  P(features | class) ≈ product of P(featureᵢ | class)
+```
+
+Common variants: **Gaussian** (continuous features), **Multinomial** / **Bernoulli** (counts or binary features — classic for text).
+
+### Why it matters in ML
+
+- Very fast; strong baseline for **text classification** (spam, sentiment) with [bag-of-words](#bag-of-words) / [TF–IDF](#tf-idf) features.
+- Works with little data; probabilities are easy to update.
+- Independence assumption is often false, but the classifier can still work well in practice.
+
+### Easy example
+
+```text
+    Email words:  "free", "winner", "money"
+    Spam prior high for those words historically
+    →  P(spam | words) > P(not-spam | words)  →  predict spam
+```
+
+---
+
+## Decision Tree Classification
+
+[← Back to Contents](#contents)
+
+### What it is
+
+A **decision tree** asks a sequence of **yes/no (or multiway) questions** about features until it reaches a leaf that predicts a class.
+
+```text
+    Example path:
+      hours_studied > 5?  → yes → lectures_attended > 10?  → yes → Pass
+                                                      → no  → Fail
+```
+
+Splits are chosen to make child nodes **purer** (more single-class), using criteria like **Gini impurity** or **entropy / information gain**.
+
+### Why it matters in ML
+
+- Easy to visualize and explain.
+- Handles mixed feature types; usually **no** need to [scale](#feature-scaling) features.
+- Single trees **[overfit](#overfitting-and-generalization)** easily — deep trees memorize noise. Prefer shallower trees or ensembles ([Random Forest](#random-forest-classification), [XGBoost](#xgboost), [LightGBM](#lightgbm)).
+
+### Easy example
+
+```text
+    Loan approval tree:
+
+      income > 50k?
+        ├─ yes → credit_score > 700? → yes: Approve / no: Review
+        └─ no  → Deny
+```
+
+---
+
+## Random Forest Classification
+
+[← Back to Contents](#contents)
+
+### What it is
+
+A **random forest** builds **many** decision trees on different bootstrap samples of the data, and often considers a **random subset of features** at each split. The forest predicts by **majority vote** (classification).
+
+```text
+    Tree 1 → spam
+    Tree 2 → spam
+    Tree 3 → not-spam
+    …
+    Vote   → spam
+```
+
+Averaging many noisy trees reduces variance compared to one deep tree.
+
+### Why it matters in ML
+
+- Strong off-the-shelf classifier; handles nonlinearities and feature interactions.
+- More robust to [overfitting](#overfitting-and-generalization) than a single tree.
+- Less interpretable than one tree; can be heavy in memory/speed vs a linear model.
+
+### Easy example
+
+```text
+    100 trees vote on “will this customer churn?”
+    72 say yes, 28 say no  →  predict churn
+```
+
+---
+
+## Multiclass Classification
+
+[← Back to Contents](#contents)
+
+### What it is
+
+**Multiclass** means more than two labels (e.g. cat / dog / bird), not just positive vs negative.
+
+Common strategies:
+
+| Approach | Idea |
+| -------- | ---- |
+| **One-vs-rest (OvR)** | Train one binary classifier per class vs all others; pick the strongest score |
+| **One-vs-one (OvO)** | Train a classifier for every pair of classes; majority vote |
+| **Native multiclass** | One model outputs scores for all classes (e.g. [softmax](#softmax) logistic regression, many trees/NNs) |
+
+```text
+    Binary:      spam / not-spam
+    Multiclass:  urgent / normal / spam / newsletter
+```
+
+**Multilabel** is different: one example can have **several** labels at once (e.g. a post tagged both “sports” and “finance”).
+
+### Why it matters in ML
+
+Most real tasks are multiclass. Metrics change slightly (macro/micro F1 per class). Confusions between similar classes (cat vs lynx) matter more than random errors.
+
+### Easy example
+
+```text
+    Image → model scores:  cat 0.10, dog 0.75, bird 0.15
+    Predict:  dog
+```
+
+---
+
+## Regression Models
+
+[← Back to Contents](#contents)
+
+**Regression** predicts a **number** (price, minutes of delay, length of stay, a risk score) from features. **Classification** predicts a **category**. Same feature table; different target.
+
+```text
+    Classification  →  Yes / Maybe / No
+    Regression      →  42 minutes, $1,200, glucose 86
+```
+
+Evaluate with error on the number, not [accuracy](#accuracy): **[MSE](#mean-squared-error-mse)** / **RMSE** / **MAE**, and **[R-squared](#r-squared)** for “how much of the spread did we explain.” Same MSE formula is also the usual [training loss](#loss-functions). In Python these models live in [scikit-learn](#scikit-learn) (`*Regressor` classes).
+
+This section is a first pass: what each model is, when to use it, one small example.
+
+---
+
+## Multiple Linear Regression
+
+[← Back to Contents](#contents)
+
+### What it is
+
+**Multiple linear regression** predicts a number as a **weighted sum** of several features, plus a bias.
+
+```text
+    ŷ  =  w₁x₁ + w₂x₂ + … + wₚxₚ + b
+```
+
+“Multiple” just means more than one *x*. One feature is simple linear regression. Training finds the weights that minimize squared error on the training rows (ordinary least squares).
+
+### Why it matters in ML
+
+- First model to try when the target is a number and you want **readable coefficients** (“each extra hour of delay adds ~3 minutes to length of stay”).
+- Fast. Needs [feature scaling](#feature-scaling) if you will compare coefficient sizes, or if you add [regularization](#regularization) later (`Ridge`, `Lasso`).
+- Assumes a straight-line relationship. Curves and sharp jumps need polynomial features, trees, or a net.
+- In Python: `sklearn.linear_model.LinearRegression`.
+
+### Easy example
+
+```text
+    Predict ticket open time (hours) from:
+        urgency (1–3),  number of comments,  assignment-group size
+
+    ŷ  =  2.0·urgency + 0.4·comments − 0.1·group_size + 1.5
+
+    urgency=2, comments=5, group=10  →  ŷ = 4 + 2 − 1 + 1.5 = 6.5 hours
+```
+
+---
+
+## Polynomial Regression
+
+[← Back to Contents](#contents)
+
+### What it is
+
+**Polynomial regression** is still linear regression, but you first **expand** the features into powers and products (`x`, `x²`, `x₁x₂`, …). The model is linear in those new columns, not in the raw *x*. That expansion is [feature engineering](#feature-engineering).
+
+```text
+    raw:     x
+    degree 2:  x,  x²
+    two inputs, degree 2:  x₁, x₂, x₁², x₂², x₁x₂
+
+    ŷ  =  w₁x + w₂x² + b     (one-feature curve)
+```
+
+In sklearn you build the extra columns with `PolynomialFeatures`, then fit `LinearRegression`.
+
+### Why it matters in ML
+
+- Fits a **curve** without switching to trees or a neural net.
+- Degree too high + few rows → [overfitting](#overfitting-and-generalization). Prefer degree 2, [regularization](#regularization), or more data.
+- Same evaluation as other regressors (MAE / RMSE on a held-out set).
+
+### Easy example
+
+```text
+    x = hours since a lab interface failed
+    y = backlog of unreviewed results
+
+    Linear:      backlog grows at a constant rate
+    Polynomial:  backlog accelerates (x²) after the first hour
+```
+
+```python
+from sklearn.preprocessing import PolynomialFeatures
+from sklearn.linear_model import LinearRegression
+from sklearn.pipeline import Pipeline
+
+pipe = Pipeline([
+    ("poly", PolynomialFeatures(degree=2, include_bias=False)),
+    ("lin", LinearRegression()),
+])
+# pipe.fit(X_train, y_train)
+```
+
+---
+
+## Support Vector Regression
+
+[← Back to Contents](#contents)
+
+### What it is
+
+**Support Vector Regression (SVR)** is the regression cousin of an [SVM](#svm). Instead of a margin between classes, you pick a tube of width `ε` (epsilon) around the predicted line. Errors **inside** the tube do not count. Errors **outside** are penalized. The model tries to keep the tube flat (small weights) while covering as many points as possible.
+
+```text
+    |y − ŷ|  ≤  ε     →  no penalty
+    |y − ŷ|  >  ε     →  pay for the leftover
+```
+
+A **kernel** (often RBF) lets the tube bend in the original feature space, same idea as a kernel SVM.
+
+### Why it matters in ML
+
+- Useful when you can tolerate small misses (`ε`) but want to limit large ones, and *n* is not huge.
+- Needs [feature scaling](#feature-scaling). Kernels can be slow on tens of thousands of rows.
+- In Python: `sklearn.svm.SVR`. Start with `LinearSVR` if you want a fast linear version.
+
+### Easy example
+
+```text
+    Predict length of stay (days).
+    ε = 0.5  →  being off by half a day is “close enough.”
+    A stay of 4.2 vs prediction 4.0 is inside the tube (no penalty).
+    A stay of 9 vs prediction 4 is outside; that point pulls the model.
+```
+
+---
+
+## Decision Tree Regression
+
+[← Back to Contents](#contents)
+
+### What it is
+
+A **regression tree** is the same flowchart as a [classification tree](#decision-tree-classification), but each leaf stores a **number** (usually the **mean** of the training rows that landed there), not a class vote.
+
+```text
+    if urgency ≥ 3:
+        if comments ≥ 8:  predict 14.0 hours
+        else:             predict 6.2 hours
+    else:
+        predict 2.1 hours
+```
+
+Splits are chosen to reduce error (variance / squared error) in the child nodes.
+
+### Why it matters in ML
+
+- Captures **jumps and interactions** without polynomial features.
+- No [feature scaling](#feature-scaling). Easy to read if you keep the tree short (`max_depth`).
+- A deep tree [overfits](#overfitting-and-generalization) — same fix as classification: cap depth, or use a [forest](#random-forest-regression).
+- In Python: `sklearn.tree.DecisionTreeRegressor`.
+
+### Easy example
+
+```text
+    Predict minutes until a printer ticket is resolved.
+
+    Leaf “pharmacy label printer + whole unit down”  →  180
+    Leaf “one workstation, other printers work”      →  25
+```
+
+---
+
+## Random Forest Regression
+
+[← Back to Contents](#contents)
+
+### What it is
+
+A **random forest regressor** is a [bagging](#ensemble-models) ensemble of regression trees: many trees on random row/column slices, then **average** their numbers (classification forests **vote**).
+
+```text
+    Tree 1 predicts 6.0
+    Tree 2 predicts 7.5
+    Tree 3 predicts 6.3
+    …
+    Forest  =  mean of the trees
+```
+
+### Why it matters in ML
+
+- Usually more accurate and stable than one tree. Still no scaling required.
+- Strong default on a spreadsheet when the target is a number and you do not need a single readable equation.
+- If you need more accuracy on the same table, try [XGBoost](#xgboost) / [LightGBM](#lightgbm) next (they also regress).
+- In Python: `sklearn.ensemble.RandomForestRegressor`.
+
+### Easy example
+
+```text
+    Predict cost per incident ($) from category, urgency, and hours open.
+    100 trees each output a dollar amount; the forest reports the average.
+```
+
+---
+
+## Ensemble Models
+
+[← Back to Contents](#contents)
+
+An **ensemble** combines many weaker models so the group is more accurate than any one of them. Two families show up constantly on tabular data:
+
+```text
+    Bagging   (parallel)   →  many trees on random slices of the data
+                              vote or average. Cuts variance.
+                              Example: [Random Forest](#random-forest-classification)
+
+    Boosting  (sequential) →  each new tree is trained on the leftovers
+                              (residuals / hard examples) of the ones before.
+                              Cuts bias. Examples: [XGBoost](#xgboost), [LightGBM](#lightgbm)
+```
+
+**Plain English:** a [decision tree](#decision-tree-classification) is a flowchart. One deep flowchart memorizes noise. A **forest** asks many independent flowcharts and takes a vote. **Boosting** is different: the second flowchart is written to fix the first flowchart’s mistakes, the third to fix what is still wrong, and so on. The final prediction is the **sum** of those corrections.
+
+```text
+    Start:   predict the average (or a prior)
+    Tree 1:  reduce the leftover error
+    Tree 2:  reduce what Tree 1 still missed
+    Tree 3:  reduce what Trees 1–2 still missed
+    …
+    Score  =  Tree1 + Tree2 + Tree3 + …
+```
+
+That sequential recipe is **gradient-boosted decision trees (GBDT)**. [XGBoost](#xgboost) and [LightGBM](#lightgbm) are the two libraries people actually ship for it. (CatBoost is a third sibling, strong when many columns are categorical; it is not covered as its own page here.)
+
+Boosted trees are the default on **spreadsheets** — mixed types, missing cells, nonlinear interactions — and they often beat a small neural net on that kind of data. They are **not** the default for raw text, images, or audio; those go to [embeddings](#text-embeddings) and [deep nets](#deep-learning).
+
+---
+
+## XGBoost
+
+[← Back to Contents](#contents)
+
+### What it is
+
+**XGBoost** (**eXtreme Gradient Boosting**, Chen & Guestrin, 2016) is a fast, regularized implementation of gradient-boosted trees. You feed it a table of features and a target (class or number). It grows a sequence of shallow trees; each tree is fit to the **gradient** of the [loss](#loss-functions) with respect to the current prediction (how to move the score to reduce error). XGBoost also uses the **second derivative** (Hessian) so each split is a better local guess than first-order boosting.
+
+```text
+    For each new tree:
+      1. Compute residual signal: first and second derivatives of the loss
+      2. Grow a tree that predicts that residual (level-wise, one depth at a time)
+      3. Shrink the tree’s contribution (learning rate η, often 0.01–0.3)
+      4. Add it to the ensemble
+    Stop at n_estimators, or earlier if a validation metric stops improving
+```
+
+**Why “extreme”:** engineering, not a new math family. Histogram binning, sparsity-aware splits (missing values have a default direction), optional GPU, and explicit **regularization** on tree complexity:
+
+```text
+    Objective  ≈  loss(y, ŷ)  +  Ω(trees)
+
+    Ω penalizes:  number of leaves (γ)  and  leaf weights (λ)
+    Also cap:     max_depth, min_child_weight, subsample, colsample_bytree
+```
+
+Those knobs are cousins of [regularization](#overfitting-and-generalization). A deep unregularized booster will memorize the training sheet.
+
+**Level-wise growth:** XGBoost prefers to expand every node at the current depth before going deeper. Trees stay more balanced than LightGBM’s leaf-wise default. That is slower per tree on huge data, and often more stable on small or medium tables.
+
+Common Python entry points:
+
+```python
+    # native
+    import xgboost as xgb
+    model = xgb.XGBClassifier(n_estimators=300, max_depth=6, learning_rate=0.1)
+    model.fit(X_train, y_train, eval_set=[(X_val, y_val)], verbose=False)
+
+    # or via scikit-learn wrappers / pipelines — see [scikit-learn](#scikit-learn)
+```
+
+`early_stopping_rounds` (or the newer `early_stopping` callback) watches a validation set and keeps the best iteration. Use it. A fixed 1000 trees with `learning_rate=0.3` is how people [overfit](#overfitting-and-generalization) a booster.
+
+### Why it matters in ML
+
+- Long-time **default winner** on Kaggle-style tabular problems and a common production choice for scoring, risk, churn, and length-of-stay models.
+- Handles missing values and mixed numeric / one-hot features without [scaling](#feature-scaling).
+- Feature-importance and SHAP-style explanations are mature (still not as clean as one [logistic](#logistic-regression) coefficient).
+- Heavier and more RAM-hungry than [LightGBM](#lightgbm) on very wide or very tall tables; still the safer first booster if the dataset is not huge.
+- In the [library map](#which-library-when): pick XGBoost (or LightGBM) before a [Keras](#keras) net when the input is a spreadsheet.
+
+### Easy example
+
+```text
+    Rows:     hospital encounters
+    Features: age, labs, prior admits, insurance, hour of arrival
+    Label:    30-day readmit (0/1)
+
+    Tree 1:  high prior admits → bump readmit score
+    Tree 2:  sees leftover errors — e.g. young + abnormal labs still missed
+    Tree 3:  fixes a night-arrival pocket Tree 2 under-scored
+    …
+
+    Final score = sum of trees  →  probability via logistic / [softmax](#softmax)
+    Threshold (see [precision–recall](#precisionrecall-tradeoff)) → alert or not
+```
+
+Same recipe for a number (length of stay, charge): change the [loss](#loss-functions) to squared or Huber error; the trees still add up.
+
+---
+
+## LightGBM
+
+[← Back to Contents](#contents)
+
+### What it is
+
+**LightGBM** (**Light Gradient Boosting Machine**, Ke et al., Microsoft, 2017) is another GBDT library with the same “sum of trees that fix leftovers” story as [XGBoost](#xgboost). The difference is **how it grows trees and how it samples the data**, so it is usually **faster and leaner** on large tables.
+
+Two design bets:
+
+**1. Leaf-wise (best-first) growth.** Instead of finishing a whole depth level, LightGBM keeps splitting the **current leaf that reduces loss the most**. Trees can get deep and skinny.
+
+```text
+    XGBoost (level-wise)          LightGBM (leaf-wise)
+
+          ■                             ■
+         / \                           / \
+        ■   ■                         ■   ■
+       / \ / \                       / \
+      ■  ■ ■  ■                     ■   ■
+                                   /
+                                  ■     ← keeps going down the best branch
+```
+
+That finds a good fit in fewer trees. On **small** data it also [overfits](#overfitting-and-generalization) faster; cap it with `num_leaves` (not just `max_depth`), `min_data_in_leaf`, and a lower learning rate.
+
+**2. Two speed tricks** (the original paper’s names):
+
+| Trick | What it does |
+| --- | --- |
+| **GOSS** (Gradient-based One-Side Sampling) | Keep rows with **large** gradients (the hard leftovers). Drop or downsample the easy rows. Focus compute where the model is still wrong. |
+| **EFB** (Exclusive Feature Bundling) | Many one-hot / sparse columns are almost never on at once. Bundle them into fewer features so histograms stay small. |
+
+It also bins continuous features into histograms (XGBoost can too). Native **categorical** splits are a LightGBM selling point: you can pass category columns without a huge one-hot explode.
+
+```python
+    import lightgbm as lgb
+    model = lgb.LGBMClassifier(
+        n_estimators=400,
+        num_leaves=31,          # 2^max_depth - 1 is a rough ceiling
+        learning_rate=0.05,
+        subsample=0.8,
+        colsample_bytree=0.8,
+    )
+    model.fit(X_train, y_train, eval_set=[(X_val, y_val)])
+```
+
+Same early-stopping habit as XGBoost. Same “do not trust train [accuracy](#accuracy)” habit as every other flexible model.
+
+### Why it matters in ML
+
+- Often the **fastest** GBDT on millions of rows; lower memory than a default XGBoost run.
+- Strong default when you have many sparse / categorical columns.
+- Leaf-wise growth + large `num_leaves` will silently memorize a small Excel export — tune as if it were a deep tree.
+- Same job as XGBoost: tabular classify / regress. Same non-job: raw pixels or raw notes (use [CNNs](#convolutional-neural-networks) / [embeddings](#text-embeddings) first).
+- Interchangeable with XGBoost in a [scikit-learn](#scikit-learn) comparison: fit both, keep the one that wins on a held-out [F1](#f1-score) / [PR](#precisionrecall-tradeoff) / RMSE.
+
+### Easy example
+
+```text
+    Rows:     2 million ticket / claim lines
+    Features: 40 numeric + 20 high-cardinality categoricals (office, code, vendor)
+    Label:    fraud / not
+
+    LightGBM:
+      - bins the numeric columns
+      - bundles rare exclusive categoricals (EFB)
+      - down-weights easy “obviously fine” rows (GOSS)
+      - leaf-wise trees chase the remaining hard fraud pockets
+
+    Result:  minutes on a laptop, not hours; score every new claim in milliseconds
+```
+
+If the same table were 8,000 rows, XGBoost with a modest `max_depth` is often the calmer first try.
+
+---
+
+## XGBoost vs LightGBM
+
+[← Back to Contents](#contents)
+
+Both are **gradient-boosted trees**. They solve the same problem. Pick on **data size, speed, and how much you will tune**, not on brand loyalty.
+
+| | **[XGBoost](#xgboost)** | **[LightGBM](#lightgbm)** |
+| --- | --- | --- |
+| **Grew out of** | Chen & Guestrin 2016; “extreme” regularized GBDT | Microsoft 2017; histogram + sampling GBDT |
+| **Tree growth** | Level-wise (balanced-ish) | Leaf-wise (best leaf first) |
+| **Typical speed / RAM** | Slower, heavier on huge tables | Faster, leaner on huge tables |
+| **Small / medium data** | Often the stabler default | Easy to overfit if `num_leaves` is large |
+| **Categoricals** | Usually one-hot or encode first | Native categorical splits |
+| **Missing values** | Learned default direction | Learned default direction |
+| **Need [feature scaling](#feature-scaling)?** | No | No |
+| **API** | `xgboost` (+ sklearn wrapper) | `lightgbm` (+ sklearn wrapper) |
+| **Status (2026)** | **In favor** as a tabular default | **In favor** as the large-data / low-latency GBDT |
+
+**Rule of thumb**
+
+```text
+    Spreadsheet, < ~100k rows, first booster     →  XGBoost
+    Tall/wide table, need it tonight, many cats  →  LightGBM
+    Unsure                                       →  train both with early stopping;
+                                                    keep the winner on a validation set
+    Raw text / images                            →  neither; see [embeddings](#text-embeddings)
+                                                    and [deep learning](#deep-learning)
+```
+
+**Shared gotchas (both libraries):** leakage from future columns, target encoding fit on the whole file, no early stopping, treating the booster as a black box with no calibration check, and comparing train scores to a [logistic](#logistic-regression) baseline’s test scores. Always beat a linear / [random forest](#random-forest-classification) baseline on the **same** split before celebrating.
+
+A third sibling, **CatBoost**, is worth comparing when almost every column is a category and you do not want to hand-encode. The mental model is still “sum of trees that fix leftovers.”
+
+---
+
+## Clustering Models
+
+[← Back to Contents](#contents)
+
+**Clustering** is **unsupervised**: group similar points together **without** class labels. You discover structure; you don’t predict a known category.
+
+```text
+    Classification  →  labels given (spam / not spam)
+    Clustering      →  no labels; find natural groups
+```
+
+---
+
+## K-Means Clustering
+
+[← Back to Contents](#contents)
+
+### What it is
+
+**K-means** partitions data into **k** clusters by iteratively updating cluster centers (**centroids**).
+
+```text
+    1. Choose k and initial centroids
+    2. Assign each point to the nearest centroid
+    3. Move each centroid to the mean of its assigned points
+    4. Repeat 2–3 until assignments stabilize (or max iterations)
+```
+
+It minimizes within-cluster variance (points close to their centroid). You must pick **k**; results depend on initialization (k-means++ helps).
+
+### Why it matters in ML
+
+- Fast, scalable baseline for customer segments, image compression, topic-ish grouping of embeddings, etc.
+- Assumes roughly **spherical**, similarly sized clusters; struggles with odd shapes and outliers.
+- Scale features first — [distance](#vectors-distance-and-cosine-similarity)-based, so [feature scaling](#feature-scaling) matters.
+
+### Easy example
+
+```text
+    Customers by (annual spend, visit frequency), k = 3
+
+    Cluster A:  high spend, frequent   →  “VIPs”
+    Cluster B:  low spend, rare        →  “occasional”
+    Cluster C:  mid spend, frequent    →  “regulars”
+```
+
+---
+
+## Hierarchical Clustering
+
+[← Back to Contents](#contents)
+
+### What it is
+
+**Hierarchical clustering** builds a **tree of clusters** (a **dendrogram**), not a single flat partition.
+
+Two directions:
+
+| Type | Idea |
+| ---- | ---- |
+| **Agglomerative** (common) | Start with each point alone; repeatedly merge the closest clusters |
+| **Divisive** | Start with one big cluster; repeatedly split |
+
+“Closest” depends on a **linkage** rule (single, complete, average, Ward, …). Cut the dendrogram at a height to get a chosen number of clusters.
+
+```text
+    Dendrogram (sketch):
+
+      merge late  ─┬─  big groups
+                   │
+      merge early ─┴─  tiny groups / individual points
+```
+
+### Why it matters in ML
+
+- No need to fix *k* up front — inspect the tree and cut later.
+- Useful for taxonomy-style structure (species, document hierarchies).
+- Agglomerative clustering is typically **O(n²)** memory/time — harder on very large *n* than k-means.
+
+### Easy example
+
+```text
+    Animals by features:
+      first merge:  wolf + dog          (very similar)
+      later merge:  (wolf,dog) + cat    (all mammals)
+      later still:  + eagle             (all animals)
+
+    Cut high  →  few coarse clusters
+    Cut low   →  many fine clusters
+```
+
+---
+
+## Dimensionality Reduction
+
+[← Back to Contents](#contents)
+
+**Dimensionality reduction** turns many columns into **fewer** while keeping most of the useful structure. You do it to plot data, speed up [distance](#vectors-distance-and-cosine-similarity) models, or drop redundant (highly [correlated](#correlation)) features. That is different from [feature selection](#feature-selection), which **keeps original column names** instead of mixing them into new axes.
+
+```text
+    768 embedding numbers  →  PCA  →  32 numbers  →  [k-NN](#k-nn) / plot / [k-means](#k-means-clustering)
+```
+
+Two common linear methods:
+
+| Method | Uses labels? | What it keeps |
+| --- | --- | --- |
+| [PCA](#principal-component-analysis-pca) | No | Directions of most **variance** |
+| [LDA](#linear-discriminant-analysis-lda) | Yes | Directions that **separate classes** |
+
+[Feature scaling](#feature-scaling) first for PCA (and usually LDA). In Python: `sklearn.decomposition.PCA`, `sklearn.discriminant_analysis.LinearDiscriminantAnalysis`.
+
+---
+
+## Principal Component Analysis (PCA)
+
+[← Back to Contents](#contents)
+
+### What it is
+
+**PCA** finds new axes (**principal components**) that are uncorrelated and ordered by how much [variance](#mean-variance-and-standard-deviation) they explain. You keep the first *k* and drop the rest. Each new axis is a linear combination of the original columns.
+
+```text
+    Original:  x₁, x₂, …, xₚ     (p columns, often correlated)
+
+    PC1  =  a₁x₁ + a₂x₂ + …     ←  direction of most spread
+    PC2  =  …                   ←  next most spread, at right angles to PC1
+    …
+
+    Keep PC1…PCk,  k ≪ p
+```
+
+It does **not** use class labels. A direction can have huge variance and still be useless for Yes vs No.
+
+### Why it matters in ML
+
+- Standard first try to shrink a wide table or an [embedding](#text-embeddings) before [k-NN](#k-nn), [k-means](#k-means-clustering), or a plot (2–3 PCs).
+- Drops noise if later PCs are mostly jitter. Does not fix a bad feature set.
+- Inverse: you can project back (approximate reconstruction). Reconstruction error tells you how much you threw away.
+- In Python: `sklearn.decomposition.PCA(n_components=k)`. Fit on **train** only, then `transform` val/test.
+
+### Easy example
+
+```text
+    Two labs that move together:  sodium,  related panel value.
+    PC1 ≈ “how high is this pair” (most of the spread).
+    PC2 ≈ the leftover disagreement (often small).
+
+    Plot PC1 vs PC2; or keep PC1 only as a single “lab axis.”
+```
+
+```python
+from sklearn.decomposition import PCA
+from sklearn.preprocessing import StandardScaler
+from sklearn.pipeline import Pipeline
+
+pipe = Pipeline([
+    ("scale", StandardScaler()),
+    ("pca", PCA(n_components=2)),
+])
+# Z_train = pipe.fit_transform(X_train)
+# Z_test  = pipe.transform(X_test)
+```
+
+---
+
+## Linear Discriminant Analysis (LDA)
+
+[← Back to Contents](#contents)
+
+### What it is
+
+**Linear Discriminant Analysis (LDA)** also finds a small set of linear axes, but it **uses the labels**. It looks for directions where **classes are far apart** and **points in the same class are tight**.
+
+```text
+    PCA:  stretch along the cloud’s longest side
+    LDA:  stretch along the side that best separates Yes from No
+```
+
+For *C* classes you get at most *C − 1* useful LDA axes (two classes → one line). Those axes can be used as features for a simple classifier, or LDA itself predicts the class (it is also a linear classifier).
+
+### Why it matters in ML
+
+- Use when you **have labels** and want a tiny, class-aware projection (plot Yes vs No in 1–2-D, or shrink features before [logistic](#logistic-regression) / [k-NN](#k-nn)).
+- Assumes roughly Gaussian class clouds and similar covariance. Odd shapes or tiny classes weaken it.
+- In Python: `sklearn.discriminant_analysis.LinearDiscriminantAnalysis`. Fit on train features **and** labels.
+
+### Easy example
+
+```text
+    Features:  urgency, n_words, hours_open
+    Label:     Evidence Present Yes / No
+
+    LDA finds one axis:  “this mix of the three looks like Yes.”
+    New ticket → position on that axis → class or a 1-D feature.
+```
+
+---
+
+## Deep Learning
+
+[← Back to Contents](#contents)
+
+Neural-net building blocks used inside language, image, and sequence models. Start with [how nets are shaped](#shallow-vs-wide-vs-deep-networks) (shallow / wide / deep), then [Activation Functions](#activation-functions); later pages assume both.
+
+The **code** for those ideas is not a new set of libraries — it is the same stack as [The Python ML Stack](#the-python-ml-stack). [Deep Learning Libraries](#deep-learning-libraries) is the map of how pandas, scikit-learn, Keras, TensorFlow, and PyTorch show up in a net-training notebook.
+
+---
+
+## Shallow vs Wide vs Deep Networks
+
+[← Back to Contents](#contents)
+
+### What it is
+
+A feedforward net has two size knobs:
+
+| Knob | Meaning | What you type in [Keras](#keras) |
+| --- | --- | --- |
+| **Depth** | How many layers of computation, especially **hidden** layers | How many `Dense(...)` blocks you stack |
+| **Width** | How many units sit in a layer | The `8` in `Dense(8, ...)` |
+
+**Hidden** means “not the input and not the output.” [Logistic regression](#logistic-regression) is a net with **zero** hidden layers: one `Dense(1, activation="sigmoid")`. The tiny Keras example on this page is **one** hidden layer of 8 units. That is already a neural net; it is not “deep” yet.
+
+```text
+    Shallow + narrow              Shallow + wide
+    x → [ 8 ] → y                 x → [ 256 ] → y
+
+    Deep + narrow                 Deep + wide
+    x → [16]→[16]→[16] → y        x → [256]→[256]→[256] → y
+```
+
+| Word | Working definition | Typical picture |
+| --- | --- | --- |
+| **Shallow** | 0–1 hidden layers (sometimes “a few”) | The [Keras](#keras) safety-signal net; a perceptron / [step](#step-functions) |
+| **Wide** | Many units **in** a layer | `Dense(256)` instead of `Dense(8)` |
+| **Deep** | Many hidden layers stacked | [CNNs](#convolutional-neural-networks) for images; Transformers for text |
+
+People say “deep learning” for the *field* (see [Deep learning boom](#deep-learning-boom-2010s)). A **deep network** is the narrower claim: the *architecture* has many layers.
+
+**Why depth is not automatic.** Without a nonlinear [activation](#activation-functions), stacked layers collapse to **one** linear map — extra depth does nothing. With ReLU / tanh / GELU, each layer can reshape the space, and a stack can build **features of features**.
+
+**Universal approximation (plain version):** one hidden layer, **wide enough**, with a nonlinearity, can approximate almost any reasonable function. So you do not *need* depth in theory. In practice a **deep** net often learns the same job with **fewer weights**, because each layer reuses a simpler transformation. A [CNN](#convolutional-neural-networks) is the textbook case: early layers ≈ edges, later layers ≈ parts, then objects — that hierarchy *is* depth.
+
+**Why width helps / hurts.** Extra units at the **same** layer look at the input in parallel (more patterns at one level of abstraction). A wide layer is often easier to train than an equally bulky deep stack: the [gradient](#gradient-descent) path is shorter. Cost: a `Dense` layer has about *(inputs × units) + units* weights, so width blows up memory and [overfit](#overfitting-and-generalization) risk on small tables.
+
+**Why depth helps / hurts.** Depth is a bias toward **composition** (good for images, speech, language). Cost: gradients can **vanish** or explode as they travel backward through many layers — the reason hidden layers switched from [step](#step-functions) / saturated sigmoid to [ReLU](#activation-functions), and why [CNNs](#convolutional-neural-networks) grew **residual** (skip) connections. Capacity still scales with depth × width; more layers on 80 labeled rows is usually worse, not “more AI.”
+
+Same parameter budget, two shapes:
+
+```text
+    Wide + shallow     one big mix of the raw inputs
+    Narrow + deep      successive refinements of the last layer’s features
+```
+
+Neither wins always. On a **small table** (urgency, impact, word count), start [shallow](#keras) or even at [logistic regression](#logistic-regression). On **pixels**, a giant shallow `Dense` on every pixel is the wrong inductive bias — use a [CNN](#convolutional-neural-networks). On **text**, modern models are both wide *and* deep (and not plain `Dense` stacks — [Transformers](#generative-ai-and-agents-2017today)).
+
+The first course notebook is shallow and narrow: 2 inputs → `Dense(4, tanh)` → `Dense(1, sigmoid)`. The [embeddings + net](#embeddings-plus-a-neural-network) sketch is still **shallow**, just **wider** (`Dense(64)` on a frozen vector).
+
+### Why it matters in ML
+
+- First architecture question after “do I even need a net?” Width and depth are how you spend [capacity](#overfitting-and-generalization).  
+- “Deep learning” in the course title does not mean “add layers until it works.” On tabular tickets, a shallower model plus [regularization](#regularization) is often the better regularizer.  
+- Trainability ([activations](#activation-functions), [gradient descent](#gradient-descent)) and **hierarchy** ([CNNs](#convolutional-neural-networks), [RNNs](#rnns)) are why depth became the default for perception and language — not because shallow nets are theoretically weak.  
+- In code you pick both knobs every time you write `Sequential` — see [Keras](#keras) and [PyTorch](#pytorch).
+
+### Easy example
+
+Four nets on the same 3-feature safety-signal task. Count only trainable weights:
+
+```text
+    A. Logistic (0 hidden)     3×1 + 1           =    4
+    B. Shallow, narrow         3×8+8 + 8×1+1     =   41     ← Keras page default
+    C. Shallow, wide           3×64+64 + 64×1+1  =  257
+    D. Deep, narrow            3×8+8 + 8×8+8 + 8×1+1 = 113
+```
+
+```python
+from tensorflow import keras
+from tensorflow.keras import layers
+
+# A — logistic regression as a net
+shallowest = keras.Sequential([
+    layers.Input(shape=(3,)),
+    layers.Dense(1, activation="sigmoid"),
+])
+
+# B — one hidden layer, 8 units (shallow + narrow)
+shallow_narrow = keras.Sequential([
+    layers.Input(shape=(3,)),
+    layers.Dense(8, activation="relu"),
+    layers.Dense(1, activation="sigmoid"),
+])
+
+# C — still one hidden layer, more units (shallow + wide)
+shallow_wide = keras.Sequential([
+    layers.Input(shape=(3,)),
+    layers.Dense(64, activation="relu"),
+    layers.Dense(1, activation="sigmoid"),
+])
+
+# D — two hidden layers, 8 units each (deeper, still narrow)
+deep_narrow = keras.Sequential([
+    layers.Input(shape=(3,)),
+    layers.Dense(8, activation="relu"),
+    layers.Dense(8, activation="relu"),
+    layers.Dense(1, activation="sigmoid"),
+])
+```
+
+On ~80 labeled incidents, **A** or **B** is the honest first try. **C** and **D** fit the training sheet more easily and [overfit](#overfitting-and-generalization) unless you have more labels, [dropout](#regularization) / early stopping, and a frozen test set. Watch `val_loss` the same way the [Keras](#keras) page does.
+
+| Situation | Bias toward |
+| --- | --- |
+| Few rows, few numeric columns | Shallow (or no hidden layer) |
+| Frozen [embedding](#text-embeddings), modest labels | Shallow, moderate width — [this sketch](#embeddings-plus-a-neural-network) |
+| Images / spectrograms | Deep, usually a [CNN](#convolutional-neural-networks) (not a wider `Dense`) |
+| Sequences / language | Deep ([RNN](#rnns) historically; Transformer now) |
+| Train loss high, val loss high | Underfit — try a bit more width **or** one more layer, then stop |
+| Train loss tiny, val loss rising | Overfit — narrower, shallower, or more [regularization](#regularization) |
+
+---
+
+## Activation Functions
+
+[← Back to Contents](#contents)
+
+### What it is
+
+An **activation function** is a nonlinear function applied to a neuron’s weighted sum so the network can learn **curves and combinations**, not just straight lines.
+
+```text
+    z  =  w · x + b          (linear score)
+    a  =  f(z)               (activation)
+```
+
+- **z** — pre-activation (weighted sum + bias)  
+- **f** — activation function  
+- **a** — output passed to the next layer (or to the loss head)
+
+Without nonlinearity, stacking layers still collapses to one big linear map — useless for most real tasks. That is why [depth](#shallow-vs-wide-vs-deep-networks) only counts once hidden layers have an activation.
+
+| Activation | Formula (typical) | Notes |
+| --- | --- | --- |
+| **Sigmoid** | *σ(z) = 1 / (1 + e^(−z))* | Outputs ~(0, 1); classic for binary probs; can **saturate** (tiny gradients) |
+| **Tanh** | *tanh(z)* | Outputs ~(-1, 1); zero-centered; can still saturate |
+| **ReLU** | *max(0, z)* | Default in many CNNs/MLPs; fast; “dying ReLU” if many units stuck at 0 |
+| **Leaky ReLU / GELU / SiLU** | variants of ReLU-ish smooth/leaky forms | Common in modern nets and Transformers |
+| **Softmax** | *e^(zᵢ) / Σ e^(zⱼ)* over classes | Turns a vector of scores into a **probability distribution** |
+
+**Practical example:** A spam model’s last layer might use **sigmoid** (one spam probability). An ImageNet classifier’s last layer uses **Softmax** over 1000 class scores. Hidden layers often use **ReLU** or **GELU**.
+
+### Why it matters in ML
+
+- Choice of *f* affects **trainability** (vanishing gradients), **speed**, and **output type** (prob vs unbounded score).  
+- Hidden-layer activations create the network’s representational power; output activations must match the [loss](#loss-functions) (sigmoid / [softmax](#softmax) + [CE](#cross-entropy) is the usual pair).  
+- In code: `activation="relu"` in [Keras](#keras), `torch.relu` in [PyTorch](#pytorch).  
+- See also [Step Functions](#step-functions) — a historical / conceptual ancestor of smooth activations.
+
+### Easy example
+
+```text
+    z = 2.0
+
+    Sigmoid(2) ≈ 0.88     →  “fairly sure” if used as a probability
+    ReLU(2)    = 2.0      →  passes the positive signal through
+    ReLU(−3)   = 0        →  shuts the unit off
+```
+
+---
+
+## Step Functions
+
+[← Back to Contents](#contents)
+
+### What it is
+
+A **step function** (often the **Heaviside** / unit step) outputs a hard on/off value from a threshold:
+
+```text
+    f(z)  =  1  if z ≥ 0
+             0  if z < 0
+```
+
+(Sometimes −1 / +1 is used instead of 0 / 1 — same idea: a sharp jump.)
+
+This is the activation in the classic **perceptron**: fire or don’t fire. It is **not** the usual choice inside modern deep nets trained with [gradient descent](#gradient-descent), because the flat regions have **gradient ≈ 0** almost everywhere (you get no useful “which way to nudge *w*” signal).
+
+| Property | Step | Soft stand-ins (sigmoid / tanh) |
+| --- | --- | --- |
+| Output | Hard 0/1 (or ±1) | Smooth in (0,1) or (−1,1) |
+| Gradient for training | Basically useless | Usable (until saturation) |
+| Role today | Teaching / threshold logic | Rare as hidden activations |
+
+**Practical example:** “If weighted evidence for ‘cat’ ≥ 0, predict cat; else not cat” — that *is* a step. Modern models replace the hard step with sigmoid/softmax so training can fine-tune weights continuously.
+
+### Why it matters in ML
+
+- Historical root of neural nets ([Early ideas](#early-ideas-1940s1950s), Perceptron).  
+- Clarifies *why* we use smooth activations: **backprop needs slopes**.  
+- Hard thresholds still show up *outside* the net (e.g. “predict class 1 if *p* ≥ 0.5”) — that’s a decision rule on top of a soft probability, not the hidden activation.
+
+### Easy example
+
+```text
+    z:     −2   −0.1    0     0.1    3
+    step:   0     0     1      1     1
+
+    Same z through sigmoid ≈  0.12  0.48  0.50  0.52  0.95
+    → soft “maybe” values instead of a cliff
+```
+
+---
+
+## RNNs
+
+[← Back to Contents](#contents)
+
+### What it is
+
+A **Recurrent Neural Network (RNN)** processes a **sequence** one step at a time and keeps a **hidden state** that remembers what came before.
+
+```text
+    h_t  =  f( W_h · h_(t−1)  +  W_x · x_t  +  b )
+    y_t  =  g( W_y · h_t + c )     (optional output each step)
+```
+
+- **x_t** — input at time *t* (word embedding, frame, sensor sample, …)  
+- **h_t** — hidden state after seeing steps 1…*t*  
+- **f** — activation (often tanh); **LSTM/GRU** replace this with gated updates  
+- Same weights **W** reused at every time step (**weight sharing** over time)
+
+```text
+    x_1 → h_1 → h_2 → h_3 → …
+           ↑      ↑      ↑
+          x_1    x_2    x_3
+```
+
+**Vanilla RNNs** struggle with long-range dependencies (**vanishing/exploding gradients**). **LSTMs** and **GRUs** add gates that learn what to keep, write, or forget — the workhorses of pre-Transformer sequence modeling.
+
+**Practical example:** Read a sentence word by word; after “not …”, the hidden state should carry negation so the sentiment of “good” flips later in “not very good.”
+
+### Why it matters in ML
+
+- Natural fit for **text, speech, time series, event logs** before Transformers dominated NLP.  
+- Still used in some streaming / small-footprint settings; ideas (state over time, gating) show up everywhere.  
+- Today many NLP tasks prefer **Transformers** (see [Generative AI history](#generative-ai-and-agents-2017today)), but RNNs remain foundational vocabulary.
+
+### Easy example
+
+```text
+    Sentiment over time:
+
+    t=1  "not"   → h_1 stores negation
+    t=2  "bad"   → h_2 combines negation + "bad" → negative sentiment
+    t=3  "!"     → h_3 reinforces; output y = negative
+```
+
+---
+
+## Convolutional Neural Networks
+
+[← Back to Contents](#contents)
+
+### What it is
+
+A **Convolutional Neural Network (CNN)** is built for **grid-like data** (images, audio spectrograms, sometimes text) using **convolution filters** that scan locally and reuse the same weights everywhere.
+
+```text
+    Input image
+        → Conv (filters detect edges/textures)
+        → Activation (e.g. ReLU)
+        → Pooling (downsample, keep salient signals)
+        → … more conv blocks …
+        → Dense / Softmax head  →  class probabilities
+```
+
+**Convolution idea:** a small kernel (e.g. 3×3) slides over the input; at each location it computes a weighted local sum → a **feature map**.
+
+| CNN idea | Meaning |
+| --- | --- |
+| **Local receptive field** | Each unit sees a patch, not the whole image at once |
+| **Weight sharing** | Same filter applied at every position |
+| **Hierarchy** | Early layers ≈ edges; deeper ≈ parts/objects — this is [depth](#shallow-vs-wide-vs-deep-networks) doing work |
+| **Pooling** | Shrink spatial size; add some translation robustness |
+
+**Practical example:** [AlexNet / ImageNet (2012)](#deep-learning-boom-2010s) — CNNs on GPUs crushed image classification and kicked off the modern deep-learning boom. Phone photo apps still use CNN (or CNN+Transformer hybrid) backbones.
+
+### Why it matters in ML
+
+- Default classical architecture for **vision** (classification, detection, segmentation).  
+- Far fewer parameters than a giant dense net on raw pixels, and respects spatial structure.  
+- Design motifs (conv, residual connections, batch norm) influenced almost all later deep models.
+
+### Easy example
+
+```text
+    8×8 grayscale patch of a handwritten "7"
+
+    3×3 "vertical line" filter fires strongly on the stem
+    3×3 "horizontal line" filter fires on the top bar
+    Later layers combine those hits → "this looks like a 7"
+    Softmax → high P(digit=7)
+```
+
+---
+
+## GANs
+
+[← Back to Contents](#contents)
+
+### What it is
+
+A **Generative Adversarial Network (GAN)** trains **two** networks against each other:
+
+| Network | Job |
+| --- | --- |
+| **Generator (G)** | Turn random noise *z* into a fake sample *G(z)* (image, etc.) |
+| **Discriminator (D)** | Tell **real** training examples from **fakes** |
+
+```text
+    Noise z  →  Generator  →  fake x̃
+                              ↓
+    Real x  →  Discriminator  →  “real or fake?”
+```
+
+Training is a **minimax game**: *G* tries to fool *D*; *D* tries to catch *G*. At equilibrium, fakes look like the data distribution and *D* cannot tell them apart (in theory).
+
+**Practical example:** Generate realistic faces or the next frame of a video; classic demos (DCGAN, StyleGAN) made “AI art / deepfakes” mainstream long before diffusion models took the spotlight.
+
+### Why it matters in ML
+
+- Landmark **generative** approach (Goodfellow et al., 2014): learn to **sample** new data, not only classify.  
+- Inspired image synthesis, data augmentation, and domain translation (CycleGAN, etc.).  
+- Training can be **unstable** (mode collapse, oscillating loss); many teams now prefer **diffusion** or likelihood-based models for reliability — but GAN ideas remain important.
+- Two prompted LLM “personas” arguing is **not** a GAN — see below.
+
+### GAN vs two-persona LLM debate
+
+A **two-persona LLM debate** (advocate vs critic, pro vs con, sometimes a third “judge”) is a common [multi-agent](#multi-agent-systems) prompt pattern. It *sounds* like a GAN: two sides oppose each other. It is a **metaphor**, not the same algorithm.
+
+| | **Two-persona LLM debate** | **GAN** |
+| --- | --- | --- |
+| **What opposes** | Two **roles** in a prompt (often **one** frozen model, two system messages) | **Generator** vs **Discriminator** — two networks with their own weights |
+| **When it happens** | At **inference**: generate the next tokens | During **training**: backprop updates *G* and *D* |
+| **The signal** | Text (and maybe an LLM-as-judge score). No gradient into the model unless you later fine-tune | A **differentiable loss**. *D*’s “real vs fake” score is how *G* learns |
+| **What “good” means** | A more persuasive, complete, or correct **argument** | Fake **samples** that match the **data distribution** (images, etc.) |
+| **What each side sees** | The other side’s **words** | *G* never reads a critique; it gets **gradients** through *D*. *D* sees real *x* and fake *G(z)* |
+| **Equilibrium** | A judge stops the thread, or someone yields — not a formal Nash point | In theory *D* is 50/50 and cannot tell real from fake |
+| **Learns new weights?** | No, unless you separately train on the transcript | Yes — that *is* the method |
+
+```text
+    Debate (inference)                 GAN (training)
+
+    Persona A  ←→  Persona B           Noise z → G → fake
+         (same or two LLMs,                  ↓
+          weights frozen)              D(real, fake) → loss
+                                             ↓
+                                       update G and D
+```
+
+**Why the mix-up happens:** both are “adversarial,” and both can improve an output by adding an opponent. A critic persona can catch a bad draft the way *D* catches a bad image.
+
+**Why that analogy breaks:** a debate does not train a sampler of a dataset. The critic is not a classifier on *real vs generated training examples*. The generator is not a noise-to-sample network. If you freeze *G* and *D* and only chat as “Generator” and “Discriminator,” you have a skit, not a GAN.
+
+Related but still not GANs: **AI safety via debate** (two models argue, a judge picks a winner), **Constitutional AI**-style critique-and-revise, and LLM-as-judge evals. Those are inference- or preference-training setups. They borrow the *idea* of opposition; they do not implement Goodfellow et al. (2014).
+
+**If you want something GAN-like with language:** you would train a generator of text (or embeddings) against a discriminator that sees real corpus text vs generated text, and you would **update weights**. That is rare now; language generation is usually maximum-likelihood (GPT-style) or preference optimization, not a classic GAN game.
+
+### Easy example
+
+```text
+    Dataset:  photos of shoes
+
+    Early training:  G makes blurry blobs; D easily says "fake"
+    Later:           G makes shoe-like images; D is often unsure
+    Result:          sample z ~ Normal → G(z) → a new shoe image
+                     that was never in the training set
+```
+
+---
+
+## Deep Learning Libraries
+
+[← Back to Contents](#contents)
+
+### What it is
+
+[CNNs](#convolutional-neural-networks), [RNNs](#rnns), and [shallow vs deep](#shallow-vs-wide-vs-deep-networks) are **ideas**. This page is the **keyboard** for those ideas. The full tutorials already live under [The Python ML Stack](#the-python-ml-stack) — do not relearn pandas here. Use this as the map of *when each library shows up in a deep-learning notebook*.
+
+```text
+    Excel / CSV / notes
+           │
+           ▼
+    pandas          load, clean, named columns
+           │
+           ▼
+    NumPy           the numeric grid the net actually multiplies
+           │
+           ▼
+    scikit-learn    split, scale, baseline (logistic / SVM / tree)
+           │
+           ▼
+    Keras  or  PyTorch   (TensorFlow is the usual Keras engine)
+           │
+           ▼
+    matplotlib      loss curves, decision boundary, confusion picture
+```
+
+| Library | Job in a **deep-learning** notebook | Full page |
+| --- | --- | --- |
+| **[pandas](#pandas-and-dataframes)** | Read the table, keep annotator labels, drop leakage columns | Tables, `read_excel`, `X` / `y` |
+| **[NumPy](#numpy)** | `to_numpy()` — Keras / PyTorch eat arrays, not DataFrames | Grids, broadcasting, toy GD |
+| **[matplotlib](#matplotlib)** | Plot train vs val [loss](#loss-functions); draw the circles / boundary | Pictures |
+| **[scikit-learn](#scikit-learn)** | `train_test_split`, [feature scaling](#feature-scaling), **baseline** before a net; `make_circles` in the first course notebook | `.fit` / `.predict`, pipelines, metrics |
+| **[Keras](#keras)** | Stack `Dense` / conv / recurrent layers; `compile` + `fit` | Fastest first net |
+| **[TensorFlow](#tensorflow)** | Engine under `tensorflow.keras`; `GradientTape` if you leave Keras | Tensors, save/serve, GPU |
+| **[PyTorch](#pytorch)** | Same math, you write the training loop (`nn.Module`) | Research default, Hugging Face |
+| **[Which Library When](#which-library-when)** | Pick one stack and grow | Decision table |
+
+**scikit-learn is not a deep-learning framework.** It has `MLPClassifier` (a small multi-layer perceptron) for toy nets. For [CNNs](#convolutional-neural-networks), [RNNs](#rnns), GPUs, and anything you will actually ship as “deep,” use [Keras](#keras) or [PyTorch](#pytorch). sklearn still belongs in the *same notebook*: it owns the split, the scaler (fit on **train** only), the logistic / tree **baseline**, and often the [metrics](#classification-metrics).
+
+**Keras vs TensorFlow vs PyTorch** (same three-line version as the stack page):
+
+- **Keras** — the language of layers (`Sequential`, `Dense`, `fit`).  
+- **TensorFlow** — an engine that runs that language.  
+- **PyTorch** — a different engine (`nn.Module` + a loop you write).
+
+They all do tensors + autodiff + GPU. The [foundations](#mathematical-foundations) do not change. Decision table: [Which Library When](#which-library-when).
+
+**Related tools that are not this page’s job**
+
+| Tool | When it appears next to a net | See |
+| --- | --- | --- |
+| **[SMOTE](#smote)** | Rare-class **train** rows, before `to_numpy()` | Still train-only; not a layer |
+| **[XGBoost](#xgboost) / [LightGBM](#lightgbm)** | Often *beats* a small net on a spreadsheet | Try before adding hidden layers |
+| **Hugging Face Transformers** | Load a pretrained language model on top of PyTorch (or TF) | [Generative AI](#generative-ai-and-agents-2017today), [Text Embeddings](#text-embeddings) |
+| **[FlagEmbedding / BGE-M3](#flagembedding-and-bge-m3)** | Frozen vectors → then a [shallow](#shallow-vs-wide-vs-deep-networks) Keras head | [Embeddings + neural network](#embeddings-plus-a-neural-network) |
+
+### Why it matters in ML
+
+- A “deep learning section” that never names pandas or sklearn hides how real notebooks start. The net is the last box.  
+- Mixing jobs is the usual mess: scaling in Keras *and* sklearn, fitting the scaler on test, or skipping a logistic baseline.  
+- The first course notebook is this pipeline in miniature: [sklearn](#scikit-learn) `make_circles` → [Keras](#keras) `Sequential` → [matplotlib](#matplotlib) contour.  
+- When you add [width or depth](#shallow-vs-wide-vs-deep-networks), you still use the same four libraries; only the `Sequential` / `nn.Module` changes.
+
+### Easy example
+
+Same safety-signal table, two models, one split (sketch — details on the linked pages):
+
+```python
+# pandas: load and slice — see that page
+# X, y = ...
+
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import StandardScaler
+from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import f1_score
+
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=0, stratify=y
+)
+scaler = StandardScaler().fit(X_train)          # train only
+X_train_np = scaler.transform(X_train)
+X_test_np = scaler.transform(X_test)
+
+baseline = LogisticRegression().fit(X_train_np, y_train)
+print("sklearn F1", f1_score(y_test, baseline.predict(X_test_np)))
+
+from tensorflow import keras
+from tensorflow.keras import layers
+
+net = keras.Sequential([
+    layers.Input(shape=(X_train_np.shape[1],)),
+    layers.Dense(8, activation="relu"),         # shallow net — see that page
+    layers.Dense(1, activation="sigmoid"),
+])
+net.compile(optimizer="adam", loss="binary_crossentropy")
+net.fit(X_train_np, y_train, epochs=40, verbose=0)
+# matplotlib: plot net.history if you used a History callback — see [matplotlib](#matplotlib)
+```
+
+Rewrite `net` as `SafetySignalNet` on the [PyTorch](#pytorch) page when you want the training loop visible. Do not start a second split.
+
+---
+
+## NLP
+
+[← Back to Contents](#contents)
+
+### What it is
+
+**NLP** (**N**atural **L**anguage **P**rocessing) is the field of teaching computers to work with human language: text and speech.
+
+Typical tasks: classification, translation, summarization, question answering, information extraction, search, and dialogue.
+
+### Modern stack (brief)
+
+```text
+    Classical NLP     →  rules, bag-of-words, TF–IDF, HMMs
+    Deep NLP          →  embeddings, RNNs/Transformers
+    LLM era           →  large pretrained models + prompting / RAG / agents
+```
+
+Metrics in this TOC (BLEU, ROUGE, BERTScore, RAGAS, etc.) are how we **measure** NLP / LLM systems.
+
+Classical counts: [Bag-of-Words](#bag-of-words) and [TF-IDF](#tf-idf). Turning a sentence into a dense vector is the job of an **embedding model**. The survey is [Text Embeddings](#text-embeddings). A current open retrieval default is [FlagEmbedding / BGE-M3](#flagembedding-and-bge-m3).
+
+---
+
+## Bag-of-Words
+
+[← Back to Contents](#contents)
+
+**Bag-of-words (BoW)** turns a document into a vector of **word counts** (or 0/1 presence). You fix a vocabulary. Each coordinate answers “how many times did *this* word appear?” Order is thrown away — the “bag” is just the pile of tokens.
+
+```text
+    Vocabulary:  [rash, after, amoxicillin, printer, toner]
+
+    "rash after amoxicillin"    →  [1, 1, 1, 0, 0]
+    "printer toner after rash"  →  [1, 1, 0, 1, 1]
+```
+
+Those two sentences share “rash” and “after” and look **close** in this space, even though one is a drug reaction and the other is a printer ticket. Cosine / Euclidean [distance](#vectors-distance-and-cosine-similarity) only sees overlapping tokens.
+
+**One-hot** is the same idea for a *single* token: a 1 in that word’s slot, zeros everywhere else. A bag-of-words vector is the **sum** of the one-hots of its tokens (or a binary OR if you only care about presence, not counts).
+
+In [scikit-learn](#scikit-learn) this is `CountVectorizer` (counts) or `CountVectorizer(binary=True)` (presence). [Naive Bayes](#naive-bayes) (multinomial / Bernoulli) is the classic classifier on top of these vectors.
+
+```python
+from sklearn.feature_extraction.text import CountVectorizer
+
+docs = [
+    "rash after amoxicillin",
+    "printer toner after rash",
+]
+vec = CountVectorizer()
+X = vec.fit_transform(docs)
+print(vec.get_feature_names_out())
+print(X.toarray())
+# ['after' 'amoxicillin' 'printer' 'rash' 'toner']
+# [[1 1 0 1 0]
+#  [1 0 1 1 1]]
+```
+
+**Use as** a teaching baseline. For a text classifier, step up to [TF–IDF](#tf-idf) (same shape, smarter weights).
+
+---
+
+## TF-IDF
+
+[← Back to Contents](#contents)
+
+**TF–IDF** (*term frequency–inverse document frequency*) is [bag-of-words](#bag-of-words) with a reweight: words that are common **in this document** but rare **across the corpus** get large values. “The” and “patient” shrink. “Amoxicillin,” “D50,” and “wrong dose” grow.
+
+Teaching formula (sklearn’s `TfidfVectorizer` uses a smoothed variant; the idea is the same):
+
+```text
+    TF(t, d)   =  count of term t in document d  /  words in d
+    IDF(t)     =  log( N  /  how many documents contain t )
+    TF–IDF     =  TF × IDF
+```
+
+`N` is the number of documents. A word in every ticket has IDF ≈ 0. A word in one ticket has a large IDF.
+
+```text
+    Ticket A:  "gave night insulin at breakfast by mistake"
+    Ticket B:  "user cannot log in after password reset"
+
+    "after"     →  appears in many tickets  →  small IDF  →  weak feature
+    "insulin"   →  appears in few tickets   →  large IDF  →  strong feature
+```
+
+```python
+from sklearn.feature_extraction.text import TfidfVectorizer
+
+docs = [
+    "gave night insulin at breakfast by mistake",
+    "user cannot log in after password reset",
+    "wrong dose of insulin given at breakfast",
+]
+vec = TfidfVectorizer()
+X = vec.fit_transform(docs)
+# rare clinical words (insulin, dose, breakfast) outweigh "at" / "by"
+```
+
+**Why it matters in ML**
+
+- Default **text-classification** feature in [scikit-learn](#scikit-learn): TF–IDF → [logistic regression](#logistic-regression) or linear [SVM](#svm). That pipeline is the first comparison row in [TF-IDF plus conventional ML](#tf-idf-plus-conventional-ml).
+- Fast, no GPU, coefficients are readable (`wrong dose` pushes toward Yes; `toner` toward No).
+
+**Limits**
+
+- Use `ngram_range=(1, 2)` so pairs like `wrong dose` and `no fall` become their own columns.
+- Concatenate structured fields (`urgency`, `category`) onto the text if you want them in the bag.
+
+**Using it**
+
+Turn tickets into numbers, then classify. Put both steps in a `Pipeline` so the vectorizer is fit on **train only**. If you call `fit` on the whole sheet, IDF sees the test tickets — that is leakage.
+
+```python
+from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.linear_model import LogisticRegression
+from sklearn.pipeline import Pipeline
+from sklearn.model_selection import train_test_split
+
+# tickets = list of strings (short description + description + work notes)
+# y = Yes / No  (drop Maybe for a first Yes-vs-No model)
+X_train, X_test, y_train, y_test = train_test_split(
+    tickets, y, test_size=0.2, stratify=y, random_state=0
+)
+
+pipe = Pipeline([
+    ("tfidf", TfidfVectorizer(ngram_range=(1, 2), min_df=2)),
+    ("clf", LogisticRegression(C=1.0, max_iter=1000)),
+])
+pipe.fit(X_train, y_train)
+print(pipe.score(X_test, y_test))
+```
+
+| Knob | What it does | Practical start |
+| --- | --- | --- |
+| `ngram_range=(1, 2)` | Columns for single words **and** pairs (`wrong dose`, `no fall`) | `(1, 2)` for tickets |
+| `min_df=2` | Drop tokens that appear in only one train ticket | `2` (or `3` if you have thousands of rows) |
+| `C` on `LogisticRegression` | [Regularization](#regularization) strength, **backwards**: small `C` = stronger penalty, less memorizing | `1.0`, then try `0.1` and `10` on a **validation** split |
+
+IDF shrinks words that appear in *many tickets* (“the”, “patient”). [Regularization](#regularization) shrinks *learned weights* that got too large. You usually set both: `min_df` + IDF + `C`.
+
+If train accuracy is high and test accuracy is much lower, lower `C` (stronger penalty) or raise `min_df`. If even the training sheet is mostly wrong, `C` is too small or you need more signal (2-grams, extra fields). The longer walk-through of the penalty is in [TF-IDF plus conventional ML](#tf-idf-plus-conventional-ml) and [Regularization](#regularization).
+
+---
+
+## Text Embeddings
+
+[← Back to Contents](#contents)
+
+This page is the **review**: what embeddings are, the main methods, the libraries, and a comparison table. Count-based methods have their own pages: [Bag-of-Words](#bag-of-words), [TF-IDF](#tf-idf). The [BGE-M3](#flagembedding-and-bge-m3) page is a deep dive on one model. Geometry lives on [Vectors, Distance, and Cosine Similarity](#vectors-distance-and-cosine-similarity). How retrieve uses those vectors is [RAG](#rag).
+
+1. [What an embedding is](#what-an-embedding-is)
+2. [Fixed vs semantic (contextual)](#fixed-vs-semantic-contextual)
+3. [Sparse lexical methods](#sparse-lexical-methods)
+4. [Static (fixed) neural embeddings](#static-fixed-neural-embeddings)
+5. [Contextual and sentence embeddings](#contextual-and-sentence-embeddings)
+6. [Retrieval-oriented embedders](#retrieval-oriented-embedders)
+7. [Hosted / API embedding models](#hosted--api-embedding-models)
+8. [Embedding libraries](#embedding-libraries)
+9. [Indexes (where vectors live)](#indexes-where-vectors-live)
+10. [Comparison of methods](#comparison-of-embedding-methods)
+11. [In favor vs out of favor](#in-favor-vs-out-of-favor)
+12. [How to choose an embedder](#how-to-choose-an-embedder)
+
+---
+
+### What an embedding is
+
+An **embedding** is a list of numbers that stands in for a piece of text (a token, a sentence, a chunk, a whole note). Nearby vectors should mean **similar text** — similar words, or similar *meaning*, depending on how the embedder was built.
+
+```text
+    "rash after amoxicillin"
+            │
+            ▼
+    [ 0.12, −0.41, 0.08, … ]     ←  hundreds or thousands of floats
+            │
+            ▼
+    cosine vs other notes        ←  “nearest” = retrieve / cluster / classify
+```
+
+**You always choose three things:** the *unit* you embed (word, sentence, 512-token chunk), the *method* (TF–IDF, Word2Vec, BGE, an API), and the *index* (a matrix in NumPy, or FAISS / a vector DB). Swapping the method without re-embedding the corpus mixes incompatible spaces.
+
+**MTEB** (Massive Text Embedding Benchmark) is the usual public scoreboard. Treat ranks as a starting point, not a clinical validation. Check the model card for license, language, and max tokens.
+
+---
+
+### Fixed vs semantic (contextual)
+
+These two words get used loosely. In this doc they mean:
+
+| | **Fixed** (also: static, type-level) | **Semantic / contextual** |
+| --- | --- | --- |
+| **One word, two senses** | `bank` has **one** vector whether it is a river or a lender | The vector for `bank` **changes** with the sentence |
+| **How it is built** | Count statistics or a shallow net over a vocabulary | A Transformer (or ELMo-style LSTM) reads the whole span |
+| **Typical era** | 2013–2017 default | 2018 onward for almost all production NLP |
+| **Examples** | one-hot, TF–IDF, Word2Vec, GloVe, fastText | BERT hidden states, SBERT, E5, BGE, Qwen3-Embedding, OpenAI `text-embedding-3` |
+
+**Fixed** is cheap and interpretable (you can often name the dimensions or the words). It fails when paraphrase, negation, or word sense matter: “patient denies penicillin allergy” can look like “penicillin allergy.”
+
+**Semantic** here means “trained so cosine tracks *meaning*,” not “magic understanding.” A retrieval-tuned model is semantic *and* specialized for “query ↔ passage.” A raw BERT `[CLS]` vector is contextual (it saw the sentence) but is **not** a good sentence embedding — that is a common mistake.
+
+**Sparse vs dense** is a different axis: TF–IDF / BM25 / SPLADE are **sparse** (mostly zeros, one weight per term). Neural embedders are usually **dense** (every coordinate is a small float). [BGE-M3](#flagembedding-and-bge-m3) can emit both.
+
+---
+
+### Sparse lexical methods
+
+These do **not** learn a meaning space. They score **shared words** (and sometimes stems). Still the right first baseline for search, and the “exact drug name” half of hybrid RAG.
+
+| Method | What you get | Notes |
+| --- | --- | --- |
+| [**One-hot / bag-of-words**](#bag-of-words) | A count (or 0/1) per vocabulary word | Teaching baseline; huge, ignores order |
+| [**TF–IDF**](#tf-idf) | Bag-of-words with rare words up-weighted | `sklearn.feature_extraction.text.TfidfVectorizer`; still a strong **classifier** feature |
+| **BM25** | Probabilistic TF–IDF cousin; the default **keyword search** ranker | Elasticsearch, OpenSearch, Lucene; pair with a dense embedder for hybrid |
+
+**Use when:** you need explainable hits (“it matched *amoxicillin*”), you have no GPU, or dense retrieve is missing rare tokens (MRNs, brand names, codes).
+
+**Do not use alone when:** the query and the note use different words for the same event (paraphrase, abbreviations, multilingual notes).
+
+Full pages: [Bag-of-Words](#bag-of-words), [TF-IDF](#tf-idf).
+
+---
+
+### Static (fixed) neural embeddings
+
+Shallow networks trained so words that appear in similar *windows* get similar vectors. Each **word type** has one row in a table.
+
+| Method | Idea | Library you actually call |
+| --- | --- | --- |
+| **Word2Vec** (2013) | Predict a word from its neighbors (**CBOW**) or neighbors from a word (**skip-gram**) | **gensim** (`Word2Vec`) |
+| **GloVe** (2014) | Factor a global word–word co-occurrence matrix | `gensim.downloader` or Stanford vectors; not trained as often from scratch |
+| **fastText** (2016) | Word2Vec + **subword** n-grams, so rare / misspelled tokens still get a vector | **gensim** or Facebook `fasttext` |
+| **Doc2Vec** | A document ID trained like a word, so a whole note gets one vector | **gensim** (`Doc2Vec`) |
+
+```python
+# pip install gensim
+from gensim.models import Word2Vec
+
+sentences = [["patient", "rash", "after", "amoxicillin"],
+             ["blood", "pressure", "at", "goal"]]
+model = Word2Vec(sentences, vector_size=100, window=5, min_count=1, sg=1)
+print(model.wv["amoxicillin"][:8])          # one fixed vector
+# model.wv.most_similar("amoxicillin")
+```
+
+**Why they fell out of favor for RAG:** “bank” never changes; sentence meaning is a clumsy average of word vectors; they lose to SBERT-class models on almost every retrieval board.
+
+**Why they are not dead:** cheap features for tabular + text baselines, teaching word similarity, morphology (fastText), some on-device and low-resource settings.
+
+---
+
+### Contextual and sentence embeddings
+
+A **contextual** model embeds a token *in this sentence*. A **sentence embedding** pools that into one vector per span, *trained so cosine is useful*.
+
+| Method | What it is | Status |
+| --- | --- | --- |
+| **ELMo** | Deep bidirectional LSTM; early contextual token vectors | Historic; superseded by Transformers |
+| **Raw BERT / RoBERTa `[CLS]` or mean pool** | Take a hidden state and pretend it is a sentence vector | **Out of favor** for retrieve and STS — BERT was trained for masked words and next-sentence, not cosine search |
+| **Universal Sentence Encoder (USE)** | Google’s older sentence encoder (Transformer or DAN) | Out of favor as a default; still appears in tutorials |
+| **InferSent** | Supervised sentence encoder on NLI (2017) | Out of favor |
+| **Sentence-BERT (SBERT)** | Siamese BERT fine-tuned so cosine ≈ labeled similarity | The **template** every later retriever copies; **sentence-transformers** is the library |
+| **Instructor / E5-instruct** | Same idea, plus a short **task instruction** in the query | In favor when you mix retrieve, classify, and cluster |
+
+```python
+# pip install sentence-transformers
+from sentence_transformers import SentenceTransformer
+
+# Classic SBERT-style model (English STS / retrieve)
+model = SentenceTransformer("sentence-transformers/all-MiniLM-L6-v2")
+emb = model.encode(
+    ["rash after amoxicillin", "penicillin-class allergy"],
+    normalize_embeddings=True,
+)
+print(float(emb[0] @ emb[1]))   # cosine, because L2-normalized
+```
+
+`all-MiniLM-L6-v2` is the **tiny English default** (fast, 384-d, 256-token-ish). It is *in favor as a laptop baseline*, not as a multilingual clinical RAG backbone.
+
+Token-level contextual vectors still matter for **[BERTScore](#bertscore)** (match tokens by cosine) and for token classification (NER). That is a different job from “embed the chunk for a vector DB.”
+
+---
+
+### Retrieval-oriented embedders
+
+These are **dense (and sometimes sparse) models trained for search**: a query should sit near the passages that answer it. This is what you load for [RAG](#rag).
+
+| Family | Why people pick it | Typical call |
+| --- | --- | --- |
+| **BGE** (BAAI), especially **[BGE-M3](#flagembedding-and-bge-m3)** | Open, multilingual, long notes (8k), **dense + sparse + multi-vector** from one checkpoint | `FlagEmbedding` or `SentenceTransformer("BAAI/bge-m3")` |
+| **E5** (Microsoft) | Strong retrieve / instruct variants; `multilingual-e5-large-instruct` is a common mid-size | `sentence-transformers` |
+| **GTE** (Alibaba) | Competitive open dense models, Apache-licensed variants | `sentence-transformers` |
+| **Nomic Embed** | Long context, Apache, good “local first” English/code | `sentence-transformers` |
+| **Jina** | Long context; some versions multimodal | `sentence-transformers` or Jina API |
+| **Qwen3-Embedding** (0.6B / 4B / 8B) | As of 2025–2026, a leading **open-weight** family on MTEB-style boards; 32k context | `sentence-transformers` / vLLM / SGLang |
+| **NV-Embed / NVIDIA / Mistral-based instruct embedders** | High MTEB when you can run a 7B-class GPU model | Hugging Face + `sentence-transformers` |
+| **ColBERT / late interaction** | **Many** vectors per document; score by MaxSim. Slower, often more precise | RAGatouille, Stanford ColBERT, or BGE-M3’s multi-vector mode |
+| **SPLADE** (and friends) | **Learned sparse** terms — neural cousin of BM25 | Hugging Face SPLADE checkpoints |
+
+**Hybrid retrieve** (in favor): BM25 or M3-sparse **plus** a dense vector, then fuse ranks (RRF). Dense catches paraphrase; sparse catches the rare token.
+
+**Rerankers** are not embedders. A cross-encoder (BGE-reranker, Qwen3-Reranker, Cohere rerank) reads *query and passage together* and reorders the top-*k*. Use retrieve-then-rerank when quality matters more than a millisecond.
+
+---
+
+### Hosted / API embedding models
+
+You send text; the vendor returns a vector. No local GPU. You **must** keep using the same model ID for query and corpus, and you pay per token.
+
+| Vendor / model (names move) | Why teams use it | Caveats |
+| --- | --- | --- |
+| **OpenAI** `text-embedding-3-small` / `3-large` | Default in many tutorials and app frameworks | Easy; often **behind** the best open models on public boards; data leaves your box |
+| **Voyage** (`voyage-3`, domain variants) | Strong retrieval APIs; finance / legal SKUs | Vendor lock-in; re-embed if you leave |
+| **Cohere** Embed v3 / v4 | Multilingual, good docs, rerank in the same catalog | Same lock-in |
+| **Google Gemini Embedding** (`gemini-embedding-001` and successors) | Competitive hosted quality in 2025–2026 write-ups | GCP-centric |
+| **Azure OpenAI embeddings** | Same OpenAI models, enterprise contract, region control | Still a hosted dependency |
+
+```python
+# pip install openai
+from openai import OpenAI
+client = OpenAI()  # needs OPENAI_API_KEY
+
+resp = client.embeddings.create(
+    model="text-embedding-3-small",
+    input="Patient developed a rash after starting amoxicillin.",
+)
+vec = resp.data[0].embedding   # list[float]
+```
+
+For PHI / hospital notes, **self-host** (BGE-M3, Qwen3-Embedding, TEI) is often the constraint, not MTEB rank.
+
+---
+
+### Embedding libraries
+
+The **library** is the Python (or HTTP) wrapper. The **method** is the algorithm or checkpoint. Do not confuse `sentence-transformers` (a library) with SBERT (a method the library popularized).
+
+| Library | What you use it for | Install / import |
+| --- | --- | --- |
+| **scikit-learn** | TF–IDF, CountVectorizer, HashingVectorizer | `sklearn.feature_extraction.text` |
+| **gensim** | Word2Vec, fastText, Doc2Vec, some GloVe downloads | `pip install gensim` |
+| **spaCy** | Pipeline + static or Transformer token vectors for NER / parse | `pip install spacy` + a model pack |
+| **Hugging Face `transformers`** | Load any encoder; you pool hidden states yourself | `AutoModel`, `AutoTokenizer` |
+| **`sentence-transformers`** | **Default local library** for SBERT, E5, BGE, GTE, Qwen3-Embedding, MiniLM | `SentenceTransformer("…").encode` |
+| **FlagEmbedding** | First-class **BGE / BGE-M3** dense, sparse, ColBERT-style | see [BGE-M3](#flagembedding-and-bge-m3) |
+| **openai / voyageai / cohere / google-genai** | Hosted embed APIs | vendor SDK |
+| **Hugging Face TEI, vLLM, SGLang, Ollama** | **Serve** an open embedder over HTTP | ops layer, not a training API |
+| **NumPy / PyTorch** | The actual arrays; cosine is `normalize` then `@` | already in this doc |
+
+```python
+# Same idea, three wrappers
+# 1) sklearn lexical
+from sklearn.feature_extraction.text import TfidfVectorizer
+X = TfidfVectorizer().fit_transform(["rash after amox", "bp at goal"])
+
+# 2) sentence-transformers dense
+from sentence_transformers import SentenceTransformer
+E = SentenceTransformer("BAAI/bge-m3").encode(["rash after amox"], normalize_embeddings=True)
+
+# 3) FlagEmbedding hybrid-capable
+from FlagEmbedding import BGEM3FlagModel
+out = BGEM3FlagModel("BAAI/bge-m3").encode(["rash after amox"], return_dense=True, return_sparse=True)
+```
+
+---
+
+### Indexes (where vectors live)
+
+An embedder **produces** vectors. An **index** **stores** them and returns nearest neighbors.
+
+| Store | Role |
+| --- | --- |
+| **NumPy matrix** | Fine for thousands of notes; `D @ q` after L2-normalize |
+| **FAISS** (Meta) | Local / server ANN; the usual “serious but self-hosted” index |
+| **Chroma, LanceDB** | Lightweight embedded DBs for apps and notebooks |
+| **Qdrant, Weaviate, Milvus** | Open vector databases with filters and hybrid |
+| **Pinecone** and cloud siblings | Hosted vector DB |
+
+The index does not fix a bad embedder. It also cannot mix dimensions or mix models. Re-embed the corpus when you change the checkpoint.
+
+---
+
+### Comparison of embedding methods
+
+**Status** is about **default use in 2026**, not “was this paper important.” Teaching and ablations still use rows marked out of favor.
+
+| Method | Kind | Typical use | Strengths | Weaknesses | Status |
+| --- | --- | --- | --- | --- | --- |
+| [One-hot / bag-of-words](#bag-of-words) | Sparse, fixed | Teaching; crude features | Trivial, interpretable | No order, no meaning, huge | **Out of favor** except as a baseline |
+| [TF–IDF](#tf-idf) | Sparse, fixed | Text **classification** features; simple search | Fast, no GPU, rare words pop | Paraphrase fails; not a RAG default | **Mixed** — in favor as a *baseline*, not as the only retrieve |
+| [BM25](#sparse-lexical-methods) | Sparse lexical ranker | Keyword search; hybrid RAG | Exact terms, mature infra | Same synonym problem | **In favor** as the lexical half of hybrid |
+| [Word2Vec](#static-fixed-neural-embeddings) | Static dense word | Word similarity, old features | Cheap, classic geometry | One sense per word; weak sentences | **Out of favor** for retrieve |
+| [GloVe](#static-fixed-neural-embeddings) | Static dense word | Same as Word2Vec | Good pretrained tables | Same limits; fewer new trainings | **Out of favor** for retrieve |
+| [fastText](#static-fixed-neural-embeddings) | Static + subword | Typos, morphology, low resource | OOV words get vectors | Still not contextual | **Mixed** — useful niche, not RAG |
+| [Doc2Vec](#static-fixed-neural-embeddings) | Static doc vector | Older document similarity | Simple "one vec per doc" | Beaten by SBERT-class models | **Out of favor** |
+<!-- “one vec per doc”
+-->
+| [ELMo](#contextual-and-sentence-embeddings) | Contextual token | History of contextual NLP | First widely used contextual | LSTM-era; superseded | **Out of favor** |
+| [Raw BERT `[CLS]` / mean pool](#contextual-and-sentence-embeddings) | Contextual, **not** retrieve-tuned | People still try this once | You already have BERT | Poor cosine search | **Out of favor** (a known foot-gun) |
+| [Universal Sentence Encoder](#contextual-and-sentence-embeddings) | Early sentence encoder | Old TF Hub tutorials | Easy historically | Behind current retrievers | **Out of favor** |
+| [SBERT / MiniLM](#contextual-and-sentence-embeddings) | Sentence, cosine-trained | English baseline, clustering, STS | Tiny, local, well documented | Short context; weaker multilingual | **In favor** as a *starter*, not SOTA |
+| [E5 / GTE / Nomic / Jina](#retrieval-oriented-embedders) | Retrieval-tuned dense | Open RAG without BGE | Strong boards, long-context options | Pick one and stay; cards differ | **In favor** |
+| [BGE-M3](#flagembedding-and-bge-m3) | Dense + sparse + multi-vector | Multilingual / long-note RAG | One model, hybrid, MIT-ish card | Not always #1 on MTEB vs 8B models | **In favor** (common production default) |
+| [Qwen3-Embedding](#retrieval-oriented-embedders) | Retrieval-tuned dense | High-quality open retrieve, long context | Leading open boards, 32k, size ladder | Needs more VRAM at 4B/8B | **In favor** (quality-first open pick) |
+| [ColBERT / late interaction](#retrieval-oriented-embedders) | Multi-vector | High-recall / precise retrieve | Often beats single-vector on long text | Storage and latency | **In favor** when you can pay the cost |
+| [SPLADE](#retrieval-oriented-embedders) | Learned sparse | Neural lexical retrieve | Exact-ish terms + some generalization | Heavier than BM25 | **In favor** in hybrid stacks |
+| [OpenAI `text-embedding-3-*`](#hosted--api-embedding-models) | Hosted dense | Apps that already use OpenAI | Simple ops | Cost, PHI, often mid-board | **Mixed** — in favor for *convenience* |
+| [Voyage / Cohere / Gemini embed](#hosted--api-embedding-models) | Hosted dense | Managed quality, vendor rerank | Strong APIs | Lock-in, egress, re-embed on exit | **In favor** if hosted is allowed |
+
+---
+
+### In favor vs out of favor
+
+**In favor (defaults you will hear in 2026 RAG design reviews)**
+
+- **Hybrid retrieve:** BM25 or learned-sparse **+** a dense model, optional **rerank**.
+- **Retrieval-tuned** checkpoints (BGE-M3, Qwen3-Embedding, E5/GTE/Nomic), not “mean-pool BERT.”
+- **`sentence-transformers`** (or FlagEmbedding / TEI) as the local API; vendor SDK if you must host off-box.
+- **Same model for queries and documents** (unless the card says to prefix the query — older BGE did; M3 usually does not).
+- **Chunking** on the order of a few hundred to a few thousand tokens, not a 40-page note as one vector — unless the model’s context is long *and* you measured it.
+- **Self-host** when the text is PHI or cannot leave the network.
+
+**Out of favor (do not start a new system here)**
+
+- Word2Vec / GloVe / Doc2Vec / USE / InferSent as the **primary** retrieve model.
+- Raw BERT `[CLS]` as a “sentence embedding.”
+- [Bag-of-words](#bag-of-words) as anything but a homework or ablation.
+- Mixing two embedders in one index.
+- Treating Inbox-style **MTEB rank** as a substitute for an eval on *your* notes ([Recall@k](#recallk), [nDCG](#normalized-discounted-cumulative-gain-ndcg), [context precision / recall](#ragas-metrics)).
+
+**Still fine, with a label on the tin**
+
+- [TF–IDF](#tf-idf) + logistic regression as a **tabular/text classifier** baseline (this notes doc does that before BGE).
+- MiniLM for a laptop demo.
+- Word2Vec/fastText in a course unit on static embeddings.
+- OpenAI embeddings when the team already lives in that API and the data policy allows it.
+
+---
+
+### How to choose an embedder
+
+```text
+    Need exact tokens / codes?          →  BM25 or hybrid (do not drop lexical)
+    Laptop English demo?                →  MiniLM via sentence-transformers
+    Multilingual + long notes, local?   →  BGE-M3 (see dedicated page)
+    Best open quality, have a GPU?      →  Qwen3-Embedding (0.6B → 8B)
+    No GPU, policy allows a vendor?     →  OpenAI / Voyage / Cohere / Gemini
+    PHI / air-gapped?                   →  self-host BGE-M3 or Qwen3; not a public API
+    Precision on long passages?         →  late interaction (ColBERT or M3 multi-vector) + rerank
+    Just classify tickets?              →  TF–IDF baseline first; then a small dense embedder as extra features
+```
+
+**Always:** embed the **train** corpus only when you are building a gold index for few-shot retrieve (do not leak held-out wording). That rule is the same as in [GAMEPLAN.md](GAMEPLAN.md) §4.
+
+### Why it matters in ML
+
+- Every [RAG](#rag) retrieve step *is* “embed query, nearest-neighbor in the index.”
+- [K-NN](#k-nn) and [k-means](#k-means-clustering) on notes are only as good as this vector space.
+- [BERTScore](#bertscore) and [answer similarity](#answer-similarity) are embedding metrics, not embedders you put in a vector DB.
+- [Which Library When](#which-library-when) lists BGE-M3 as the RAG default; this page is how that default compares to everything else.
+
+### Easy example
+
+Same three notes, two spaces:
+
+```text
+    A  "rash after starting amoxicillin"
+    B  "penicillin-class allergy; drug still on the list"
+    C  "blood pressure at goal on current meds"
+
+    TF–IDF / Word2Vec   →  A near B only if they share tokens (amoxicillin / penicillin may not)
+    BGE-M3 / SBERT      →  A near B (same clinical event); C far away
+```
+
+That gap — **string overlap vs meaning** — is the whole reason semantic embedders replaced static word tables for search.
+
+---
+
+## FlagEmbedding and BGE-M3
+
+[← Back to Contents](#contents)
+
+### What it is
+
+This page is the **BGE-M3 deep dive**. For the survey of methods, libraries, and what is in favor, see [Text Embeddings](#text-embeddings).
+
+**FlagEmbedding** is a family of **text embedding** models (and the Python library that runs them) from **BAAI** (Beijing Academy of Artificial Intelligence). The brand name **BGE** means **B**AAI **G**eneral **E**mbedding. You give the model a sentence or a passage; it returns a list of numbers — a vector — so “nearby” in [cosine](#vectors-distance-and-cosine-similarity) means “similar meaning.”
+
+**BGE-M3** is the flagship. The **M3** is the feature list, not a version number:
+
+| M | Meaning | Why you care |
+| --- | --- | --- |
+| **Multi-lingual** | 100+ languages in one model | Mixed English / other-language notes; one index |
+| **Multi-functionality** | **Dense**, **sparse**, and **multi-vector** retrieval from the same checkpoint | Hybrid search without three separate models |
+| **Multi-granularity** | Short queries *and* long passages (up to **8192** tokens) | Full discharge summaries, not only one-liners |
+
+**Three ways M3 can score “is this the right chunk?”**
+
+```text
+    Dense        →  one vector per text; cosine / dot product
+                    (classic vector DB / [RAG](#rag) retrieve)
+
+    Sparse       →  learned word weights (a neural cousin of BM25)
+                    good when exact terms matter (“amoxicillin”, an MRN-style token)
+
+    Multi-vector →  many vectors per text (ColBERT-style late interaction)
+                    slower, often more precise on long notes
+```
+
+You can use **one** mode or **hybrid** (e.g. dense + sparse) and fuse the ranks.
+
+**Plain English:** older embedders give you one GPS coordinate per paragraph. M3 can also underline the *words* that should match and, if you want, compare the paragraph in finer pieces. That is why teams pick it for RAG over a generic “embed this sentence” model.
+
+**Minimal dense retrieval** (the usual first path):
+
+```python
+# pip install FlagEmbedding
+from FlagEmbedding import BGEM3FlagModel
+import numpy as np
+
+model = BGEM3FlagModel("BAAI/bge-m3", use_fp16=True)
+
+docs = [
+    "Patient developed a rash after starting amoxicillin.",
+    "Blood pressure remains at goal on current antihypertensives.",
+    "Suspected penicillin-class allergy; amoxicillin still on the list.",
+]
+query = "active antibiotic despite a documented rash"
+
+out_docs = model.encode(docs, return_dense=True)
+out_q = model.encode([query], return_dense=True)
+
+D = np.asarray(out_docs["dense_vecs"])   # shape (3, dim)
+q = np.asarray(out_q["dense_vecs"])[0]   # shape (dim,)
+
+# cosine similarity (vectors page)
+D_n = D / np.linalg.norm(D, axis=1, keepdims=True)
+q_n = q / np.linalg.norm(q)
+scores = D_n @ q_n
+for text, s in sorted(zip(docs, scores), key=lambda t: -t[1]):
+    print(round(float(s), 3), text)
+```
+
+Expect the two amoxicillin / allergy notes to outrank the blood-pressure note. That ranking *is* the retrieve step in [RAG](#rag).
+
+**Same model, sparse + multi-vector** (when you need them):
+
+```python
+out = model.encode(
+    docs,
+    return_dense=True,
+    return_sparse=True,
+    return_colbert_vecs=True,
+)
+print(out["dense_vecs"][0][:8])          # first 8 numbers of doc 0
+print(list(out["lexical_weights"][0].items())[:5])  # token → weight
+# out["colbert_vecs"][0]  →  several vectors for that one note
+```
+
+**Hugging Face / sentence-transformers** (dense only, if you already live there):
+
+```python
+from sentence_transformers import SentenceTransformer
+
+model = SentenceTransformer("BAAI/bge-m3")
+emb = model.encode(["query text", "passage text"], normalize_embeddings=True)
+# emb[0] @ emb[1]  is cosine when vectors are L2-normalized
+```
+
+Store `emb` in a vector index (FAISS, Chroma, Pinecone, …) keyed by note ID and span offsets — the same pattern as “embed train gold, retrieve neighbors” in an annotation pipeline.
+
+**Older BGE models** (e.g. `bge-large-en-v1.5`) sometimes want a **query prefix** such as `Represent this sentence for searching relevant passages:`. **BGE-M3** is usually encoded the same way for queries and passages; check the model card if you swap checkpoints.
+
+### Why it matters in ML
+
+- The retrieve half of [RAG](#rag) is only as good as the embedder. M3 is a strong open default for **mixed-language, long-document** search.  
+- Dense-only is enough to start; sparse/hybrid helps when a rare drug name must match exactly.  
+- Same [cosine](#vectors-distance-and-cosine-similarity) geometry as the vectors page — the model just learned a space where “rash after amoxicillin” sits near “penicillin allergy.”  
+- Evaluate retrieve with [Recall@k](#recallk), [nDCG](#normalized-discounted-cumulative-gain-ndcg), [context precision / recall](#ragas-metrics) — not with generation fluency.
+
+### Easy example
+
+You have gold-annotated safety notes. Embed each **train** span. A new unlabeled note comes in:
+
+```text
+    new note  →  BGE-M3 dense vector
+              →  cosine vs the gold index
+              →  top-3 similar annotated examples
+              →  inject into a prompt  (few-shot RAG)
+```
+
+That is FlagEmbedding as **k-NN in meaning-space**, not in urgency-and-word-count space.
+
+---
+
+## RAG
+
+[← Back to Contents](#contents)
+
+### What it is
+
+**RAG** (**R**etrieval-**A**ugmented **G**eneration) connects an LLM to an external knowledge source at query time.
+
+```text
+    1. Retrieve  →  find relevant chunks (vector search, keyword, hybrid)
+                    — often [BGE-M3](#flagembedding-and-bge-m3) or another model from [Text Embeddings](#text-embeddings)
+    2. Augment   →  put those chunks into the prompt as context
+    3. Generate  →  LLM answers using that context
+```
+
+### Why it matters
+
+- Grounds answers in **your** docs (less hallucination than “model memory” alone).
+- Updates knowledge by changing the index — no full retrain.
+- Evaluated with frameworks like [RAGAS](#ragas-metrics).
+- In the [capability stack](#ai-capability-levels-06), this is **Level 2** (contextual enhancement).
+
+### Easy example
+
+```text
+    User:  What is our refund policy?
+
+    Retrieve:  policy.pdf chunk about refunds
+    Generate:  answer citing that chunk
+```
+
+---
+
+## GraphRAG
+
+[← Back to Contents](#contents)
+
+### What it is
+
+**GraphRAG** is RAG that uses a **knowledge graph** (entities + relationships), not only flat text chunks in a vector store.
+
+```text
+    Vector RAG   →  “similar text to the query”
+    GraphRAG     →  “related entities / paths in a graph” (+ often text too)
+```
+
+Useful when answers need **multi-hop** reasoning (A linked to B linked to C) or structured relationships that pure similarity search misses.
+
+### Easy example
+
+```text
+    Question:  Which vendors supply parts used in Product X?
+
+    Graph:  Product X → uses Part → supplied by Vendor
+    Traverse edges, then generate an answer from those nodes/docs
+```
+
+---
+
+## AI Capability Levels (0–6)
+
+[← Back to Contents](#contents)
+
+### What it is
+
+A practical **maturity stack** for building AI systems — from data foundations up through multi-agent collaboration. Higher levels usually depend on solid lower levels (especially Level 0 data).
+
+```text
+    Level 6  Multi-agent systems
+    Level 5  Single-agent systems
+    Level 4  Grounding and evaluation
+    Level 3  Tuning for specificity (agent-ready LLMs)
+    Level 2  Contextual enhancement (RAG)
+    Level 1  Select / prompt / serve models
+    Level 0  Prepare data for AI (data foundation)
+```
+
+### Level 0 — Prepare data for AI consumption (data foundation)
+
+The essential starting point. Focuses on acquiring, generating (including **synthetic data**), cleaning, curating, preparing, and **governing** the data needed for AI. Addresses data **quality**, **relevance**, **licensing**, and **accessibility**.
+
+Without a solid data foundation, higher levels are difficult to achieve.
+
+```text
+    Acquire / generate → clean → curate → prepare → govern
+         ↑ quality, relevance, licensing, access
+```
+
+### Level 1 — Select model(s) and prompt/serve models
+
+Entry-level interaction. Involves selecting suitable **pretrained foundation models**, designing effective prompts (**prompt engineering**) to elicit desired responses, and deploying (**serving**) these models — often via APIs — for basic tasks such as content generation or Q&A based on the model’s inherent knowledge.
+
+**Tool use** via basic [function / tool calling](#tool-calling) might start here and later evolve into agents-as-tools or full-fledged agents ([Level 5](#level-5--single-agent-systems)).
+
+```text
+    Choose model → craft prompts → serve (API) → basic generation / Q&A
+                         ↓
+              optional early function calling
+```
+
+### Level 2 — Contextual enhancement (RAG)
+
+Overcoming model limitations by providing **external context**. [RAG](#rag) techniques are central: dynamically fetching relevant information from specified external knowledge sources (corporate documents or databases) to **augment the prompt** and improve accuracy and relevance of the LLM’s output.
+
+This is a crucial step toward more factual and useful AI responses.
+
+**Example:** a chatbot using RAG to pull the latest policy details from an internal knowledge base before answering an employee’s question.
+
+```text
+    Query → retrieve from knowledge base → augment prompt → generate
+```
+
+See also [GraphRAG](#graphrag) when relationships / multi-hop structure matter.
+
+### Level 3 — Tuning for specificity (agent-ready LLMs)
+
+Adapting models for specific needs. This involves **fine-tuning** pretrained models using domain-specific or proprietary data. Techniques range from **parameter-efficient fine-tuning (PEFT)** methods such as **LoRA** or adaptor tuning (modifying only a small part of the model) to **full fine-tuning (FFT)** (retraining more substantial parts).
+
+The goal is to specialize the model’s knowledge, terminology, style, or behavior — making it more suitable for specialized agent roles.
+
+**Example:** tuning a model on enterprise sales data so an agent can better understand sales-specific jargon and context.
+
+```text
+    Pretrained model + domain data
+         → PEFT (LoRA / adapters)  or  FFT
+         → specialized, agent-ready LLM
+```
+
+### Level 4 — Grounding and evaluation
+
+Building **trust and reliability**. Incorporates mechanisms to **ground** outputs in verifiable facts, often by linking responses back to source data retrieved via RAG (providing **citations**). Implements robust **evaluation** frameworks and metrics to continuously monitor performance, accuracy, fairness, bias, and safety — ensuring alignment with responsible AI principles.
+
+**Example:** a financial analysis agent providing summaries with clear references to the specific financial reports used.
+
+Related metrics in this TOC: Faithfulness, Groundedness, Citation Accuracy / Completeness, [RAGAS](#ragas-metrics), Safety metrics.
+
+```text
+    Answer + citations to retrieved sources
+    + ongoing eval (accuracy, bias, safety, faithfulness)
+```
+
+### Level 5 — Single-agent systems
+
+The emergence of true [agentic AI](#agentic-ai). Architectures are built around a **single, coordinated AI agent** (often orchestrated by an LLM) capable of multi-step reasoning, planning, interacting with tools (reliably invoked via [function calling](#tool-calling) or potentially discovered via [MCP](#mcp-model-context-protocol)), and executing tasks **autonomously** to achieve a goal.
+
+Mature **LLMOps / AgentOps** practices for monitoring, logging, and managing the agent life cycle are essential here.
+
+**Example:** an autonomous travel planning agent interacting with flight and hotel APIs to book a trip based on user preferences.
+
+```text
+    Goal → plan → act (tools / MCP) → observe → loop → result
+              + AgentOps (monitor, log, manage lifecycle)
+```
+
+See also [ReAct](#react) and [Chain-of-Thought](#chain-of-thought-cot).
+
+### Level 6 — Multi-agent systems
+
+The forefront of current development. Involves **multiple, often specialized, agents** collaborating, coordinating, communicating (potentially using [A2A](#a2a-agent-to-agent) protocols), and potentially negotiating to tackle complex problems that exceed a single agent’s capabilities.
+
+Requires sophisticated architectures for inter-agent communication, task allocation, conflict resolution, and orchestration. See [Multi-Agent Systems](#multi-agent-systems).
+
+**Example:** a supply chain optimization system where inventory agents, logistics agents, and forecasting agents collaborate (perhaps via A2A) to respond dynamically to disruptions.
+
+```text
+    Agent A ⇄ Agent B ⇄ Agent C   (A2A / shared orchestration)
+         specialize → allocate tasks → resolve conflicts → deliver
+```
+
+### Why it matters
+
+- Clarifies **what to build next** (don’t jump to multi-agent before data, RAG, and eval are solid).
+- Maps cleanly onto this TOC: [RAG](#rag) (L2), fine-tuning concepts (L3), grounding/eval metrics (L4), [Agentic AI](#agentic-ai) (L5), [Multi-Agent](#multi-agent-systems) / [A2A](#a2a-agent-to-agent) (L6).
+
+---
+
+## Agentic AI
+
+[← Back to Contents](#contents)
+
+### What it is
+
+**Agentic AI** means systems that don’t only answer once — they **plan**, **use tools**, **observe results**, and **loop** until a goal is met (or they stop). In the [capability stack](#ai-capability-levels-06), this is primarily **Level 5** (single-agent), with collaboration at **Level 6**.
+
+```text
+    Chatbot:   question → one answer
+    Agent:     goal → plan → act (tools) → observe → repeat → final result
+```
+
+Related ideas in this TOC: [AI Capability Levels (0–6)](#ai-capability-levels-06), [ReAct](#react), [Tool Calling](#tool-calling), [Multi-Agent Systems](#multi-agent-systems), [MCP](#mcp-model-context-protocol), [A2A](#a2a-agent-to-agent).
+
+---
+
+## Multi-Agent Systems
+
+[← Back to Contents](#contents)
+
+### What it is
+
+A **multi-agent system** uses **several** specialized agents that collaborate (or compete) instead of one monolithic agent.
+
+```text
+    Examples of roles:
+      Researcher  →  searches / retrieves
+      Coder       →  writes and runs code
+      Critic      →  reviews quality
+      Orchestrator →  routes work and decides when to stop
+```
+
+### Why it matters
+
+- Specialization can beat one general prompt.
+- Needs clear protocols for messaging, handoffs, and shared state ([A2A](#a2a-agent-to-agent) is one approach).
+- In the [capability stack](#ai-capability-levels-06), this is **Level 6**.
+
+---
+
+## ReAct
+
+[← Back to Contents](#contents)
+
+### What it is
+
+**ReAct** (**Reas**on + **Act**) is a prompting / agent pattern that interleaves:
+
+1. **Thought** — reason about the current state  
+2. **Action** — call a tool (search, calculator, API, …)  
+3. **Observation** — read the tool result  
+4. Repeat until ready to answer  
+
+```text
+    Thought:  I need the population of France
+    Action:   search("population of France")
+    Observation:  ~68 million
+    Thought:  I can answer now
+    Final answer:  about 68 million
+```
+
+This is a core recipe behind many [agentic](#agentic-ai) systems.
+
+---
+
+## Tool Calling
+
+[← Back to Contents](#contents)
+
+### What it is
+
+**Tool calling** (function calling) lets the model emit a structured request to run an external function — search, database query, code execution, calendar API, etc. — then continue with the result.
+
+```text
+    User → Model chooses tool + args → Tool runs → Result back to model → Answer
+```
+
+Agents are largely “LLM + tool calling + a loop.” Protocols like [MCP](#mcp-model-context-protocol) standardize how tools are exposed.
+
+---
+
+## Chain-of-Thought (CoT)
+
+[← Back to Contents](#contents)
+
+### What it is
+
+**Chain-of-Thought** prompting asks the model to show **intermediate reasoning steps** before the final answer (“think step by step”).
+
+```text
+    Direct:     "Answer: 42"
+    CoT:        "First … Then … Therefore: 42"
+```
+
+Helps multi-step math and logic. [ReAct](#react) extends this idea by pairing reasoning with **actions**, not only internal thoughts.
+
+---
+
+## MCP (Model Context Protocol)
+
+[← Back to Contents](#contents)
+
+### What it is
+
+**MCP** (**M**odel **C**ontext **P**rotocol) is an open standard for connecting AI apps/agents to **tools and data sources** in a consistent way (files, APIs, browsers, databases, etc.).
+
+```text
+    Without MCP:  custom glue code per tool per app
+    With MCP:     host ↔ MCP servers that expose tools/resources/prompts
+```
+
+Think of it as **USB-C for model context**: one protocol, many servers. Complements agent patterns; it does not replace [ReAct](#react) — it standardizes the tool side.
+
+---
+
+## A2A (Agent-to-Agent)
+
+[← Back to Contents](#contents)
+
+### What it is
+
+**A2A** (**A**gent-**t**o-**A**gent) is a protocol (notably associated with Google’s A2A effort) for **agents talking to other agents** — discovery, task handoff, status, and results — across different frameworks/vendors.
+
+```text
+    MCP   →  agent ↔ tools / data
+    A2A   →  agent ↔ agent
+```
+
+### Why it matters
+
+In [multi-agent systems](#multi-agent-systems), you need a shared language for “please do this task” and “here’s my result,” not only shared tools.
+
+---
+
+## Evaluation Metrics
+
+[← Back to Contents](#contents)
+
+Classic scores for **classification** (and related prediction tasks), built from the confusion-matrix counts. For **numbers** (regression), use [MSE](#mean-squared-error-mse) / RMSE / MAE and [R-squared](#r-squared) — not [accuracy](#accuracy).
+
+```text
+                    Predicted Positive    Predicted Negative
+    Actual Positive      TP                    FN
+    Actual Negative      FP                    TN
+```
+
+---
+
+## Accuracy
+
+[← Back to Contents](#contents)
+
+### What it is
+
+**Accuracy** is the fraction of predictions that are correct.
+
+```text
+    Accuracy  =  (TP + TN) / (TP + TN + FP + FN)
+```
+
+**In practical terms:** out of everything the model scored, what share did it get **right** — both the “yes” calls that were truly yes (**TP**) and the “no” calls that were truly no (**TN**)? The denominator is simply **all** predictions (right or wrong).
+
+**Example 1 — email spam filter**
+
+```text
+    100 emails:  40 spam, 60 not spam
+    Model results:  TP=35,  FN=5,  TN=55,  FP=5
+
+    Accuracy  =  (35 + 55) / 100  =  0.90
+    →  90% of emails were labeled correctly (spam or not).
+```
+
+**Example 2 — medical test (disease vs healthy)**
+
+```text
+    200 patients:  20 sick, 180 healthy
+    Test results:  TP=18,  FN=2,  TN=170,  FP=10
+
+    Accuracy  =  (18 + 170) / 200  =  0.94
+    →  94% of patients got the right call — but see the caveat below:
+        missing 2 sick people still matters more than the headline %.
+```
+
+**Example 3 — digit classifier (0–9, “correct class” counts)**
+
+```text
+    1,000 handwritten digits
+    Correct predictions:  970
+    Wrong predictions:     30
+
+    Accuracy  =  970 / 1000  =  0.97
+    →  Same idea without spelling out TP/TN: share of labels that match the truth.
+```
+
+### Caveat
+
+Misleading on **imbalanced** data. If 95% of emails are “not spam,” always predicting “not spam” is 95% accurate but useless. Prefer [F1](#f1-score) / [recall](#recall) on the rare class; if the *training* counts are the problem, see [SMOTE](#smote).
+
+---
+
+## Precision
+
+[← Back to Contents](#contents)
+
+### What it is
+
+**Precision** asks: of the items we labeled **positive**, how many really were?
+
+**Mnemonic:** Precision — of all **P**ositive results, how many of the **P**ositives are real.
+
+```text
+    Precision  =  TP / (TP + FP)
+```
+
+High precision → few false alarms.
+
+### Easy example
+
+```text
+    Spam filter flags 10 emails; 8 are truly spam
+    →  Precision = 8/10 = 0.80
+```
+
+---
+
+## Recall
+
+[← Back to Contents](#contents)
+
+### What it is
+
+**Recall** (sensitivity) asks: of all **actual positives**, how many did we catch?
+
+```text
+    Recall  =  TP / (TP + FN)
+```
+
+High recall → few misses.
+
+### Easy example
+
+```text
+    20 real spam emails; filter catches 16
+    →  Recall = 16/20 = 0.80
+```
+
+---
+
+## Precision–Recall Tradeoff
+
+[← Back to Contents](#contents)
+
+### What it is
+
+Raising the decision threshold (more conservative “positive” calls) usually **raises precision** and **lowers recall**. Lowering it does the opposite.
+
+```text
+    Stricter threshold  →  fewer positives predicted  →  ↑ precision, ↓ recall
+    Looser threshold    →  more positives predicted   →  ↓ precision, ↑ recall
+```
+
+You pick a point on the tradeoff based on cost: false alarms vs misses (e.g. disease screening favors recall; spam blocking often favors precision).
+
+---
+
+## F1 Score
+
+[← Back to Contents](#contents)
+
+### What it is
+
+**F1** blends **precision** and **recall** into one score. The blend is called a **harmonic mean**.
+
+**Harmonic mean:**  
+Think of two test scores. A **normal average** adds them and divides by 2. A **harmonic mean** is a stricter average: if one score is awful, the combined score stays low — even if the other score is perfect.
+
+**Why that matters for F1:** Precision = “when we say yes, are we right?” Recall = “did we catch the real yeses?” You want **both**. A model that never misses spam but also flags half your inbox (great recall, bad precision) should not get a glowing single score. Harmonic mean keeps F1 honest.
+
+```text
+    F1  =  2 × (Precision × Recall) / (Precision + Recall)
+```
+
+**Real example — spam filters on the same inbox**
+
+Suppose there are **40 spam** and **60 ham** emails. Three filters:
+
+**Filter A — excellent**
+
+```text
+    Flags 40 spam, all correct; misses none
+    Precision = 40 / 40 = 1.0
+    Recall    = 40 / 40 = 1.0
+
+    Normal average  =  (1.0 + 1.0) / 2
+                    =  1.0
+
+    F1  =  2 × (1.0 × 1.0) / (1.0 + 1.0)
+        =  2 × 1.0 / 2.0
+        =  1.0
+```
+
+**Filter B — never flags spam** (afraid of false alarms)
+
+```text
+    Flags nothing as spam → catches 0 of the 40 spam
+    Precision = 1.0   (no false alarms — it never cried wolf)
+    Recall    = 0.0   (missed every spam email)
+
+    Normal average  =  (1.0 + 0.0) / 2
+                    =  0.5          ← looks “halfway fine”
+
+    F1  =  2 × (1.0 × 0.0) / (1.0 + 0.0)
+        =  2 × 0.0 / 1.0
+        =  0.0          ← harmonic mean: one side failed, so F1 fails
+```
+
+**Filter C — pretty good, not perfect**
+
+```text
+    Correct spam flags TP = 24
+    False alarms     FP =  6
+    Missed spam      FN = 16
+
+    Precision = 24 / (24 + 6)  = 24 / 30 = 0.80
+    Recall    = 24 / (24 + 16) = 24 / 40 = 0.60
+
+    Normal average  =  (0.80 + 0.60) / 2
+                    =  1.40 / 2
+                    =  0.70
+
+    F1  =  2 × (0.80 × 0.60) / (0.80 + 0.60)
+        =  2 × 0.48 / 1.40
+        =  0.96 / 1.40
+        ≈  0.686  (about 0.69)
+```
+
+Normal average said 0.70; F1 lands a bit closer to the weaker score (recall 0.60). Prefer F1 (or PR curves) over accuracy when classes are imbalanced.
+
+---
+
+## Regression Metrics
+
+[← Back to Contents](#contents)
+
+Scores for **numbers** (price, minutes, a lab value). [Accuracy](#accuracy) / [F1](#f1-score) do not apply — there is no yes/no to count. The usual pair is **[MSE](#mean-squared-error-mse)** (how far off, in squared units) and **[R-squared](#r-squared)** (how much of the target’s spread the model explains).
+
+---
+
+## Mean Squared Error (MSE)
+
+[← Back to Contents](#contents)
+
+### What it is
+
+**Mean Squared Error (MSE)** is the average of the squared gaps between a predicted number *ŷ* and the true number *y*:
+
+```text
+    MSE  =  (1 / n)  Σ  (ŷᵢ − yᵢ)²
+```
+
+- **yᵢ** — true value (list price, length of stay, …)  
+- **ŷᵢ** — model’s prediction  
+- Squaring: +3 and −3 count the same; a miss of 4 costs **more than twice** a miss of 2  
+
+**RMSE** (root MSE) is √MSE — same ranking of models, but in the **original units** (“about $12k off” instead of “144 million squared dollars”). **MAE** is the average of |ŷ − y|: same units, less obsessed with outliers.
+
+This formula is also the usual **[loss](#loss-functions)** for regression. As a **metric**, you compute it on a **held-out** set after training (or during `fit` as `val_loss`). Do not tune on the test MSE.
+
+```text
+    True stay (days):      3    5    8
+    Model A predicts:      3    6    7     errors  0, +1, −1
+    Model B predicts:      3    5   20     errors  0,  0, +12
+
+    MSE_A  =  (0² + 1² + 1²) / 3  =  2/3  ≈  0.67
+    MSE_B  =  (0² + 0² + 12²) / 3 =  144/3 =  48
+```
+
+B’s one huge miss dominates. That is the point of squaring.
+
+| Score | Units | Sensitive to outliers? |
+| --- | --- | --- |
+| **MSE** | *y* squared | Yes |
+| **RMSE** | same as *y* | Yes |
+| **MAE** | same as *y* | Less than MSE |
+| **[R-squared](#r-squared)** | unitless (usually 0–1) | Indirectly (via the leftover errors) |
+
+In Python: `sklearn.metrics.mean_squared_error` (set `squared=False` for RMSE on older sklearn; newer API is `root_mean_squared_error`). Keras: `loss="mse"` / `metrics=["mse", "mae"]`.
+
+### Why it matters in ML
+
+- Default “how wrong is this **number**?” score. [Linear regression](#multiple-linear-regression) *is* “pick weights that minimize MSE on train.”  
+- Do **not** use MSE on class IDs (0/1/2/…). That is a [classification](#classification-models) problem — use [cross entropy](#cross-entropy) / [log loss](#loss-functions), then [F1](#f1-score).  
+- A smaller MSE is better **on the same target and same test rows**. You cannot compare MSE for “days” vs “dollars.” Use [R-squared](#r-squared) when you want a 0–1 style score, or RMSE/MAE when you want units a clinician can read.  
+- Report test MSE, not train MSE — same [overfitting](#overfitting-and-generalization) rule as always.
+
+### Easy example
+
+House listed at **$300k**. Model A predicts $310k; model B predicts $200k. Same numbers as the [loss](#loss-functions) page:
+
+```text
+    MSE_A  =  (310k − 300k)²  =  100,000,000
+    MSE_B  =  (200k − 300k)²  =  10,000,000,000
+    RMSE_A ≈  $10k
+    RMSE_B ≈  $100k
+```
+
+B is far worse. If most houses are $300k ± $15k, even A’s $10k RMSE is a sizable miss — MSE alone does not tell you that; [R-squared](#r-squared) (or a residual plot) does.
+
+---
+
+## R-squared
+
+[← Back to Contents](#contents)
+
+### What it is
+
+**R-squared** (*R*², **coefficient of determination**) asks: compared with just predicting the **mean** of *y*, how much of the target’s [variance](#mean-variance-and-standard-deviation) did this model explain?
+
+```text
+    SS_res  =  Σ (yᵢ − ŷᵢ)²          leftover error (what MSE averages)
+    SS_tot  =  Σ (yᵢ − ȳ)²           error of the “always guess ȳ” model
+    ȳ       =  mean of the true y’s
+
+    R²  =  1  −  SS_res / SS_tot
+```
+
+```text
+    R² = 1    predictions match y exactly (on this set)
+    R² = 0    no better than predicting the mean
+    R² < 0    worse than the mean — the model is actively unhelpful
+```
+
+**Plain English:** If stay-length *y* jumps around a lot, a model can have a large [MSE](#mean-squared-error-mse) and still a decent *R*² (it caught the trend). If *y* barely moves, a tiny MSE can still be a poor *R*² (you did not beat “everyone stays 4 days”).
+
+For **simple** linear regression (one *x*), *R*² equals the square of the Pearson [correlation](#correlation) between *x* and *y*. With **several** features it is “the same idea, for the fitted ŷ vs *y*” — not a single pairwise *r*.
+
+**Adjusted *R*²** (optional): penalizes adding extra columns so a junk feature does not “buy” a higher *R*² on train. Prefer a held-out *R*² (or MSE) anyway.
+
+In Python: `sklearn.metrics.r2_score(y_true, y_pred)`. Not a Keras training loss — you *minimize* MSE; you *report* *R*².
+
+### Why it matters in ML
+
+- Unitless, so you can say “this stay model explains 62% of the spread” without anyone converting dollars to days.  
+- Complements [MSE](#mean-squared-error-mse): MSE is the raw miss; *R*² is the miss **relative to a dummy mean model**. Publish both.  
+- High train *R*² + low test *R*² is [overfitting](#overfitting-and-generalization). Negative test *R*² means throw the model out — the mean was better.  
+- Do **not** compute *R*² on a classification label. Use [accuracy](#accuracy) / [F1](#f1-score).
+
+### Easy example
+
+Three patients’ length of stay (days). Mean ȳ = 5.
+
+```text
+    y:      3     5     7
+    ŷ:      4     5     6          errors  −1, 0, +1
+
+    SS_res  =  1 + 0 + 1  =  2
+    SS_tot  =  (3−5)² + (5−5)² + (7−5)²  =  4+0+4  =  8
+    R²      =  1 − 2/8  =  0.75
+    MSE     =  2/3  ≈  0.67 days²
+    RMSE    ≈  0.82 days
+```
+
+The model is not perfect, but it beats “always guess 5” by a lot (*R*² = 0.75). A second model that always predicts 5 has *R*² = 0 and MSE = 8/3 ≈ 2.67 — worse on both scores.
+
+---
+
+## Retrieval Metrics
+
+[← Back to Contents](#contents)
+
+Scores for **ranked lists**: search, recommenders, and the retrieve step in [RAG](#rag).  
+Here *k* (or *n*) is “look at the top *k* results only.”
+
+---
+
+## Recall@k
+
+[← Back to Contents](#contents)
+
+### What it is
+
+**Recall@k**: of all relevant items, what fraction appear in the **top *k*** results?
+
+```text
+    Recall@k  =  (# relevant items in top k) / (# relevant items total)
+```
+
+### Easy example
+
+```text
+    5 relevant docs total; top-10 results contain 4 of them
+    →  Recall@10 = 4/5 = 0.80
+```
+
+---
+
+## Precision@k
+
+[← Back to Contents](#contents)
+
+### What it is
+
+**Precision@k**: of the **top *k*** results, what fraction are relevant?
+
+```text
+    Precision@k  =  (# relevant items in top k) / k
+```
+
+### Easy example
+
+```text
+    Top 5 results; 3 are relevant
+    →  Precision@5 = 3/5 = 0.60
+```
+
+---
+
+## Top-k Accuracy
+
+[← Back to Contents](#contents)
+
+### What it is
+
+**Top-k Accuracy** (common in classification / retrieval with one true label): the correct item appears **anywhere in the top *k*** predictions.
+
+```text
+    Top-k Accuracy  =  (# queries where true item ∈ top k) / (# queries)
+```
+
+### Easy example
+
+```text
+    True doc is ranked 3rd; k = 5  →  counts as a hit for Top-5 Accuracy
+    True doc is ranked 7th; k = 5  →  miss
+```
+
+---
+
+## Top-n Accuracy
+
+[← Back to Contents](#contents)
+
+### What it is
+
+**Top-n Accuracy** is the same idea as Top-k Accuracy — success if the correct item is in the **top *n***. Naming varies by team (*k* vs *n*); the definition is the same.
+
+```text
+    Top-n Accuracy  =  (# queries where true item ∈ top n) / (# queries)
+```
+
+Use one name consistently in a project; don’t treat Top-k and Top-n as different metrics unless your org defines them differently.
+
+---
+
+## Mean Reciprocal Rank (MRR)
+
+[← Back to Contents](#contents)
+
+### What it is
+
+**MRR** cares about **where the first relevant hit** appears. For each query, take 1/rank of the first relevant item; average over queries.
+
+```text
+    For one query:  RR  =  1 / (rank of first relevant item)
+    MRR  =  average of RR over queries
+```
+
+### Easy example
+
+```text
+    Query A: first relevant at rank 1  →  RR = 1/1 = 1.00
+    Query B: first relevant at rank 4  →  RR = 1/4 = 0.25
+    MRR = (1.00 + 0.25) / 2 = 0.625
+```
+
+---
+
+## Mean Average Precision (MAP)
+
+[← Back to Contents](#contents)
+
+### What it is
+
+**MAP** averages **Average Precision (AP)** across queries. AP rewards systems that put **many relevant items high** in the ranking (not only the first hit).
+
+```text
+    Rough idea for one query:
+      Walk down the ranked list; each time you hit a relevant item,
+      record Precision@that_rank; average those precisions → AP
+
+    MAP  =  mean of AP over queries
+```
+
+Better than MRR when there are **multiple** relevant documents per query.
+
+---
+
+## Normalized Discounted Cumulative Gain (nDCG)
+
+[← Back to Contents](#contents)
+
+### What it is
+
+**nDCG** scores rankings when relevance can be **graded** (e.g. 0 / 1 / 2 / 3), not just yes/no. Higher-rated items should appear earlier; lower ranks are **discounted** (usually by log of rank).
+
+```text
+    DCG        →  sum of (relevance / discount by rank)
+    Ideal DCG  →  DCG of the best possible ordering
+    nDCG       =  DCG / Ideal DCG     (so 1.0 = perfect ranking)
+```
+
+Often reported as **nDCG@k** (only top *k* positions).
+
+### Easy example
+
+```text
+    Ideal order puts “highly relevant” docs first.
+    Burying a highly relevant doc at rank 20 hurts nDCG a lot;
+    swapping two weakly relevant docs near the bottom hurts less.
+```
 
 ---
 
@@ -3252,917 +6207,6 @@ Related to [Context Precision](#context-precision), but focused on “is this co
 
 ---
 
-## NLP
-
-[← Back to Contents](#contents)
-
-### What it is
-
-**NLP** (**N**atural **L**anguage **P**rocessing) is the field of teaching computers to work with human language: text and speech.
-
-Typical tasks: classification, translation, summarization, question answering, information extraction, search, and dialogue.
-
-### Modern stack (brief)
-
-```text
-    Classical NLP     →  rules, bag-of-words, TF–IDF, HMMs
-    Deep NLP          →  embeddings, RNNs/Transformers
-    LLM era           →  large pretrained models + prompting / RAG / agents
-```
-
-Metrics in this TOC (BLEU, ROUGE, BERTScore, RAGAS, etc.) are how we **measure** NLP / LLM systems.
-
-Turning a sentence into a vector is the job of an **embedding model**. The survey is [Text Embeddings](#text-embeddings). A current open retrieval default is [FlagEmbedding / BGE-M3](#flagembedding-and-bge-m3).
-
----
-
-## Text Embeddings
-
-[← Back to Contents](#contents)
-
-This page is the **review**: what embeddings are, the main methods, the libraries, and a comparison table. The [BGE-M3](#flagembedding-and-bge-m3) page is a deep dive on one model. Geometry lives on [Vectors, Distance, and Cosine Similarity](#vectors-distance-and-cosine-similarity). How retrieve uses those vectors is [RAG](#rag).
-
-1. [What an embedding is](#what-an-embedding-is)
-2. [Fixed vs semantic (contextual)](#fixed-vs-semantic-contextual)
-3. [Sparse lexical methods](#sparse-lexical-methods)
-4. [Bag-of-Words](#bag-of-words)
-5. [TF-IDF](#tf-idf)
-6. [Static (fixed) neural embeddings](#static-fixed-neural-embeddings)
-7. [Contextual and sentence embeddings](#contextual-and-sentence-embeddings)
-8. [Retrieval-oriented embedders](#retrieval-oriented-embedders)
-9. [Hosted / API embedding models](#hosted--api-embedding-models)
-10. [Embedding libraries](#embedding-libraries)
-11. [Indexes (where vectors live)](#indexes-where-vectors-live)
-12. [Comparison of methods](#comparison-of-embedding-methods)
-13. [In favor vs out of favor](#in-favor-vs-out-of-favor)
-14. [How to choose an embedder](#how-to-choose-an-embedder)
-
----
-
-### What an embedding is
-
-An **embedding** is a list of numbers that stands in for a piece of text (a token, a sentence, a chunk, a whole note). Nearby vectors should mean **similar text** — similar words, or similar *meaning*, depending on how the embedder was built.
-
-```text
-    "rash after amoxicillin"
-            │
-            ▼
-    [ 0.12, −0.41, 0.08, … ]     ←  hundreds or thousands of floats
-            │
-            ▼
-    cosine vs other notes        ←  “nearest” = retrieve / cluster / classify
-```
-
-**You always choose three things:** the *unit* you embed (word, sentence, 512-token chunk), the *method* (TF–IDF, Word2Vec, BGE, an API), and the *index* (a matrix in NumPy, or FAISS / a vector DB). Swapping the method without re-embedding the corpus mixes incompatible spaces.
-
-**MTEB** (Massive Text Embedding Benchmark) is the usual public scoreboard. Treat ranks as a starting point, not a clinical validation. Check the model card for license, language, and max tokens.
-
----
-
-### Fixed vs semantic (contextual)
-
-These two words get used loosely. In this doc they mean:
-
-| | **Fixed** (also: static, type-level) | **Semantic / contextual** |
-| --- | --- | --- |
-| **One word, two senses** | `bank` has **one** vector whether it is a river or a lender | The vector for `bank` **changes** with the sentence |
-| **How it is built** | Count statistics or a shallow net over a vocabulary | A Transformer (or ELMo-style LSTM) reads the whole span |
-| **Typical era** | 2013–2017 default | 2018 onward for almost all production NLP |
-| **Examples** | one-hot, TF–IDF, Word2Vec, GloVe, fastText | BERT hidden states, SBERT, E5, BGE, Qwen3-Embedding, OpenAI `text-embedding-3` |
-
-**Fixed** is cheap and interpretable (you can often name the dimensions or the words). It fails when paraphrase, negation, or word sense matter: “patient denies penicillin allergy” can look like “penicillin allergy.”
-
-**Semantic** here means “trained so cosine tracks *meaning*,” not “magic understanding.” A retrieval-tuned model is semantic *and* specialized for “query ↔ passage.” A raw BERT `[CLS]` vector is contextual (it saw the sentence) but is **not** a good sentence embedding — that is a common mistake.
-
-**Sparse vs dense** is a different axis: TF–IDF / BM25 / SPLADE are **sparse** (mostly zeros, one weight per term). Neural embedders are usually **dense** (every coordinate is a small float). [BGE-M3](#flagembedding-and-bge-m3) can emit both.
-
----
-
-### Sparse lexical methods
-
-These do **not** learn a meaning space. They score **shared words** (and sometimes stems). Still the right first baseline for search, and the “exact drug name” half of hybrid RAG.
-
-| Method | What you get | Notes |
-| --- | --- | --- |
-| [**One-hot / bag-of-words**](#bag-of-words) | A count (or 0/1) per vocabulary word | Teaching baseline; huge, ignores order |
-| [**TF–IDF**](#tf-idf) | Bag-of-words with rare words up-weighted | `sklearn.feature_extraction.text.TfidfVectorizer`; still a strong **classifier** feature |
-| **BM25** | Probabilistic TF–IDF cousin; the default **keyword search** ranker | Elasticsearch, OpenSearch, Lucene; pair with a dense embedder for hybrid |
-
-**Use when:** you need explainable hits (“it matched *amoxicillin*”), you have no GPU, or dense retrieve is missing rare tokens (MRNs, brand names, codes).
-
-**Do not use alone when:** the query and the note use different words for the same event (paraphrase, abbreviations, multilingual notes).
-
----
-
-### Bag-of-Words
-
-**Bag-of-words (BoW)** turns a document into a vector of **word counts** (or 0/1 presence). You fix a vocabulary. Each coordinate answers “how many times did *this* word appear?” Order is thrown away — the “bag” is just the pile of tokens.
-
-```text
-    Vocabulary:  [rash, after, amoxicillin, printer, toner]
-
-    "rash after amoxicillin"    →  [1, 1, 1, 0, 0]
-    "printer toner after rash"  →  [1, 1, 0, 1, 1]
-```
-
-Those two sentences share “rash” and “after” and look **close** in this space, even though one is a drug reaction and the other is a printer ticket. Cosine / Euclidean [distance](#vectors-distance-and-cosine-similarity) only sees overlapping tokens.
-
-**One-hot** is the same idea for a *single* token: a 1 in that word’s slot, zeros everywhere else. A bag-of-words vector is the **sum** of the one-hots of its tokens (or a binary OR if you only care about presence, not counts).
-
-In [scikit-learn](#scikit-learn) this is `CountVectorizer` (counts) or `CountVectorizer(binary=True)` (presence). [Naive Bayes](#naive-bayes) (multinomial / Bernoulli) is the classic classifier on top of these vectors.
-
-```python
-from sklearn.feature_extraction.text import CountVectorizer
-
-docs = [
-    "rash after amoxicillin",
-    "printer toner after rash",
-]
-vec = CountVectorizer()
-X = vec.fit_transform(docs)
-print(vec.get_feature_names_out())
-print(X.toarray())
-# ['after' 'amoxicillin' 'printer' 'rash' 'toner']
-# [[1 1 0 1 0]
-#  [1 0 1 1 1]]
-```
-
-**What it cannot do**
-
-- Word order: “denies penicillin allergy” looks like “penicillin allergy.”
-- Synonyms: “amoxicillin” and “penicillin-class” are different dimensions.
-- Scale: a 50,000-word vocabulary means 50,000-wide sparse rows.
-
-**Use as** a teaching baseline and an ablation. For a real text classifier, step up to [TF–IDF](#tf-idf) (same shape, smarter weights). For retrieve, do not stop here — see [sparse lexical methods](#sparse-lexical-methods) and [RAG](#rag).
-
----
-
-### TF-IDF
-
-**TF–IDF** (*term frequency–inverse document frequency*) is [bag-of-words](#bag-of-words) with a reweight: words that are common **in this document** but rare **across the corpus** get large values. “The” and “patient” shrink. “Amoxicillin,” “D50,” and “wrong dose” grow.
-
-Teaching formula (sklearn’s `TfidfVectorizer` uses a smoothed variant; the idea is the same):
-
-```text
-    TF(t, d)   =  count of term t in document d  /  words in d
-    IDF(t)     =  log( N  /  how many documents contain t )
-    TF–IDF     =  TF × IDF
-```
-
-`N` is the number of documents. A word in every ticket has IDF ≈ 0. A word in one ticket has a large IDF.
-
-```text
-    Ticket A:  "gave night insulin at breakfast by mistake"
-    Ticket B:  "user cannot log in after password reset"
-
-    "after"     →  appears in many tickets  →  small IDF  →  weak feature
-    "insulin"   →  appears in few tickets   →  large IDF  →  strong feature
-```
-
-```python
-from sklearn.feature_extraction.text import TfidfVectorizer
-
-docs = [
-    "gave night insulin at breakfast by mistake",
-    "user cannot log in after password reset",
-    "wrong dose of insulin given at breakfast",
-]
-vec = TfidfVectorizer()
-X = vec.fit_transform(docs)
-# rare clinical words (insulin, dose, breakfast) outweigh "at" / "by"
-```
-
-**Why it matters in ML**
-
-- Default **text-classification** feature in [scikit-learn](#scikit-learn): TF–IDF → [logistic regression](#logistic-regression) or linear [SVM](#svm). That pipeline is the first comparison row in [TF-IDF plus conventional ML](#tf-idf-plus-conventional-ml).
-- Fast, no GPU, coefficients are readable (`wrong dose` pushes toward Yes; `toner` toward No).
-- **Not** the default retrieve model for [RAG](#rag) anymore — [BM25](#sparse-lexical-methods) is the usual lexical ranker, and dense embedders handle paraphrase. TF–IDF is still a fair *classifier* baseline.
-
-**Limits**
-
-- Same as bag-of-words on order and synonyms: “incorrect amount of insulin” may miss a model trained on “wrong dose.”
-- Negation needs n-grams (`ngram_range=(1, 2)`) or it still fires on “no fall.”
-- Structured fields (`urgency`, `category`) are not in the bag unless you concatenate them onto the text.
-
-**Using it (the part a student actually types)**
-
-Turn tickets into numbers, then classify. Put both steps in a `Pipeline` so the vectorizer is fit on **train only**. If you call `fit` on the whole sheet, IDF sees the test tickets — that is leakage.
-
-```python
-from sklearn.feature_extraction.text import TfidfVectorizer
-from sklearn.linear_model import LogisticRegression
-from sklearn.pipeline import Pipeline
-from sklearn.model_selection import train_test_split
-
-# tickets = list of strings (short description + description + work notes)
-# y = Yes / No  (drop Maybe for a first Yes-vs-No model)
-X_train, X_test, y_train, y_test = train_test_split(
-    tickets, y, test_size=0.2, stratify=y, random_state=0
-)
-
-pipe = Pipeline([
-    ("tfidf", TfidfVectorizer(ngram_range=(1, 2), min_df=2)),
-    ("clf", LogisticRegression(C=1.0, max_iter=1000)),
-])
-pipe.fit(X_train, y_train)
-print(pipe.score(X_test, y_test))
-```
-
-| Knob | What it does | Practical start |
-| --- | --- | --- |
-| `ngram_range=(1, 2)` | Columns for single words **and** pairs (`wrong dose`, `no fall`) | `(1, 2)` for tickets |
-| `min_df=2` | Drop tokens that appear in only one train ticket | `2` (or `3` if you have thousands of rows) |
-| `C` on `LogisticRegression` | [Regularization](#regularization) strength, **backwards**: small `C` = stronger penalty, less memorizing | `1.0`, then try `0.1` and `10` on a **validation** split |
-
-**TF–IDF is not regularization.** IDF shrinks words that appear in *many tickets* (“the”, “patient”). Regularization shrinks *learned weights* that got too large — including a rare word IDF thought was distinctive. You usually want both: `min_df` + IDF + `C`.
-
-If train accuracy is high and test accuracy is much lower, lower `C` (stronger penalty) or raise `min_df`. If even the training sheet is mostly wrong, `C` is too small or you need more signal (2-grams, extra fields). The longer walk-through of the penalty is in [TF-IDF plus conventional ML](#tf-idf-plus-conventional-ml) and [Regularization](#regularization).
-
----
-
-### Static (fixed) neural embeddings
-
-Shallow networks trained so words that appear in similar *windows* get similar vectors. Each **word type** has one row in a table.
-
-| Method | Idea | Library you actually call |
-| --- | --- | --- |
-| **Word2Vec** (2013) | Predict a word from its neighbors (**CBOW**) or neighbors from a word (**skip-gram**) | **gensim** (`Word2Vec`) |
-| **GloVe** (2014) | Factor a global word–word co-occurrence matrix | `gensim.downloader` or Stanford vectors; not trained as often from scratch |
-| **fastText** (2016) | Word2Vec + **subword** n-grams, so rare / misspelled tokens still get a vector | **gensim** or Facebook `fasttext` |
-| **Doc2Vec** | A document ID trained like a word, so a whole note gets one vector | **gensim** (`Doc2Vec`) |
-
-```python
-# pip install gensim
-from gensim.models import Word2Vec
-
-sentences = [["patient", "rash", "after", "amoxicillin"],
-             ["blood", "pressure", "at", "goal"]]
-model = Word2Vec(sentences, vector_size=100, window=5, min_count=1, sg=1)
-print(model.wv["amoxicillin"][:8])          # one fixed vector
-# model.wv.most_similar("amoxicillin")
-```
-
-**Why they fell out of favor for RAG:** “bank” never changes; sentence meaning is a clumsy average of word vectors; they lose to SBERT-class models on almost every retrieval board.
-
-**Why they are not dead:** cheap features for tabular + text baselines, teaching word similarity, morphology (fastText), some on-device and low-resource settings.
-
----
-
-### Contextual and sentence embeddings
-
-A **contextual** model embeds a token *in this sentence*. A **sentence embedding** pools that into one vector per span, *trained so cosine is useful*.
-
-| Method | What it is | Status |
-| --- | --- | --- |
-| **ELMo** | Deep bidirectional LSTM; early contextual token vectors | Historic; superseded by Transformers |
-| **Raw BERT / RoBERTa `[CLS]` or mean pool** | Take a hidden state and pretend it is a sentence vector | **Out of favor** for retrieve and STS — BERT was trained for masked words and next-sentence, not cosine search |
-| **Universal Sentence Encoder (USE)** | Google’s older sentence encoder (Transformer or DAN) | Out of favor as a default; still appears in tutorials |
-| **InferSent** | Supervised sentence encoder on NLI (2017) | Out of favor |
-| **Sentence-BERT (SBERT)** | Siamese BERT fine-tuned so cosine ≈ labeled similarity | The **template** every later retriever copies; **sentence-transformers** is the library |
-| **Instructor / E5-instruct** | Same idea, plus a short **task instruction** in the query | In favor when you mix retrieve, classify, and cluster |
-
-```python
-# pip install sentence-transformers
-from sentence_transformers import SentenceTransformer
-
-# Classic SBERT-style model (English STS / retrieve)
-model = SentenceTransformer("sentence-transformers/all-MiniLM-L6-v2")
-emb = model.encode(
-    ["rash after amoxicillin", "penicillin-class allergy"],
-    normalize_embeddings=True,
-)
-print(float(emb[0] @ emb[1]))   # cosine, because L2-normalized
-```
-
-`all-MiniLM-L6-v2` is the **tiny English default** (fast, 384-d, 256-token-ish). It is *in favor as a laptop baseline*, not as a multilingual clinical RAG backbone.
-
-Token-level contextual vectors still matter for **[BERTScore](#bertscore)** (match tokens by cosine) and for token classification (NER). That is a different job from “embed the chunk for a vector DB.”
-
----
-
-### Retrieval-oriented embedders
-
-These are **dense (and sometimes sparse) models trained for search**: a query should sit near the passages that answer it. This is what you load for [RAG](#rag).
-
-| Family | Why people pick it | Typical call |
-| --- | --- | --- |
-| **BGE** (BAAI), especially **[BGE-M3](#flagembedding-and-bge-m3)** | Open, multilingual, long notes (8k), **dense + sparse + multi-vector** from one checkpoint | `FlagEmbedding` or `SentenceTransformer("BAAI/bge-m3")` |
-| **E5** (Microsoft) | Strong retrieve / instruct variants; `multilingual-e5-large-instruct` is a common mid-size | `sentence-transformers` |
-| **GTE** (Alibaba) | Competitive open dense models, Apache-licensed variants | `sentence-transformers` |
-| **Nomic Embed** | Long context, Apache, good “local first” English/code | `sentence-transformers` |
-| **Jina** | Long context; some versions multimodal | `sentence-transformers` or Jina API |
-| **Qwen3-Embedding** (0.6B / 4B / 8B) | As of 2025–2026, a leading **open-weight** family on MTEB-style boards; 32k context | `sentence-transformers` / vLLM / SGLang |
-| **NV-Embed / NVIDIA / Mistral-based instruct embedders** | High MTEB when you can run a 7B-class GPU model | Hugging Face + `sentence-transformers` |
-| **ColBERT / late interaction** | **Many** vectors per document; score by MaxSim. Slower, often more precise | RAGatouille, Stanford ColBERT, or BGE-M3’s multi-vector mode |
-| **SPLADE** (and friends) | **Learned sparse** terms — neural cousin of BM25 | Hugging Face SPLADE checkpoints |
-
-**Hybrid retrieve** (in favor): BM25 or M3-sparse **plus** a dense vector, then fuse ranks (RRF). Dense catches paraphrase; sparse catches the rare token.
-
-**Rerankers** are not embedders. A cross-encoder (BGE-reranker, Qwen3-Reranker, Cohere rerank) reads *query and passage together* and reorders the top-*k*. Use retrieve-then-rerank when quality matters more than a millisecond.
-
----
-
-### Hosted / API embedding models
-
-You send text; the vendor returns a vector. No local GPU. You **must** keep using the same model ID for query and corpus, and you pay per token.
-
-| Vendor / model (names move) | Why teams use it | Caveats |
-| --- | --- | --- |
-| **OpenAI** `text-embedding-3-small` / `3-large` | Default in many tutorials and app frameworks | Easy; often **behind** the best open models on public boards; data leaves your box |
-| **Voyage** (`voyage-3`, domain variants) | Strong retrieval APIs; finance / legal SKUs | Vendor lock-in; re-embed if you leave |
-| **Cohere** Embed v3 / v4 | Multilingual, good docs, rerank in the same catalog | Same lock-in |
-| **Google Gemini Embedding** (`gemini-embedding-001` and successors) | Competitive hosted quality in 2025–2026 write-ups | GCP-centric |
-| **Azure OpenAI embeddings** | Same OpenAI models, enterprise contract, region control | Still a hosted dependency |
-
-```python
-# pip install openai
-from openai import OpenAI
-client = OpenAI()  # needs OPENAI_API_KEY
-
-resp = client.embeddings.create(
-    model="text-embedding-3-small",
-    input="Patient developed a rash after starting amoxicillin.",
-)
-vec = resp.data[0].embedding   # list[float]
-```
-
-For PHI / hospital notes, **self-host** (BGE-M3, Qwen3-Embedding, TEI) is often the constraint, not MTEB rank.
-
----
-
-### Embedding libraries
-
-The **library** is the Python (or HTTP) wrapper. The **method** is the algorithm or checkpoint. Do not confuse `sentence-transformers` (a library) with SBERT (a method the library popularized).
-
-| Library | What you use it for | Install / import |
-| --- | --- | --- |
-| **scikit-learn** | TF–IDF, CountVectorizer, HashingVectorizer | `sklearn.feature_extraction.text` |
-| **gensim** | Word2Vec, fastText, Doc2Vec, some GloVe downloads | `pip install gensim` |
-| **spaCy** | Pipeline + static or Transformer token vectors for NER / parse | `pip install spacy` + a model pack |
-| **Hugging Face `transformers`** | Load any encoder; you pool hidden states yourself | `AutoModel`, `AutoTokenizer` |
-| **`sentence-transformers`** | **Default local library** for SBERT, E5, BGE, GTE, Qwen3-Embedding, MiniLM | `SentenceTransformer("…").encode` |
-| **FlagEmbedding** | First-class **BGE / BGE-M3** dense, sparse, ColBERT-style | see [BGE-M3](#flagembedding-and-bge-m3) |
-| **openai / voyageai / cohere / google-genai** | Hosted embed APIs | vendor SDK |
-| **Hugging Face TEI, vLLM, SGLang, Ollama** | **Serve** an open embedder over HTTP | ops layer, not a training API |
-| **NumPy / PyTorch** | The actual arrays; cosine is `normalize` then `@` | already in this doc |
-
-```python
-# Same idea, three wrappers
-# 1) sklearn lexical
-from sklearn.feature_extraction.text import TfidfVectorizer
-X = TfidfVectorizer().fit_transform(["rash after amox", "bp at goal"])
-
-# 2) sentence-transformers dense
-from sentence_transformers import SentenceTransformer
-E = SentenceTransformer("BAAI/bge-m3").encode(["rash after amox"], normalize_embeddings=True)
-
-# 3) FlagEmbedding hybrid-capable
-from FlagEmbedding import BGEM3FlagModel
-out = BGEM3FlagModel("BAAI/bge-m3").encode(["rash after amox"], return_dense=True, return_sparse=True)
-```
-
----
-
-### Indexes (where vectors live)
-
-An embedder **produces** vectors. An **index** **stores** them and returns nearest neighbors.
-
-| Store | Role |
-| --- | --- |
-| **NumPy matrix** | Fine for thousands of notes; `D @ q` after L2-normalize |
-| **FAISS** (Meta) | Local / server ANN; the usual “serious but self-hosted” index |
-| **Chroma, LanceDB** | Lightweight embedded DBs for apps and notebooks |
-| **Qdrant, Weaviate, Milvus** | Open vector databases with filters and hybrid |
-| **Pinecone** and cloud siblings | Hosted vector DB |
-
-The index does not fix a bad embedder. It also cannot mix dimensions or mix models. Re-embed the corpus when you change the checkpoint.
-
----
-
-### Comparison of embedding methods
-
-**Status** is about **default use in 2026**, not “was this paper important.” Teaching and ablations still use rows marked out of favor.
-
-| Method | Kind | Typical use | Strengths | Weaknesses | Status |
-| --- | --- | --- | --- | --- | --- |
-| [One-hot / bag-of-words](#bag-of-words) | Sparse, fixed | Teaching; crude features | Trivial, interpretable | No order, no meaning, huge | **Out of favor** except as a baseline |
-| [TF–IDF](#tf-idf) | Sparse, fixed | Text **classification** features; simple search | Fast, no GPU, rare words pop | Paraphrase fails; not a RAG default | **Mixed** — in favor as a *baseline*, not as the only retrieve |
-| [BM25](#sparse-lexical-methods) | Sparse lexical ranker | Keyword search; hybrid RAG | Exact terms, mature infra | Same synonym problem | **In favor** as the lexical half of hybrid |
-| [Word2Vec](#static-fixed-neural-embeddings) | Static dense word | Word similarity, old features | Cheap, classic geometry | One sense per word; weak sentences | **Out of favor** for retrieve |
-| [GloVe](#static-fixed-neural-embeddings) | Static dense word | Same as Word2Vec | Good pretrained tables | Same limits; fewer new trainings | **Out of favor** for retrieve |
-| [fastText](#static-fixed-neural-embeddings) | Static + subword | Typos, morphology, low resource | OOV words get vectors | Still not contextual | **Mixed** — useful niche, not RAG |
-| [Doc2Vec](#static-fixed-neural-embeddings) | Static doc vector | Older document similarity | Simple "one vec per doc" | Beaten by SBERT-class models | **Out of favor** |
-<!-- “one vec per doc”
--->
-| [ELMo](#contextual-and-sentence-embeddings) | Contextual token | History of contextual NLP | First widely used contextual | LSTM-era; superseded | **Out of favor** |
-| [Raw BERT `[CLS]` / mean pool](#contextual-and-sentence-embeddings) | Contextual, **not** retrieve-tuned | People still try this once | You already have BERT | Poor cosine search | **Out of favor** (a known foot-gun) |
-| [Universal Sentence Encoder](#contextual-and-sentence-embeddings) | Early sentence encoder | Old TF Hub tutorials | Easy historically | Behind current retrievers | **Out of favor** |
-| [SBERT / MiniLM](#contextual-and-sentence-embeddings) | Sentence, cosine-trained | English baseline, clustering, STS | Tiny, local, well documented | Short context; weaker multilingual | **In favor** as a *starter*, not SOTA |
-| [E5 / GTE / Nomic / Jina](#retrieval-oriented-embedders) | Retrieval-tuned dense | Open RAG without BGE | Strong boards, long-context options | Pick one and stay; cards differ | **In favor** |
-| [BGE-M3](#flagembedding-and-bge-m3) | Dense + sparse + multi-vector | Multilingual / long-note RAG | One model, hybrid, MIT-ish card | Not always #1 on MTEB vs 8B models | **In favor** (common production default) |
-| [Qwen3-Embedding](#retrieval-oriented-embedders) | Retrieval-tuned dense | High-quality open retrieve, long context | Leading open boards, 32k, size ladder | Needs more VRAM at 4B/8B | **In favor** (quality-first open pick) |
-| [ColBERT / late interaction](#retrieval-oriented-embedders) | Multi-vector | High-recall / precise retrieve | Often beats single-vector on long text | Storage and latency | **In favor** when you can pay the cost |
-| [SPLADE](#retrieval-oriented-embedders) | Learned sparse | Neural lexical retrieve | Exact-ish terms + some generalization | Heavier than BM25 | **In favor** in hybrid stacks |
-| [OpenAI `text-embedding-3-*`](#hosted--api-embedding-models) | Hosted dense | Apps that already use OpenAI | Simple ops | Cost, PHI, often mid-board | **Mixed** — in favor for *convenience* |
-| [Voyage / Cohere / Gemini embed](#hosted--api-embedding-models) | Hosted dense | Managed quality, vendor rerank | Strong APIs | Lock-in, egress, re-embed on exit | **In favor** if hosted is allowed |
-
----
-
-### In favor vs out of favor
-
-**In favor (defaults you will hear in 2026 RAG design reviews)**
-
-- **Hybrid retrieve:** BM25 or learned-sparse **+** a dense model, optional **rerank**.
-- **Retrieval-tuned** checkpoints (BGE-M3, Qwen3-Embedding, E5/GTE/Nomic), not “mean-pool BERT.”
-- **`sentence-transformers`** (or FlagEmbedding / TEI) as the local API; vendor SDK if you must host off-box.
-- **Same model for queries and documents** (unless the card says to prefix the query — older BGE did; M3 usually does not).
-- **Chunking** on the order of a few hundred to a few thousand tokens, not a 40-page note as one vector — unless the model’s context is long *and* you measured it.
-- **Self-host** when the text is PHI or cannot leave the network.
-
-**Out of favor (do not start a new system here)**
-
-- Word2Vec / GloVe / Doc2Vec / USE / InferSent as the **primary** retrieve model.
-- Raw BERT `[CLS]` as a “sentence embedding.”
-- [Bag-of-words](#bag-of-words) as anything but a homework or ablation.
-- Mixing two embedders in one index.
-- Treating Inbox-style **MTEB rank** as a substitute for an eval on *your* notes ([Recall@k](#recallk), [nDCG](#normalized-discounted-cumulative-gain-ndcg), [context precision / recall](#ragas-metrics)).
-
-**Still fine, with a label on the tin**
-
-- [TF–IDF](#tf-idf) + logistic regression as a **tabular/text classifier** baseline (this notes doc does that before BGE).
-- MiniLM for a laptop demo.
-- Word2Vec/fastText in a course unit on static embeddings.
-- OpenAI embeddings when the team already lives in that API and the data policy allows it.
-
----
-
-### How to choose an embedder
-
-```text
-    Need exact tokens / codes?          →  BM25 or hybrid (do not drop lexical)
-    Laptop English demo?                →  MiniLM via sentence-transformers
-    Multilingual + long notes, local?   →  BGE-M3 (see dedicated page)
-    Best open quality, have a GPU?      →  Qwen3-Embedding (0.6B → 8B)
-    No GPU, policy allows a vendor?     →  OpenAI / Voyage / Cohere / Gemini
-    PHI / air-gapped?                   →  self-host BGE-M3 or Qwen3; not a public API
-    Precision on long passages?         →  late interaction (ColBERT or M3 multi-vector) + rerank
-    Just classify tickets?              →  TF–IDF baseline first; then a small dense embedder as extra features
-```
-
-**Always:** embed the **train** corpus only when you are building a gold index for few-shot retrieve (do not leak held-out wording). That rule is the same as in [GAMEPLAN.md](GAMEPLAN.md) §4.
-
-### Why it matters in ML
-
-- Every [RAG](#rag) retrieve step *is* “embed query, nearest-neighbor in the index.”
-- [K-NN](#k-nn) and [k-means](#k-means-clustering) on notes are only as good as this vector space.
-- [BERTScore](#bertscore) and [answer similarity](#answer-similarity) are embedding metrics, not embedders you put in a vector DB.
-- [Which Library When](#which-library-when) lists BGE-M3 as the RAG default; this page is how that default compares to everything else.
-
-### Easy example
-
-Same three notes, two spaces:
-
-```text
-    A  "rash after starting amoxicillin"
-    B  "penicillin-class allergy; drug still on the list"
-    C  "blood pressure at goal on current meds"
-
-    TF–IDF / Word2Vec   →  A near B only if they share tokens (amoxicillin / penicillin may not)
-    BGE-M3 / SBERT      →  A near B (same clinical event); C far away
-```
-
-That gap — **string overlap vs meaning** — is the whole reason semantic embedders replaced static word tables for search.
-
----
-
-## FlagEmbedding and BGE-M3
-
-[← Back to Contents](#contents)
-
-### What it is
-
-This page is the **BGE-M3 deep dive**. For the survey of methods, libraries, and what is in favor, see [Text Embeddings](#text-embeddings).
-
-**FlagEmbedding** is a family of **text embedding** models (and the Python library that runs them) from **BAAI** (Beijing Academy of Artificial Intelligence). The brand name **BGE** means **B**AAI **G**eneral **E**mbedding. You give the model a sentence or a passage; it returns a list of numbers — a vector — so “nearby” in [cosine](#vectors-distance-and-cosine-similarity) means “similar meaning.”
-
-**BGE-M3** is the flagship. The **M3** is the feature list, not a version number:
-
-| M | Meaning | Why you care |
-| --- | --- | --- |
-| **Multi-lingual** | 100+ languages in one model | Mixed English / other-language notes; one index |
-| **Multi-functionality** | **Dense**, **sparse**, and **multi-vector** retrieval from the same checkpoint | Hybrid search without three separate models |
-| **Multi-granularity** | Short queries *and* long passages (up to **8192** tokens) | Full discharge summaries, not only one-liners |
-
-**Three ways M3 can score “is this the right chunk?”**
-
-```text
-    Dense        →  one vector per text; cosine / dot product
-                    (classic vector DB / [RAG](#rag) retrieve)
-
-    Sparse       →  learned word weights (a neural cousin of BM25)
-                    good when exact terms matter (“amoxicillin”, an MRN-style token)
-
-    Multi-vector →  many vectors per text (ColBERT-style late interaction)
-                    slower, often more precise on long notes
-```
-
-You can use **one** mode or **hybrid** (e.g. dense + sparse) and fuse the ranks.
-
-**Plain English:** older embedders give you one GPS coordinate per paragraph. M3 can also underline the *words* that should match and, if you want, compare the paragraph in finer pieces. That is why teams pick it for RAG over a generic “embed this sentence” model.
-
-**Minimal dense retrieval** (the usual first path):
-
-```python
-# pip install FlagEmbedding
-from FlagEmbedding import BGEM3FlagModel
-import numpy as np
-
-model = BGEM3FlagModel("BAAI/bge-m3", use_fp16=True)
-
-docs = [
-    "Patient developed a rash after starting amoxicillin.",
-    "Blood pressure remains at goal on current antihypertensives.",
-    "Suspected penicillin-class allergy; amoxicillin still on the list.",
-]
-query = "active antibiotic despite a documented rash"
-
-out_docs = model.encode(docs, return_dense=True)
-out_q = model.encode([query], return_dense=True)
-
-D = np.asarray(out_docs["dense_vecs"])   # shape (3, dim)
-q = np.asarray(out_q["dense_vecs"])[0]   # shape (dim,)
-
-# cosine similarity (vectors page)
-D_n = D / np.linalg.norm(D, axis=1, keepdims=True)
-q_n = q / np.linalg.norm(q)
-scores = D_n @ q_n
-for text, s in sorted(zip(docs, scores), key=lambda t: -t[1]):
-    print(round(float(s), 3), text)
-```
-
-Expect the two amoxicillin / allergy notes to outrank the blood-pressure note. That ranking *is* the retrieve step in [RAG](#rag).
-
-**Same model, sparse + multi-vector** (when you need them):
-
-```python
-out = model.encode(
-    docs,
-    return_dense=True,
-    return_sparse=True,
-    return_colbert_vecs=True,
-)
-print(out["dense_vecs"][0][:8])          # first 8 numbers of doc 0
-print(list(out["lexical_weights"][0].items())[:5])  # token → weight
-# out["colbert_vecs"][0]  →  several vectors for that one note
-```
-
-**Hugging Face / sentence-transformers** (dense only, if you already live there):
-
-```python
-from sentence_transformers import SentenceTransformer
-
-model = SentenceTransformer("BAAI/bge-m3")
-emb = model.encode(["query text", "passage text"], normalize_embeddings=True)
-# emb[0] @ emb[1]  is cosine when vectors are L2-normalized
-```
-
-Store `emb` in a vector index (FAISS, Chroma, Pinecone, …) keyed by note ID and span offsets — the same pattern as “embed train gold, retrieve neighbors” in an annotation pipeline.
-
-**Older BGE models** (e.g. `bge-large-en-v1.5`) sometimes want a **query prefix** such as `Represent this sentence for searching relevant passages:`. **BGE-M3** is usually encoded the same way for queries and passages; check the model card if you swap checkpoints.
-
-### Why it matters in ML
-
-- The retrieve half of [RAG](#rag) is only as good as the embedder. M3 is a strong open default for **mixed-language, long-document** search.  
-- Dense-only is enough to start; sparse/hybrid helps when a rare drug name must match exactly.  
-- Same [cosine](#vectors-distance-and-cosine-similarity) geometry as the vectors page — the model just learned a space where “rash after amoxicillin” sits near “penicillin allergy.”  
-- Evaluate retrieve with [Recall@k](#recallk), [nDCG](#normalized-discounted-cumulative-gain-ndcg), [context precision / recall](#ragas-metrics) — not with generation fluency.
-
-### Easy example
-
-You have gold-annotated safety notes. Embed each **train** span. A new unlabeled note comes in:
-
-```text
-    new note  →  BGE-M3 dense vector
-              →  cosine vs the gold index
-              →  top-3 similar annotated examples
-              →  inject into a prompt  (few-shot RAG)
-```
-
-That is FlagEmbedding as **k-NN in meaning-space**, not in urgency-and-word-count space.
-
----
-
-## RAG
-
-[← Back to Contents](#contents)
-
-### What it is
-
-**RAG** (**R**etrieval-**A**ugmented **G**eneration) connects an LLM to an external knowledge source at query time.
-
-```text
-    1. Retrieve  →  find relevant chunks (vector search, keyword, hybrid)
-                    — often [BGE-M3](#flagembedding-and-bge-m3) or another model from [Text Embeddings](#text-embeddings)
-    2. Augment   →  put those chunks into the prompt as context
-    3. Generate  →  LLM answers using that context
-```
-
-### Why it matters
-
-- Grounds answers in **your** docs (less hallucination than “model memory” alone).
-- Updates knowledge by changing the index — no full retrain.
-- Evaluated with frameworks like [RAGAS](#ragas-metrics).
-- In the [capability stack](#ai-capability-levels-06), this is **Level 2** (contextual enhancement).
-
-### Easy example
-
-```text
-    User:  What is our refund policy?
-
-    Retrieve:  policy.pdf chunk about refunds
-    Generate:  answer citing that chunk
-```
-
----
-
-## GraphRAG
-
-[← Back to Contents](#contents)
-
-### What it is
-
-**GraphRAG** is RAG that uses a **knowledge graph** (entities + relationships), not only flat text chunks in a vector store.
-
-```text
-    Vector RAG   →  “similar text to the query”
-    GraphRAG     →  “related entities / paths in a graph” (+ often text too)
-```
-
-Useful when answers need **multi-hop** reasoning (A linked to B linked to C) or structured relationships that pure similarity search misses.
-
-### Easy example
-
-```text
-    Question:  Which vendors supply parts used in Product X?
-
-    Graph:  Product X → uses Part → supplied by Vendor
-    Traverse edges, then generate an answer from those nodes/docs
-```
-
----
-
-## AI Capability Levels (0–6)
-
-[← Back to Contents](#contents)
-
-### What it is
-
-A practical **maturity stack** for building AI systems — from data foundations up through multi-agent collaboration. Higher levels usually depend on solid lower levels (especially Level 0 data).
-
-```text
-    Level 6  Multi-agent systems
-    Level 5  Single-agent systems
-    Level 4  Grounding and evaluation
-    Level 3  Tuning for specificity (agent-ready LLMs)
-    Level 2  Contextual enhancement (RAG)
-    Level 1  Select / prompt / serve models
-    Level 0  Prepare data for AI (data foundation)
-```
-
-### Level 0 — Prepare data for AI consumption (data foundation)
-
-The essential starting point. Focuses on acquiring, generating (including **synthetic data**), cleaning, curating, preparing, and **governing** the data needed for AI. Addresses data **quality**, **relevance**, **licensing**, and **accessibility**.
-
-Without a solid data foundation, higher levels are difficult to achieve.
-
-```text
-    Acquire / generate → clean → curate → prepare → govern
-         ↑ quality, relevance, licensing, access
-```
-
-### Level 1 — Select model(s) and prompt/serve models
-
-Entry-level interaction. Involves selecting suitable **pretrained foundation models**, designing effective prompts (**prompt engineering**) to elicit desired responses, and deploying (**serving**) these models — often via APIs — for basic tasks such as content generation or Q&A based on the model’s inherent knowledge.
-
-**Tool use** via basic [function / tool calling](#tool-calling) might start here and later evolve into agents-as-tools or full-fledged agents ([Level 5](#level-5--single-agent-systems)).
-
-```text
-    Choose model → craft prompts → serve (API) → basic generation / Q&A
-                         ↓
-              optional early function calling
-```
-
-### Level 2 — Contextual enhancement (RAG)
-
-Overcoming model limitations by providing **external context**. [RAG](#rag) techniques are central: dynamically fetching relevant information from specified external knowledge sources (corporate documents or databases) to **augment the prompt** and improve accuracy and relevance of the LLM’s output.
-
-This is a crucial step toward more factual and useful AI responses.
-
-**Example:** a chatbot using RAG to pull the latest policy details from an internal knowledge base before answering an employee’s question.
-
-```text
-    Query → retrieve from knowledge base → augment prompt → generate
-```
-
-See also [GraphRAG](#graphrag) when relationships / multi-hop structure matter.
-
-### Level 3 — Tuning for specificity (agent-ready LLMs)
-
-Adapting models for specific needs. This involves **fine-tuning** pretrained models using domain-specific or proprietary data. Techniques range from **parameter-efficient fine-tuning (PEFT)** methods such as **LoRA** or adaptor tuning (modifying only a small part of the model) to **full fine-tuning (FFT)** (retraining more substantial parts).
-
-The goal is to specialize the model’s knowledge, terminology, style, or behavior — making it more suitable for specialized agent roles.
-
-**Example:** tuning a model on enterprise sales data so an agent can better understand sales-specific jargon and context.
-
-```text
-    Pretrained model + domain data
-         → PEFT (LoRA / adapters)  or  FFT
-         → specialized, agent-ready LLM
-```
-
-### Level 4 — Grounding and evaluation
-
-Building **trust and reliability**. Incorporates mechanisms to **ground** outputs in verifiable facts, often by linking responses back to source data retrieved via RAG (providing **citations**). Implements robust **evaluation** frameworks and metrics to continuously monitor performance, accuracy, fairness, bias, and safety — ensuring alignment with responsible AI principles.
-
-**Example:** a financial analysis agent providing summaries with clear references to the specific financial reports used.
-
-Related metrics in this TOC: Faithfulness, Groundedness, Citation Accuracy / Completeness, [RAGAS](#ragas-metrics), Safety metrics.
-
-```text
-    Answer + citations to retrieved sources
-    + ongoing eval (accuracy, bias, safety, faithfulness)
-```
-
-### Level 5 — Single-agent systems
-
-The emergence of true [agentic AI](#agentic-ai). Architectures are built around a **single, coordinated AI agent** (often orchestrated by an LLM) capable of multi-step reasoning, planning, interacting with tools (reliably invoked via [function calling](#tool-calling) or potentially discovered via [MCP](#mcp-model-context-protocol)), and executing tasks **autonomously** to achieve a goal.
-
-Mature **LLMOps / AgentOps** practices for monitoring, logging, and managing the agent life cycle are essential here.
-
-**Example:** an autonomous travel planning agent interacting with flight and hotel APIs to book a trip based on user preferences.
-
-```text
-    Goal → plan → act (tools / MCP) → observe → loop → result
-              + AgentOps (monitor, log, manage lifecycle)
-```
-
-See also [ReAct](#react) and [Chain-of-Thought](#chain-of-thought-cot).
-
-### Level 6 — Multi-agent systems
-
-The forefront of current development. Involves **multiple, often specialized, agents** collaborating, coordinating, communicating (potentially using [A2A](#a2a-agent-to-agent) protocols), and potentially negotiating to tackle complex problems that exceed a single agent’s capabilities.
-
-Requires sophisticated architectures for inter-agent communication, task allocation, conflict resolution, and orchestration. See [Multi-Agent Systems](#multi-agent-systems).
-
-**Example:** a supply chain optimization system where inventory agents, logistics agents, and forecasting agents collaborate (perhaps via A2A) to respond dynamically to disruptions.
-
-```text
-    Agent A ⇄ Agent B ⇄ Agent C   (A2A / shared orchestration)
-         specialize → allocate tasks → resolve conflicts → deliver
-```
-
-### Why it matters
-
-- Clarifies **what to build next** (don’t jump to multi-agent before data, RAG, and eval are solid).
-- Maps cleanly onto this TOC: [RAG](#rag) (L2), fine-tuning concepts (L3), grounding/eval metrics (L4), [Agentic AI](#agentic-ai) (L5), [Multi-Agent](#multi-agent-systems) / [A2A](#a2a-agent-to-agent) (L6).
-
----
-
-## Agentic AI
-
-[← Back to Contents](#contents)
-
-### What it is
-
-**Agentic AI** means systems that don’t only answer once — they **plan**, **use tools**, **observe results**, and **loop** until a goal is met (or they stop). In the [capability stack](#ai-capability-levels-06), this is primarily **Level 5** (single-agent), with collaboration at **Level 6**.
-
-```text
-    Chatbot:   question → one answer
-    Agent:     goal → plan → act (tools) → observe → repeat → final result
-```
-
-Related ideas in this TOC: [AI Capability Levels (0–6)](#ai-capability-levels-06), [ReAct](#react), [Tool Calling](#tool-calling), [Multi-Agent Systems](#multi-agent-systems), [MCP](#mcp-model-context-protocol), [A2A](#a2a-agent-to-agent).
-
----
-
-## Multi-Agent Systems
-
-[← Back to Contents](#contents)
-
-### What it is
-
-A **multi-agent system** uses **several** specialized agents that collaborate (or compete) instead of one monolithic agent.
-
-```text
-    Examples of roles:
-      Researcher  →  searches / retrieves
-      Coder       →  writes and runs code
-      Critic      →  reviews quality
-      Orchestrator →  routes work and decides when to stop
-```
-
-### Why it matters
-
-- Specialization can beat one general prompt.
-- Needs clear protocols for messaging, handoffs, and shared state ([A2A](#a2a-agent-to-agent) is one approach).
-- In the [capability stack](#ai-capability-levels-06), this is **Level 6**.
-
----
-
-## ReAct
-
-[← Back to Contents](#contents)
-
-### What it is
-
-**ReAct** (**Reas**on + **Act**) is a prompting / agent pattern that interleaves:
-
-1. **Thought** — reason about the current state  
-2. **Action** — call a tool (search, calculator, API, …)  
-3. **Observation** — read the tool result  
-4. Repeat until ready to answer  
-
-```text
-    Thought:  I need the population of France
-    Action:   search("population of France")
-    Observation:  ~68 million
-    Thought:  I can answer now
-    Final answer:  about 68 million
-```
-
-This is a core recipe behind many [agentic](#agentic-ai) systems.
-
----
-
-## Tool Calling
-
-[← Back to Contents](#contents)
-
-### What it is
-
-**Tool calling** (function calling) lets the model emit a structured request to run an external function — search, database query, code execution, calendar API, etc. — then continue with the result.
-
-```text
-    User → Model chooses tool + args → Tool runs → Result back to model → Answer
-```
-
-Agents are largely “LLM + tool calling + a loop.” Protocols like [MCP](#mcp-model-context-protocol) standardize how tools are exposed.
-
----
-
-## Chain-of-Thought (CoT)
-
-[← Back to Contents](#contents)
-
-### What it is
-
-**Chain-of-Thought** prompting asks the model to show **intermediate reasoning steps** before the final answer (“think step by step”).
-
-```text
-    Direct:     "Answer: 42"
-    CoT:        "First … Then … Therefore: 42"
-```
-
-Helps multi-step math and logic. [ReAct](#react) extends this idea by pairing reasoning with **actions**, not only internal thoughts.
-
----
-
-## MCP (Model Context Protocol)
-
-[← Back to Contents](#contents)
-
-### What it is
-
-**MCP** (**M**odel **C**ontext **P**rotocol) is an open standard for connecting AI apps/agents to **tools and data sources** in a consistent way (files, APIs, browsers, databases, etc.).
-
-```text
-    Without MCP:  custom glue code per tool per app
-    With MCP:     host ↔ MCP servers that expose tools/resources/prompts
-```
-
-Think of it as **USB-C for model context**: one protocol, many servers. Complements agent patterns; it does not replace [ReAct](#react) — it standardizes the tool side.
-
----
-
-## A2A (Agent-to-Agent)
-
-[← Back to Contents](#contents)
-
-### What it is
-
-**A2A** (**A**gent-**t**o-**A**gent) is a protocol (notably associated with Google’s A2A effort) for **agents talking to other agents** — discovery, task handoff, status, and results — across different frameworks/vendors.
-
-```text
-    MCP   →  agent ↔ tools / data
-    A2A   →  agent ↔ agent
-```
-
-### Why it matters
-
-In [multi-agent systems](#multi-agent-systems), you need a shared language for “please do this task” and “here’s my result,” not only shared tools.
-
----
-
 ## Agent Metrics
 
 [← Back to Contents](#contents)
@@ -4386,1218 +6430,6 @@ Important for Bedrock/AgentCore-style evals and production incident review — n
     Good:  each ReAct step has thought, tool name, args, result, latency
     Bad:   only final answer logged; tool failures invisible
 ```
-
----
-
-## Evaluation Metrics
-
-[← Back to Contents](#contents)
-
-Classic scores for **classification** (and related prediction tasks), built from the confusion-matrix counts:
-
-```text
-                    Predicted Positive    Predicted Negative
-    Actual Positive      TP                    FN
-    Actual Negative      FP                    TN
-```
-
----
-
-## Accuracy
-
-[← Back to Contents](#contents)
-
-### What it is
-
-**Accuracy** is the fraction of predictions that are correct.
-
-```text
-    Accuracy  =  (TP + TN) / (TP + TN + FP + FN)
-```
-
-**In practical terms:** out of everything the model scored, what share did it get **right** — both the “yes” calls that were truly yes (**TP**) and the “no” calls that were truly no (**TN**)? The denominator is simply **all** predictions (right or wrong).
-
-**Example 1 — email spam filter**
-
-```text
-    100 emails:  40 spam, 60 not spam
-    Model results:  TP=35,  FN=5,  TN=55,  FP=5
-
-    Accuracy  =  (35 + 55) / 100  =  0.90
-    →  90% of emails were labeled correctly (spam or not).
-```
-
-**Example 2 — medical test (disease vs healthy)**
-
-```text
-    200 patients:  20 sick, 180 healthy
-    Test results:  TP=18,  FN=2,  TN=170,  FP=10
-
-    Accuracy  =  (18 + 170) / 200  =  0.94
-    →  94% of patients got the right call — but see the caveat below:
-        missing 2 sick people still matters more than the headline %.
-```
-
-**Example 3 — digit classifier (0–9, “correct class” counts)**
-
-```text
-    1,000 handwritten digits
-    Correct predictions:  970
-    Wrong predictions:     30
-
-    Accuracy  =  970 / 1000  =  0.97
-    →  Same idea without spelling out TP/TN: share of labels that match the truth.
-```
-
-### Caveat
-
-Misleading on **imbalanced** data. If 95% of emails are “not spam,” always predicting “not spam” is 95% accurate but useless. Prefer [F1](#f1-score) / [recall](#recall) on the rare class; if the *training* counts are the problem, see [SMOTE](#smote).
-
----
-
-## Precision
-
-[← Back to Contents](#contents)
-
-### What it is
-
-**Precision** asks: of the items we labeled **positive**, how many really were?
-
-**Mnemonic:** Precision — of all **P**ositive results, how many of the **P**ositives are real.
-
-```text
-    Precision  =  TP / (TP + FP)
-```
-
-High precision → few false alarms.
-
-### Easy example
-
-```text
-    Spam filter flags 10 emails; 8 are truly spam
-    →  Precision = 8/10 = 0.80
-```
-
----
-
-## Recall
-
-[← Back to Contents](#contents)
-
-### What it is
-
-**Recall** (sensitivity) asks: of all **actual positives**, how many did we catch?
-
-```text
-    Recall  =  TP / (TP + FN)
-```
-
-High recall → few misses.
-
-### Easy example
-
-```text
-    20 real spam emails; filter catches 16
-    →  Recall = 16/20 = 0.80
-```
-
----
-
-## Precision–Recall Tradeoff
-
-[← Back to Contents](#contents)
-
-### What it is
-
-Raising the decision threshold (more conservative “positive” calls) usually **raises precision** and **lowers recall**. Lowering it does the opposite.
-
-```text
-    Stricter threshold  →  fewer positives predicted  →  ↑ precision, ↓ recall
-    Looser threshold    →  more positives predicted   →  ↓ precision, ↑ recall
-```
-
-You pick a point on the tradeoff based on cost: false alarms vs misses (e.g. disease screening favors recall; spam blocking often favors precision).
-
----
-
-## F1 Score
-
-[← Back to Contents](#contents)
-
-### What it is
-
-**F1** blends **precision** and **recall** into one score. The blend is called a **harmonic mean**.
-
-**Harmonic mean:**  
-Think of two test scores. A **normal average** adds them and divides by 2. A **harmonic mean** is a stricter average: if one score is awful, the combined score stays low — even if the other score is perfect.
-
-**Why that matters for F1:** Precision = “when we say yes, are we right?” Recall = “did we catch the real yeses?” You want **both**. A model that never misses spam but also flags half your inbox (great recall, bad precision) should not get a glowing single score. Harmonic mean keeps F1 honest.
-
-```text
-    F1  =  2 × (Precision × Recall) / (Precision + Recall)
-```
-
-**Real example — spam filters on the same inbox**
-
-Suppose there are **40 spam** and **60 ham** emails. Three filters:
-
-**Filter A — excellent**
-
-```text
-    Flags 40 spam, all correct; misses none
-    Precision = 40 / 40 = 1.0
-    Recall    = 40 / 40 = 1.0
-
-    Normal average  =  (1.0 + 1.0) / 2
-                    =  1.0
-
-    F1  =  2 × (1.0 × 1.0) / (1.0 + 1.0)
-        =  2 × 1.0 / 2.0
-        =  1.0
-```
-
-**Filter B — never flags spam** (afraid of false alarms)
-
-```text
-    Flags nothing as spam → catches 0 of the 40 spam
-    Precision = 1.0   (no false alarms — it never cried wolf)
-    Recall    = 0.0   (missed every spam email)
-
-    Normal average  =  (1.0 + 0.0) / 2
-                    =  0.5          ← looks “halfway fine”
-
-    F1  =  2 × (1.0 × 0.0) / (1.0 + 0.0)
-        =  2 × 0.0 / 1.0
-        =  0.0          ← harmonic mean: one side failed, so F1 fails
-```
-
-**Filter C — pretty good, not perfect**
-
-```text
-    Correct spam flags TP = 24
-    False alarms     FP =  6
-    Missed spam      FN = 16
-
-    Precision = 24 / (24 + 6)  = 24 / 30 = 0.80
-    Recall    = 24 / (24 + 16) = 24 / 40 = 0.60
-
-    Normal average  =  (0.80 + 0.60) / 2
-                    =  1.40 / 2
-                    =  0.70
-
-    F1  =  2 × (0.80 × 0.60) / (0.80 + 0.60)
-        =  2 × 0.48 / 1.40
-        =  0.96 / 1.40
-        ≈  0.686  (about 0.69)
-```
-
-Normal average said 0.70; F1 lands a bit closer to the weaker score (recall 0.60). Prefer F1 (or PR curves) over accuracy when classes are imbalanced.
-
----
-
-## Retrieval Metrics
-
-[← Back to Contents](#contents)
-
-Scores for **ranked lists**: search, recommenders, and the retrieve step in [RAG](#rag).  
-Here *k* (or *n*) is “look at the top *k* results only.”
-
----
-
-## Recall@k
-
-[← Back to Contents](#contents)
-
-### What it is
-
-**Recall@k**: of all relevant items, what fraction appear in the **top *k*** results?
-
-```text
-    Recall@k  =  (# relevant items in top k) / (# relevant items total)
-```
-
-### Easy example
-
-```text
-    5 relevant docs total; top-10 results contain 4 of them
-    →  Recall@10 = 4/5 = 0.80
-```
-
----
-
-## Precision@k
-
-[← Back to Contents](#contents)
-
-### What it is
-
-**Precision@k**: of the **top *k*** results, what fraction are relevant?
-
-```text
-    Precision@k  =  (# relevant items in top k) / k
-```
-
-### Easy example
-
-```text
-    Top 5 results; 3 are relevant
-    →  Precision@5 = 3/5 = 0.60
-```
-
----
-
-## Top-k Accuracy
-
-[← Back to Contents](#contents)
-
-### What it is
-
-**Top-k Accuracy** (common in classification / retrieval with one true label): the correct item appears **anywhere in the top *k*** predictions.
-
-```text
-    Top-k Accuracy  =  (# queries where true item ∈ top k) / (# queries)
-```
-
-### Easy example
-
-```text
-    True doc is ranked 3rd; k = 5  →  counts as a hit for Top-5 Accuracy
-    True doc is ranked 7th; k = 5  →  miss
-```
-
----
-
-## Top-n Accuracy
-
-[← Back to Contents](#contents)
-
-### What it is
-
-**Top-n Accuracy** is the same idea as Top-k Accuracy — success if the correct item is in the **top *n***. Naming varies by team (*k* vs *n*); the definition is the same.
-
-```text
-    Top-n Accuracy  =  (# queries where true item ∈ top n) / (# queries)
-```
-
-Use one name consistently in a project; don’t treat Top-k and Top-n as different metrics unless your org defines them differently.
-
----
-
-## Mean Reciprocal Rank (MRR)
-
-[← Back to Contents](#contents)
-
-### What it is
-
-**MRR** cares about **where the first relevant hit** appears. For each query, take 1/rank of the first relevant item; average over queries.
-
-```text
-    For one query:  RR  =  1 / (rank of first relevant item)
-    MRR  =  average of RR over queries
-```
-
-### Easy example
-
-```text
-    Query A: first relevant at rank 1  →  RR = 1/1 = 1.00
-    Query B: first relevant at rank 4  →  RR = 1/4 = 0.25
-    MRR = (1.00 + 0.25) / 2 = 0.625
-```
-
----
-
-## Mean Average Precision (MAP)
-
-[← Back to Contents](#contents)
-
-### What it is
-
-**MAP** averages **Average Precision (AP)** across queries. AP rewards systems that put **many relevant items high** in the ranking (not only the first hit).
-
-```text
-    Rough idea for one query:
-      Walk down the ranked list; each time you hit a relevant item,
-      record Precision@that_rank; average those precisions → AP
-
-    MAP  =  mean of AP over queries
-```
-
-Better than MRR when there are **multiple** relevant documents per query.
-
----
-
-## Normalized Discounted Cumulative Gain (nDCG)
-
-[← Back to Contents](#contents)
-
-### What it is
-
-**nDCG** scores rankings when relevance can be **graded** (e.g. 0 / 1 / 2 / 3), not just yes/no. Higher-rated items should appear earlier; lower ranks are **discounted** (usually by log of rank).
-
-```text
-    DCG        →  sum of (relevance / discount by rank)
-    Ideal DCG  →  DCG of the best possible ordering
-    nDCG       =  DCG / Ideal DCG     (so 1.0 = perfect ranking)
-```
-
-Often reported as **nDCG@k** (only top *k* positions).
-
-### Easy example
-
-```text
-    Ideal order puts “highly relevant” docs first.
-    Burying a highly relevant doc at rank 20 hurts nDCG a lot;
-    swapping two weakly relevant docs near the bottom hurts less.
-```
-
----
-
-## Classification Models
-
-[← Back to Contents](#contents)
-
-**Classification** predicts a **discrete label** (spam / not spam, cat / dog / bird) from features.
-
-```text
-    Regression      →  predict a number (price, temperature)
-    Classification  →  predict a category (class)
-```
-
-Common algorithms below. Evaluate with [Accuracy](#accuracy), [Precision](#precision), [Recall](#recall), [F1 Score](#f1-score), etc. The usual Python home for these models is [scikit-learn](#scikit-learn); neural versions live in [Keras](#keras) / [PyTorch](#pytorch).
-
----
-
-## Logistic Regression
-
-[← Back to Contents](#contents)
-
-### What it is
-
-**Logistic regression** is a linear classifier that outputs a **probability** between 0 and 1 using the sigmoid (logistic) function.
-
-```text
-    z  =  w · x + b          (linear score)
-    p  =  1 / (1 + e^(−z))   (probability of the positive class)
-
-    Predict class 1 if p ≥ 0.5 (threshold can be tuned)
-```
-
-Despite the name, it is used for **classification**, not regression. Training usually maximizes [likelihood](#probability-and-bayes-theorem) (or minimizes [log loss](#loss-functions) / [cross-entropy](#cross-entropy)).
-
-### Why it matters in ML
-
-- Strong, interpretable **baseline** (coefficients show feature influence).
-- Fast, works well when classes are roughly linearly separable.
-- Extends to more than two classes via [multiclass](#multiclass-classification) setups (one-vs-rest, [softmax](#softmax) / multinomial).
-- In Python: `sklearn.linear_model.LogisticRegression` — see [scikit-learn](#scikit-learn). A one-layer [Keras](#keras) net with sigmoid is the same model.
-
-### Easy example
-
-```text
-    Features:  hours studied, lectures attended
-    Label:     pass (1) or fail (0)
-
-    Model learns weights so more hours / attendance → higher p(pass)
-    Student with p = 0.82  →  predict pass
-```
-
----
-
-## K-NN
-
-[← Back to Contents](#contents)
-
-### What it is
-
-**K-Nearest Neighbors (K-NN)** classifies a new point by looking at the **k closest** training examples (usually [Euclidean distance](#vectors-distance-and-cosine-similarity)) and taking a **majority vote** of their labels.
-
-**Plain English — the party:** You walk into a crowded room and want to guess whether a stranger is a **sports fan** or a **book person**. You don’t interview them. You just glance at the **3 people standing closest**.
-
-```text
-    k = 3 neighbors of the stranger:
-
-        sports   sports   books
-           \       |       /
-            \      |      /
-             →  majority = sports
-```
-
-Two sports, one books → you guess **sports**. That’s the whole algorithm. The stranger inherits the label of whoever they stand next to. “Closest” can mean physical distance, or **most similar** on other traits (age, job, zip code). No clever formula is learned — you store past examples and, at prediction time, ask “who is this most like?”
-
-The everyday saying *“you are the average of the five people you spend the most time with”* is K-NN in one sentence. *k* is how many neighbors you trust.
-
-**Why *k* matters:** *k* = 1 means you copy the single nearest person — one oddball neighbor can fool you. *k* too large means you start counting people across the room who have nothing in common with the stranger. A small odd number (3, 5, 7) is the usual compromise so there isn’t a tie.
-
-```text
-    1. Choose k (e.g. 3 or 5)
-    2. Find the k nearest training points to the query
-    3. Predict the most common class among those neighbors
-```
-
-No separate “training” phase beyond storing the data — it is a **lazy** learner. [Feature scaling](#feature-scaling) matters because distance is sensitive to units. (If one feature is income in dollars and another is age in years, income will dominate “closeness” unless you scale.)
-
-### Why it matters in ML
-
-- Simple intuition; good baseline for small/medium datasets.
-- Can model nonlinear boundaries.
-- Weaknesses: slow at prediction on large data, struggles in high dimensions, needs a sensible distance and *k*.
-
-### Easy example
-
-A fruit stand has labeled fruit plotted by **sweetness** and **crunch**. A mystery fruit lands in the middle:
-
-```text
-              crunch
-                ↑
-          apple •
-          apple •     ?   ← mystery fruit
-                orange •
-          apple •
-                orange •
-                ────────→ sweetness
-
-    k = 3 nearest:  apple, apple, orange
-    Vote → apple
-```
-
-Same idea for email: the 3 most similar past emails are spam, spam, not-spam → **spam**. For a number instead of a label (house price), average the neighbors’ values instead of voting.
-
----
-
-## SVM
-
-[← Back to Contents](#contents)
-
-### What it is
-
-A **Support Vector Machine (SVM)** finds a decision boundary (a hyperplane) that separates classes with the **largest margin** — the widest gap between the boundary and the nearest points of each class (the **support vectors**).
-
-```text
-    Goal:  maximize margin while classifying training points correctly
-           (soft-margin SVMs allow a few mistakes via a penalty C —
-            a cousin of [regularization](#overfitting-and-generalization))
-```
-
-With a **kernel** (e.g. RBF), SVMs can separate data that is not linearly separable in the original feature space.
-
-### Why it matters in ML
-
-- Strong on medium-sized problems with clear margins; effective in high dimensions.
-- Choice of kernel and *C* matters a lot.
-- Less common as a default now than trees/boosting/neural nets on huge messy data, but still a core method to know.
-
-### Easy example
-
-```text
-    Points:  ○ ○ ○ | gap | ● ● ●
-                    ↑
-              SVM puts the boundary in the middle of the widest gap
-```
-
----
-
-## Naive Bayes
-
-[← Back to Contents](#contents)
-
-### What it is
-
-**Naive Bayes** classifies using **[Bayes' theorem](#probability-and-bayes-theorem)**, with a “naive” assumption that features are **conditionally independent** given the class.
-
-```text
-                    P(class) × P(features | class)
-    P(class|features)  ∝  ─────────────────────────
-                              P(features)
-
-    “Naive”:  P(features | class) ≈ product of P(featureᵢ | class)
-```
-
-Common variants: **Gaussian** (continuous features), **Multinomial** / **Bernoulli** (counts or binary features — classic for text).
-
-### Why it matters in ML
-
-- Very fast; strong baseline for **text classification** (spam, sentiment) with [bag-of-words](#bag-of-words) / [TF–IDF](#tf-idf) features.
-- Works with little data; probabilities are easy to update.
-- Independence assumption is often false, but the classifier can still work well in practice.
-
-### Easy example
-
-```text
-    Email words:  "free", "winner", "money"
-    Spam prior high for those words historically
-    →  P(spam | words) > P(not-spam | words)  →  predict spam
-```
-
----
-
-## Decision Tree Classification
-
-[← Back to Contents](#contents)
-
-### What it is
-
-A **decision tree** asks a sequence of **yes/no (or multiway) questions** about features until it reaches a leaf that predicts a class.
-
-```text
-    Example path:
-      hours_studied > 5?  → yes → lectures_attended > 10?  → yes → Pass
-                                                      → no  → Fail
-```
-
-Splits are chosen to make child nodes **purer** (more single-class), using criteria like **Gini impurity** or **entropy / information gain**.
-
-### Why it matters in ML
-
-- Easy to visualize and explain.
-- Handles mixed feature types; usually **no** need to [scale](#feature-scaling) features.
-- Single trees **[overfit](#overfitting-and-generalization)** easily — deep trees memorize noise. Prefer shallower trees or ensembles ([Random Forest](#random-forest-classification), [XGBoost](#xgboost), [LightGBM](#lightgbm)).
-
-### Easy example
-
-```text
-    Loan approval tree:
-
-      income > 50k?
-        ├─ yes → credit_score > 700? → yes: Approve / no: Review
-        └─ no  → Deny
-```
-
----
-
-## Random Forest Classification
-
-[← Back to Contents](#contents)
-
-### What it is
-
-A **random forest** builds **many** decision trees on different bootstrap samples of the data, and often considers a **random subset of features** at each split. The forest predicts by **majority vote** (classification).
-
-```text
-    Tree 1 → spam
-    Tree 2 → spam
-    Tree 3 → not-spam
-    …
-    Vote   → spam
-```
-
-Averaging many noisy trees reduces variance compared to one deep tree.
-
-### Why it matters in ML
-
-- Strong off-the-shelf classifier; handles nonlinearities and feature interactions.
-- More robust to [overfitting](#overfitting-and-generalization) than a single tree.
-- Less interpretable than one tree; can be heavy in memory/speed vs a linear model.
-
-### Easy example
-
-```text
-    100 trees vote on “will this customer churn?”
-    72 say yes, 28 say no  →  predict churn
-```
-
----
-
-## Multiclass Classification
-
-[← Back to Contents](#contents)
-
-### What it is
-
-**Multiclass** means more than two labels (e.g. cat / dog / bird), not just positive vs negative.
-
-Common strategies:
-
-| Approach | Idea |
-| -------- | ---- |
-| **One-vs-rest (OvR)** | Train one binary classifier per class vs all others; pick the strongest score |
-| **One-vs-one (OvO)** | Train a classifier for every pair of classes; majority vote |
-| **Native multiclass** | One model outputs scores for all classes (e.g. [softmax](#softmax) logistic regression, many trees/NNs) |
-
-```text
-    Binary:      spam / not-spam
-    Multiclass:  urgent / normal / spam / newsletter
-```
-
-**Multilabel** is different: one example can have **several** labels at once (e.g. a post tagged both “sports” and “finance”).
-
-### Why it matters in ML
-
-Most real tasks are multiclass. Metrics change slightly (macro/micro F1 per class). Confusions between similar classes (cat vs lynx) matter more than random errors.
-
-### Easy example
-
-```text
-    Image → model scores:  cat 0.10, dog 0.75, bird 0.15
-    Predict:  dog
-```
-
----
-
-## Clustering Models
-
-[← Back to Contents](#contents)
-
-**Clustering** is **unsupervised**: group similar points together **without** class labels. You discover structure; you don’t predict a known category.
-
-```text
-    Classification  →  labels given (spam / not spam)
-    Clustering      →  no labels; find natural groups
-```
-
----
-
-## K-Means Clustering
-
-[← Back to Contents](#contents)
-
-### What it is
-
-**K-means** partitions data into **k** clusters by iteratively updating cluster centers (**centroids**).
-
-```text
-    1. Choose k and initial centroids
-    2. Assign each point to the nearest centroid
-    3. Move each centroid to the mean of its assigned points
-    4. Repeat 2–3 until assignments stabilize (or max iterations)
-```
-
-It minimizes within-cluster variance (points close to their centroid). You must pick **k**; results depend on initialization (k-means++ helps).
-
-### Why it matters in ML
-
-- Fast, scalable baseline for customer segments, image compression, topic-ish grouping of embeddings, etc.
-- Assumes roughly **spherical**, similarly sized clusters; struggles with odd shapes and outliers.
-- Scale features first — [distance](#vectors-distance-and-cosine-similarity)-based, so [feature scaling](#feature-scaling) matters.
-
-### Easy example
-
-```text
-    Customers by (annual spend, visit frequency), k = 3
-
-    Cluster A:  high spend, frequent   →  “VIPs”
-    Cluster B:  low spend, rare        →  “occasional”
-    Cluster C:  mid spend, frequent    →  “regulars”
-```
-
----
-
-## Hierarchical Clustering
-
-[← Back to Contents](#contents)
-
-### What it is
-
-**Hierarchical clustering** builds a **tree of clusters** (a **dendrogram**), not a single flat partition.
-
-Two directions:
-
-| Type | Idea |
-| ---- | ---- |
-| **Agglomerative** (common) | Start with each point alone; repeatedly merge the closest clusters |
-| **Divisive** | Start with one big cluster; repeatedly split |
-
-“Closest” depends on a **linkage** rule (single, complete, average, Ward, …). Cut the dendrogram at a height to get a chosen number of clusters.
-
-```text
-    Dendrogram (sketch):
-
-      merge late  ─┬─  big groups
-                   │
-      merge early ─┴─  tiny groups / individual points
-```
-
-### Why it matters in ML
-
-- No need to fix *k* up front — inspect the tree and cut later.
-- Useful for taxonomy-style structure (species, document hierarchies).
-- Agglomerative clustering is typically **O(n²)** memory/time — harder on very large *n* than k-means.
-
-### Easy example
-
-```text
-    Animals by features:
-      first merge:  wolf + dog          (very similar)
-      later merge:  (wolf,dog) + cat    (all mammals)
-      later still:  + eagle             (all animals)
-
-    Cut high  →  few coarse clusters
-    Cut low   →  many fine clusters
-```
-
----
-
-## Activation Functions
-
-[← Back to Contents](#contents)
-
-### What it is
-
-An **activation function** is a nonlinear function applied to a neuron’s weighted sum so the network can learn **curves and combinations**, not just straight lines.
-
-```text
-    z  =  w · x + b          (linear score)
-    a  =  f(z)               (activation)
-```
-
-- **z** — pre-activation (weighted sum + bias)  
-- **f** — activation function  
-- **a** — output passed to the next layer (or to the loss head)
-
-Without nonlinearity, stacking layers still collapses to one big linear map — useless for most real tasks.
-
-| Activation | Formula (typical) | Notes |
-| --- | --- | --- |
-| **Sigmoid** | *σ(z) = 1 / (1 + e^(−z))* | Outputs ~(0, 1); classic for binary probs; can **saturate** (tiny gradients) |
-| **Tanh** | *tanh(z)* | Outputs ~(-1, 1); zero-centered; can still saturate |
-| **ReLU** | *max(0, z)* | Default in many CNNs/MLPs; fast; “dying ReLU” if many units stuck at 0 |
-| **Leaky ReLU / GELU / SiLU** | variants of ReLU-ish smooth/leaky forms | Common in modern nets and Transformers |
-| **Softmax** | *e^(zᵢ) / Σ e^(zⱼ)* over classes | Turns a vector of scores into a **probability distribution** |
-
-**Practical example:** A spam model’s last layer might use **sigmoid** (one spam probability). An ImageNet classifier’s last layer uses **Softmax** over 1000 class scores. Hidden layers often use **ReLU** or **GELU**.
-
-### Why it matters in ML
-
-- Choice of *f* affects **trainability** (vanishing gradients), **speed**, and **output type** (prob vs unbounded score).  
-- Hidden-layer activations create the network’s representational power; output activations must match the [loss](#loss-functions) (sigmoid / [softmax](#softmax) + [CE](#cross-entropy) is the usual pair).  
-- In code: `activation="relu"` in [Keras](#keras), `torch.relu` in [PyTorch](#pytorch).  
-- See also [Step Functions](#step-functions) — a historical / conceptual ancestor of smooth activations.
-
-### Easy example
-
-```text
-    z = 2.0
-
-    Sigmoid(2) ≈ 0.88     →  “fairly sure” if used as a probability
-    ReLU(2)    = 2.0      →  passes the positive signal through
-    ReLU(−3)   = 0        →  shuts the unit off
-```
-
----
-
-## Step Functions
-
-[← Back to Contents](#contents)
-
-### What it is
-
-A **step function** (often the **Heaviside** / unit step) outputs a hard on/off value from a threshold:
-
-```text
-    f(z)  =  1  if z ≥ 0
-             0  if z < 0
-```
-
-(Sometimes −1 / +1 is used instead of 0 / 1 — same idea: a sharp jump.)
-
-This is the activation in the classic **perceptron**: fire or don’t fire. It is **not** the usual choice inside modern deep nets trained with [gradient descent](#gradient-descent), because the flat regions have **gradient ≈ 0** almost everywhere (you get no useful “which way to nudge *w*” signal).
-
-| Property | Step | Soft stand-ins (sigmoid / tanh) |
-| --- | --- | --- |
-| Output | Hard 0/1 (or ±1) | Smooth in (0,1) or (−1,1) |
-| Gradient for training | Basically useless | Usable (until saturation) |
-| Role today | Teaching / threshold logic | Rare as hidden activations |
-
-**Practical example:** “If weighted evidence for ‘cat’ ≥ 0, predict cat; else not cat” — that *is* a step. Modern models replace the hard step with sigmoid/softmax so training can fine-tune weights continuously.
-
-### Why it matters in ML
-
-- Historical root of neural nets ([Early ideas](#early-ideas-1940s1950s), Perceptron).  
-- Clarifies *why* we use smooth activations: **backprop needs slopes**.  
-- Hard thresholds still show up *outside* the net (e.g. “predict class 1 if *p* ≥ 0.5”) — that’s a decision rule on top of a soft probability, not the hidden activation.
-
-### Easy example
-
-```text
-    z:     −2   −0.1    0     0.1    3
-    step:   0     0     1      1     1
-
-    Same z through sigmoid ≈  0.12  0.48  0.50  0.52  0.95
-    → soft “maybe” values instead of a cliff
-```
-
----
-
-## RNNs
-
-[← Back to Contents](#contents)
-
-### What it is
-
-A **Recurrent Neural Network (RNN)** processes a **sequence** one step at a time and keeps a **hidden state** that remembers what came before.
-
-```text
-    h_t  =  f( W_h · h_(t−1)  +  W_x · x_t  +  b )
-    y_t  =  g( W_y · h_t + c )     (optional output each step)
-```
-
-- **x_t** — input at time *t* (word embedding, frame, sensor sample, …)  
-- **h_t** — hidden state after seeing steps 1…*t*  
-- **f** — activation (often tanh); **LSTM/GRU** replace this with gated updates  
-- Same weights **W** reused at every time step (**weight sharing** over time)
-
-```text
-    x_1 → h_1 → h_2 → h_3 → …
-           ↑      ↑      ↑
-          x_1    x_2    x_3
-```
-
-**Vanilla RNNs** struggle with long-range dependencies (**vanishing/exploding gradients**). **LSTMs** and **GRUs** add gates that learn what to keep, write, or forget — the workhorses of pre-Transformer sequence modeling.
-
-**Practical example:** Read a sentence word by word; after “not …”, the hidden state should carry negation so the sentiment of “good” flips later in “not very good.”
-
-### Why it matters in ML
-
-- Natural fit for **text, speech, time series, event logs** before Transformers dominated NLP.  
-- Still used in some streaming / small-footprint settings; ideas (state over time, gating) show up everywhere.  
-- Today many NLP tasks prefer **Transformers** (see [Generative AI history](#generative-ai-and-agents-2017today)), but RNNs remain foundational vocabulary.
-
-### Easy example
-
-```text
-    Sentiment over time:
-
-    t=1  "not"   → h_1 stores negation
-    t=2  "bad"   → h_2 combines negation + "bad" → negative sentiment
-    t=3  "!"     → h_3 reinforces; output y = negative
-```
-
----
-
-## Convolutional Neural Networks
-
-[← Back to Contents](#contents)
-
-### What it is
-
-A **Convolutional Neural Network (CNN)** is built for **grid-like data** (images, audio spectrograms, sometimes text) using **convolution filters** that scan locally and reuse the same weights everywhere.
-
-```text
-    Input image
-        → Conv (filters detect edges/textures)
-        → Activation (e.g. ReLU)
-        → Pooling (downsample, keep salient signals)
-        → … more conv blocks …
-        → Dense / Softmax head  →  class probabilities
-```
-
-**Convolution idea:** a small kernel (e.g. 3×3) slides over the input; at each location it computes a weighted local sum → a **feature map**.
-
-| CNN idea | Meaning |
-| --- | --- |
-| **Local receptive field** | Each unit sees a patch, not the whole image at once |
-| **Weight sharing** | Same filter applied at every position |
-| **Hierarchy** | Early layers ≈ edges; deeper ≈ parts/objects |
-| **Pooling** | Shrink spatial size; add some translation robustness |
-
-**Practical example:** [AlexNet / ImageNet (2012)](#deep-learning-boom-2010s) — CNNs on GPUs crushed image classification and kicked off the modern deep-learning boom. Phone photo apps still use CNN (or CNN+Transformer hybrid) backbones.
-
-### Why it matters in ML
-
-- Default classical architecture for **vision** (classification, detection, segmentation).  
-- Far fewer parameters than a giant dense net on raw pixels, and respects spatial structure.  
-- Design motifs (conv, residual connections, batch norm) influenced almost all later deep models.
-
-### Easy example
-
-```text
-    8×8 grayscale patch of a handwritten "7"
-
-    3×3 "vertical line" filter fires strongly on the stem
-    3×3 "horizontal line" filter fires on the top bar
-    Later layers combine those hits → "this looks like a 7"
-    Softmax → high P(digit=7)
-```
-
----
-
-## GANs
-
-[← Back to Contents](#contents)
-
-### What it is
-
-A **Generative Adversarial Network (GAN)** trains **two** networks against each other:
-
-| Network | Job |
-| --- | --- |
-| **Generator (G)** | Turn random noise *z* into a fake sample *G(z)* (image, etc.) |
-| **Discriminator (D)** | Tell **real** training examples from **fakes** |
-
-```text
-    Noise z  →  Generator  →  fake x̃
-                              ↓
-    Real x  →  Discriminator  →  “real or fake?”
-```
-
-Training is a **minimax game**: *G* tries to fool *D*; *D* tries to catch *G*. At equilibrium, fakes look like the data distribution and *D* cannot tell them apart (in theory).
-
-**Practical example:** Generate realistic faces or the next frame of a video; classic demos (DCGAN, StyleGAN) made “AI art / deepfakes” mainstream long before diffusion models took the spotlight.
-
-### Why it matters in ML
-
-- Landmark **generative** approach (Goodfellow et al., 2014): learn to **sample** new data, not only classify.  
-- Inspired image synthesis, data augmentation, and domain translation (CycleGAN, etc.).  
-- Training can be **unstable** (mode collapse, oscillating loss); many teams now prefer **diffusion** or likelihood-based models for reliability — but GAN ideas remain important.
-- Two prompted LLM “personas” arguing is **not** a GAN — see below.
-
-### GAN vs two-persona LLM debate
-
-A **two-persona LLM debate** (advocate vs critic, pro vs con, sometimes a third “judge”) is a common [multi-agent](#multi-agent-systems) prompt pattern. It *sounds* like a GAN: two sides oppose each other. It is a **metaphor**, not the same algorithm.
-
-| | **Two-persona LLM debate** | **GAN** |
-| --- | --- | --- |
-| **What opposes** | Two **roles** in a prompt (often **one** frozen model, two system messages) | **Generator** vs **Discriminator** — two networks with their own weights |
-| **When it happens** | At **inference**: generate the next tokens | During **training**: backprop updates *G* and *D* |
-| **The signal** | Text (and maybe an LLM-as-judge score). No gradient into the model unless you later fine-tune | A **differentiable loss**. *D*’s “real vs fake” score is how *G* learns |
-| **What “good” means** | A more persuasive, complete, or correct **argument** | Fake **samples** that match the **data distribution** (images, etc.) |
-| **What each side sees** | The other side’s **words** | *G* never reads a critique; it gets **gradients** through *D*. *D* sees real *x* and fake *G(z)* |
-| **Equilibrium** | A judge stops the thread, or someone yields — not a formal Nash point | In theory *D* is 50/50 and cannot tell real from fake |
-| **Learns new weights?** | No, unless you separately train on the transcript | Yes — that *is* the method |
-
-```text
-    Debate (inference)                 GAN (training)
-
-    Persona A  ←→  Persona B           Noise z → G → fake
-         (same or two LLMs,                  ↓
-          weights frozen)              D(real, fake) → loss
-                                             ↓
-                                       update G and D
-```
-
-**Why the mix-up happens:** both are “adversarial,” and both can improve an output by adding an opponent. A critic persona can catch a bad draft the way *D* catches a bad image.
-
-**Why that analogy breaks:** a debate does not train a sampler of a dataset. The critic is not a classifier on *real vs generated training examples*. The generator is not a noise-to-sample network. If you freeze *G* and *D* and only chat as “Generator” and “Discriminator,” you have a skit, not a GAN.
-
-Related but still not GANs: **AI safety via debate** (two models argue, a judge picks a winner), **Constitutional AI**-style critique-and-revise, and LLM-as-judge evals. Those are inference- or preference-training setups. They borrow the *idea* of opposition; they do not implement Goodfellow et al. (2014).
-
-**If you want something GAN-like with language:** you would train a generator of text (or embeddings) against a discriminator that sees real corpus text vs generated text, and you would **update weights**. That is rare now; language generation is usually maximum-likelihood (GPT-style) or preference optimization, not a classic GAN game.
-
-### Easy example
-
-```text
-    Dataset:  photos of shoes
-
-    Early training:  G makes blurry blobs; D easily says "fake"
-    Later:           G makes shoe-like images; D is often unsure
-    Result:          sample z ~ Normal → G(z) → a new shoe image
-                     that was never in the training set
-```
-
----
-
-## Ensemble Models
-
-[← Back to Contents](#contents)
-
-An **ensemble** combines many weaker models so the group is more accurate than any one of them. Two families show up constantly on tabular data:
-
-```text
-    Bagging   (parallel)   →  many trees on random slices of the data
-                              vote or average. Cuts variance.
-                              Example: [Random Forest](#random-forest-classification)
-
-    Boosting  (sequential) →  each new tree is trained on the leftovers
-                              (residuals / hard examples) of the ones before.
-                              Cuts bias. Examples: [XGBoost](#xgboost), [LightGBM](#lightgbm)
-```
-
-**Plain English:** a [decision tree](#decision-tree-classification) is a flowchart. One deep flowchart memorizes noise. A **forest** asks many independent flowcharts and takes a vote. **Boosting** is different: the second flowchart is written to fix the first flowchart’s mistakes, the third to fix what is still wrong, and so on. The final prediction is the **sum** of those corrections.
-
-```text
-    Start:   predict the average (or a prior)
-    Tree 1:  reduce the leftover error
-    Tree 2:  reduce what Tree 1 still missed
-    Tree 3:  reduce what Trees 1–2 still missed
-    …
-    Score  =  Tree1 + Tree2 + Tree3 + …
-```
-
-That sequential recipe is **gradient-boosted decision trees (GBDT)**. [XGBoost](#xgboost) and [LightGBM](#lightgbm) are the two libraries people actually ship for it. (CatBoost is a third sibling, strong when many columns are categorical; it is not covered as its own page here.)
-
-Boosted trees are the default on **spreadsheets** — mixed types, missing cells, nonlinear interactions — and they often beat a small neural net on that kind of data. They are **not** the default for raw text, images, or audio; those go to [embeddings](#text-embeddings) and [deep nets](#deep-learning).
-
----
-
-## XGBoost
-
-[← Back to Contents](#contents)
-
-### What it is
-
-**XGBoost** (**eXtreme Gradient Boosting**, Chen & Guestrin, 2016) is a fast, regularized implementation of gradient-boosted trees. You feed it a table of features and a target (class or number). It grows a sequence of shallow trees; each tree is fit to the **gradient** of the [loss](#loss-functions) with respect to the current prediction (how to move the score to reduce error). XGBoost also uses the **second derivative** (Hessian) so each split is a better local guess than first-order boosting.
-
-```text
-    For each new tree:
-      1. Compute residual signal: first and second derivatives of the loss
-      2. Grow a tree that predicts that residual (level-wise, one depth at a time)
-      3. Shrink the tree’s contribution (learning rate η, often 0.01–0.3)
-      4. Add it to the ensemble
-    Stop at n_estimators, or earlier if a validation metric stops improving
-```
-
-**Why “extreme”:** engineering, not a new math family. Histogram binning, sparsity-aware splits (missing values have a default direction), optional GPU, and explicit **regularization** on tree complexity:
-
-```text
-    Objective  ≈  loss(y, ŷ)  +  Ω(trees)
-
-    Ω penalizes:  number of leaves (γ)  and  leaf weights (λ)
-    Also cap:     max_depth, min_child_weight, subsample, colsample_bytree
-```
-
-Those knobs are cousins of [regularization](#overfitting-and-generalization). A deep unregularized booster will memorize the training sheet.
-
-**Level-wise growth:** XGBoost prefers to expand every node at the current depth before going deeper. Trees stay more balanced than LightGBM’s leaf-wise default. That is slower per tree on huge data, and often more stable on small or medium tables.
-
-Common Python entry points:
-
-```python
-    # native
-    import xgboost as xgb
-    model = xgb.XGBClassifier(n_estimators=300, max_depth=6, learning_rate=0.1)
-    model.fit(X_train, y_train, eval_set=[(X_val, y_val)], verbose=False)
-
-    # or via scikit-learn wrappers / pipelines — see [scikit-learn](#scikit-learn)
-```
-
-`early_stopping_rounds` (or the newer `early_stopping` callback) watches a validation set and keeps the best iteration. Use it. A fixed 1000 trees with `learning_rate=0.3` is how people [overfit](#overfitting-and-generalization) a booster.
-
-### Why it matters in ML
-
-- Long-time **default winner** on Kaggle-style tabular problems and a common production choice for scoring, risk, churn, and length-of-stay models.
-- Handles missing values and mixed numeric / one-hot features without [scaling](#feature-scaling).
-- Feature-importance and SHAP-style explanations are mature (still not as clean as one [logistic](#logistic-regression) coefficient).
-- Heavier and more RAM-hungry than [LightGBM](#lightgbm) on very wide or very tall tables; still the safer first booster if the dataset is not huge.
-- In the [library map](#which-library-when): pick XGBoost (or LightGBM) before a [Keras](#keras) net when the input is a spreadsheet.
-
-### Easy example
-
-```text
-    Rows:     hospital encounters
-    Features: age, labs, prior admits, insurance, hour of arrival
-    Label:    30-day readmit (0/1)
-
-    Tree 1:  high prior admits → bump readmit score
-    Tree 2:  sees leftover errors — e.g. young + abnormal labs still missed
-    Tree 3:  fixes a night-arrival pocket Tree 2 under-scored
-    …
-
-    Final score = sum of trees  →  probability via logistic / [softmax](#softmax)
-    Threshold (see [precision–recall](#precisionrecall-tradeoff)) → alert or not
-```
-
-Same recipe for a number (length of stay, charge): change the [loss](#loss-functions) to squared or Huber error; the trees still add up.
-
----
-
-## LightGBM
-
-[← Back to Contents](#contents)
-
-### What it is
-
-**LightGBM** (**Light Gradient Boosting Machine**, Ke et al., Microsoft, 2017) is another GBDT library with the same “sum of trees that fix leftovers” story as [XGBoost](#xgboost). The difference is **how it grows trees and how it samples the data**, so it is usually **faster and leaner** on large tables.
-
-Two design bets:
-
-**1. Leaf-wise (best-first) growth.** Instead of finishing a whole depth level, LightGBM keeps splitting the **current leaf that reduces loss the most**. Trees can get deep and skinny.
-
-```text
-    XGBoost (level-wise)          LightGBM (leaf-wise)
-
-          ■                             ■
-         / \                           / \
-        ■   ■                         ■   ■
-       / \ / \                       / \
-      ■  ■ ■  ■                     ■   ■
-                                   /
-                                  ■     ← keeps going down the best branch
-```
-
-That finds a good fit in fewer trees. On **small** data it also [overfits](#overfitting-and-generalization) faster; cap it with `num_leaves` (not just `max_depth`), `min_data_in_leaf`, and a lower learning rate.
-
-**2. Two speed tricks** (the original paper’s names):
-
-| Trick | What it does |
-| --- | --- |
-| **GOSS** (Gradient-based One-Side Sampling) | Keep rows with **large** gradients (the hard leftovers). Drop or downsample the easy rows. Focus compute where the model is still wrong. |
-| **EFB** (Exclusive Feature Bundling) | Many one-hot / sparse columns are almost never on at once. Bundle them into fewer features so histograms stay small. |
-
-It also bins continuous features into histograms (XGBoost can too). Native **categorical** splits are a LightGBM selling point: you can pass category columns without a huge one-hot explode.
-
-```python
-    import lightgbm as lgb
-    model = lgb.LGBMClassifier(
-        n_estimators=400,
-        num_leaves=31,          # 2^max_depth - 1 is a rough ceiling
-        learning_rate=0.05,
-        subsample=0.8,
-        colsample_bytree=0.8,
-    )
-    model.fit(X_train, y_train, eval_set=[(X_val, y_val)])
-```
-
-Same early-stopping habit as XGBoost. Same “do not trust train [accuracy](#accuracy)” habit as every other flexible model.
-
-### Why it matters in ML
-
-- Often the **fastest** GBDT on millions of rows; lower memory than a default XGBoost run.
-- Strong default when you have many sparse / categorical columns.
-- Leaf-wise growth + large `num_leaves` will silently memorize a small Excel export — tune as if it were a deep tree.
-- Same job as XGBoost: tabular classify / regress. Same non-job: raw pixels or raw notes (use [CNNs](#convolutional-neural-networks) / [embeddings](#text-embeddings) first).
-- Interchangeable with XGBoost in a [scikit-learn](#scikit-learn) comparison: fit both, keep the one that wins on a held-out [F1](#f1-score) / [PR](#precisionrecall-tradeoff) / RMSE.
-
-### Easy example
-
-```text
-    Rows:     2 million ticket / claim lines
-    Features: 40 numeric + 20 high-cardinality categoricals (office, code, vendor)
-    Label:    fraud / not
-
-    LightGBM:
-      - bins the numeric columns
-      - bundles rare exclusive categoricals (EFB)
-      - down-weights easy “obviously fine” rows (GOSS)
-      - leaf-wise trees chase the remaining hard fraud pockets
-
-    Result:  minutes on a laptop, not hours; score every new claim in milliseconds
-```
-
-If the same table were 8,000 rows, XGBoost with a modest `max_depth` is often the calmer first try.
-
----
-
-## XGBoost vs LightGBM
-
-[← Back to Contents](#contents)
-
-Both are **gradient-boosted trees**. They solve the same problem. Pick on **data size, speed, and how much you will tune**, not on brand loyalty.
-
-| | **[XGBoost](#xgboost)** | **[LightGBM](#lightgbm)** |
-| --- | --- | --- |
-| **Grew out of** | Chen & Guestrin 2016; “extreme” regularized GBDT | Microsoft 2017; histogram + sampling GBDT |
-| **Tree growth** | Level-wise (balanced-ish) | Leaf-wise (best leaf first) |
-| **Typical speed / RAM** | Slower, heavier on huge tables | Faster, leaner on huge tables |
-| **Small / medium data** | Often the stabler default | Easy to overfit if `num_leaves` is large |
-| **Categoricals** | Usually one-hot or encode first | Native categorical splits |
-| **Missing values** | Learned default direction | Learned default direction |
-| **Need [feature scaling](#feature-scaling)?** | No | No |
-| **API** | `xgboost` (+ sklearn wrapper) | `lightgbm` (+ sklearn wrapper) |
-| **Status (2026)** | **In favor** as a tabular default | **In favor** as the large-data / low-latency GBDT |
-
-**Rule of thumb**
-
-```text
-    Spreadsheet, < ~100k rows, first booster     →  XGBoost
-    Tall/wide table, need it tonight, many cats  →  LightGBM
-    Unsure                                       →  train both with early stopping;
-                                                    keep the winner on a validation set
-    Raw text / images                            →  neither; see [embeddings](#text-embeddings)
-                                                    and [deep learning](#deep-learning)
-```
-
-**Shared gotchas (both libraries):** leakage from future columns, target encoding fit on the whole file, no early stopping, treating the booster as a black box with no calibration check, and comparing train scores to a [logistic](#logistic-regression) baseline’s test scores. Always beat a linear / [random forest](#random-forest-classification) baseline on the **same** split before celebrating.
-
-A third sibling, **CatBoost**, is worth comparing when almost every column is a category and you do not want to hand-encode. The mental model is still “sum of trees that fix leftovers.”
 
 ---
 
@@ -5888,16 +6720,26 @@ A TF–IDF vector has one column per token you keep. By default a token is one w
 
 **How the penalty works**
 
-Training already has a number for “how wrong are we on the labeled tickets?” That is the [loss](#loss-functions). Regularization **adds a second number** that grows when any weight is large. The solver has to make **both** small.
+Training already has a number for “how wrong are we on the labeled tickets?” That is the [loss](#loss-functions). Each labeled ticket contributes one piece: the model outputs a probability of Yes, the sheet has the true Yes or No, and the loss is large when those two disagree. For this classifier the usual formula is **log loss** (binary [cross entropy](#cross-entropy)): a Yes ticket scored 0.1 costs a lot; a Yes ticket scored 0.9 costs little. Training tries to make the **average** of those row losses small.
+
+Regularization **adds a second number** that grows when any weight is large. The solver searches for weight values that make the **cost function** *J* (also called the **objective function**) as small as possible:
 
 ```text
-    what we minimize  =  (how wrong on the labels)  +  λ × (how big the weights are)
+    J  =  label loss  +  λ × penalty
 
-    L2 (the usual default):   “how big” =  w₁² + w₂² + w₃² + …
-    L1:                       “how big” =  |w₁| + |w₂| + |w₃| + …
+    L2 (sklearn default):  penalty =  w₁² + w₂² + w₃² + …
+    L1:                    penalty =  |w₁| + |w₂| + |w₃| + …
 ```
 
-`λ` (lambda) is the knob. Bigger `λ` → shrink weights more → less memorizing, more risk of being too bland. In sklearn logistic regression the knob is named `C`, and it runs **backwards**: **small `C` = strong penalty**.
+**J** measures label error and weight size together: how wrong the predictions are on the labeled tickets, plus how large the weights are. With the penalty included, *J* is the **regularized cost**.
+
+`w₁`, `w₂`, `w₃` are the model weights (one per TF–IDF column). The names **L1** and **L2** are the exponent on each weight: L2 uses *w*² (*p* = 2), L1 uses |*w*| (*p* = 1).
+
+**L2:** a weight of 20 costs **400** in the penalty; a weight of 0.1 costs **0.01**. Large weights get expensive fast. Tiny leftover weights stay cheap, so L2 shrinks every weight toward 0 and almost none hit exactly 0.
+
+**L1:** a weight of 20 costs **20**; a weight of 0.1 costs **0.1**. The cost stays proportional as the weight shrinks, so unused weights go to **exactly 0** (that TF–IDF column is dropped).
+
+`λ` (lambda) is the knob. Bigger `λ` → shrink weights more → less memorizing. In sklearn logistic regression the knob is named `C`, and it runs **backwards**: **small `C` = strong penalty**.
 
 Walk through the rare-word story with numbers:
 
@@ -5914,9 +6756,7 @@ Walk through the rare-word story with numbers:
     so they pay for themselves in the label-loss. The rare word does not.
 ```
 
-On every update, L2 also **pulls every weight toward zero**. The extra term `λ w²` has slope `2 λ w`: the bigger the weight already is, the harder it is yanked back. That is why people call L2 **weight decay**.
-
-L1 can drive a weight to **exactly 0** (the word is dropped). L2 usually shrinks but leaves a small leftover. Sklearn’s default logistic is L2.
+Sklearn’s default logistic is L2.
 
 - Minutes to train. No GPU. Reproducible.
 
@@ -5989,7 +6829,7 @@ model = keras.Sequential([
 ])
 ```
 
-This is valid. The embedder is a frozen feature map. The net learns a nonlinear function of those features. With enough labels and a real nonlinear boundary, extra capacity can help. See [Keras](#keras), [activation functions](#activation-functions), [loss](#loss-functions), [gradient descent](#gradient-descent).
+This is valid. It is a [shallow, fairly wide](#shallow-vs-wide-vs-deep-networks) net on a frozen feature map. The net learns a nonlinear function of those features. With enough labels and a real nonlinear boundary, extra capacity can help. See [Keras](#keras), [activation functions](#activation-functions), [loss](#loss-functions), [gradient descent](#gradient-descent).
 
 **When it may be justified**
 
