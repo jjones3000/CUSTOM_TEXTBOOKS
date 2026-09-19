@@ -51,6 +51,7 @@
 5. [Decision Tree Classification](#decision-tree-classification)
 6. [Random Forest Classification](#random-forest-classification)
 7. [Multiclass Classification](#multiclass-classification)
+8. [Multi-label Classification](#multi-label-classification)
 
 ### Regression Models
 
@@ -146,10 +147,14 @@
 #### Classification Metrics
 
 1. [Accuracy](#accuracy)
-2. [Precision](#precision)
-3. [Recall](#recall)
-4. [Precision–Recall Tradeoff](#precisionrecall-tradeoff)
-5. [F1 Score](#f1-score)
+2. [Class Imbalance](#class-imbalance)
+3. [Precision](#precision)
+4. [Recall](#recall)
+5. [Precision–Recall Tradeoff](#precisionrecall-tradeoff)
+6. [F1 Score](#f1-score)
+7. [F2 Score](#f2-score)
+8. [PR AUC](#pr-auc)
+9. [ROC AUC](#roc-auc)
 
 #### Regression Metrics
 
@@ -266,13 +271,14 @@
 13. [Confidence and abstention](#confidence-and-abstention)
 14. [Scoring without leaked labels](#scoring-without-leaked-labels)
 15. [Head-to-head evaluation](#head-to-head-evaluation)
-16. [Component-level evaluation](#component-level-evaluation)
-17. [Cost, complexity, and marginal gain](#cost-complexity-and-marginal-gain)
-18. [Further techniques](#further-techniques)
-19. [Official scoring prompt (what I would use)](#official-scoring-prompt-what-i-would-use)
-20. [Experiments to run](#experiments-to-run)
-21. [Practical decision framework](#practical-decision-framework)
-22. [Try This](#try-this-compare-the-methods)
+16. [Evaluating the Keras classifier](#evaluating-the-keras-classifier)
+17. [Component-level evaluation](#component-level-evaluation)
+18. [Cost, complexity, and marginal gain](#cost-complexity-and-marginal-gain)
+19. [Further techniques](#further-techniques)
+20. [Official scoring prompt (what I would use)](#official-scoring-prompt-what-i-would-use)
+21. [Experiments to run](#experiments-to-run)
+22. [Practical decision framework](#practical-decision-framework)
+23. [Try This](#try-this-compare-the-methods)
 
 ---
 
@@ -1153,7 +1159,7 @@ The same *w · x* toy is written in [NumPy](#numpy), [TensorFlow](#tensorflow) (
 
 The largest logit gets the largest probability, but **every** class gets some share. [Multiclass](#multiclass-classification) logistic regression and most neural classifiers end with softmax, then [cross entropy](#cross-entropy).
 
-A **sigmoid** is the two-class special case (spam vs not). Softmax is the same idea for three or more classes.
+A **sigmoid** is the two-class special case (spam vs not). Softmax is the same idea for three or more **mutually exclusive** classes ([multiclass](#multiclass-classification)). If several labels can be true at once, use [multi-label](#multi-label-classification) (one sigmoid per label) instead of softmax.
 
 **Practical example — three animals:** The model’s last layer outputs scores `cat = 1.0`, `dog = 2.0`, `bird = 0.0`.
 
@@ -1496,23 +1502,58 @@ A model **generalizes** if it does well on **new** examples, not just the ones i
 
 **Plain English:** A student who memorizes last year’s answer key scores 100% on that packet and fails a new exam. A student who skipped class fails both. The goal is the student who learned the *pattern*.
 
-**Train / validation / test** (the usual split):
+**Train / validation / test** serve different jobs:
 
 ```text
-    Train        →  fit parameters (weights, tree splits, …)
-    Validation   →  pick hyperparameters (k, learning rate, when to stop)
-    Test         →  score **once** at the end — do not peek while tuning
+    Training set    →  learn the model’s weights and biases
+    Validation set  →  compare models, tune hyperparameters, pick a
+                       probability threshold, decide when to stop
+    Test set        →  untouched until development is done; final
+                       unbiased evaluation
 ```
 
 A common split is roughly 70 / 15 / 15, or 80 / 10 / 10, as long as the **test** set stays frozen — the same discipline as a held-out annotation set. If data are scarce, **k-fold cross-validation** rotates which slice is the val set and averages.
 
+With a small, **[imbalanced](#class-imbalance)** dataset, use **stratified** splitting or stratified cross-validation so each slice keeps a similar share of positive and negative tickets. A lucky random split can put almost all the rare safety signals in train and none in test — then every metric lies.
+
 Assume new rows are drawn like the old ones (**i.i.d.**). If production notes look different from the training hospital, test scores will lie — that is a **distribution shift**, not just overfitting.
+
+**Two reasons the ticket classifier overfits easily**
+
+1. **Class imbalance.** About 90–95% of tickets may be negative (not a patient-safety signal). A net can look accurate by predicting “negative” almost always. See [class imbalance](#class-imbalance).
+2. **Model capacity.** Vectorized ticket text can create a very large number of input features, while expert-labeled rows are few. A network with many trainable parameters may memorize those records instead of learning patterns that generalize.
 
 **Bias–variance (plain version):**
 
 - **Bias:** error from a model too simple to represent the truth (underfitting).  
 - **Variance:** error from a model that wiggles too much with whichever sample it saw (overfitting).  
 You want both small; making the model more flexible usually cuts bias and raises variance.
+
+### Counting trainable parameters
+
+In [Keras](#keras), print the architecture with:
+
+```python
+model.summary()
+```
+
+The line that matters is **Trainable params** — the weights and biases learned from the labeled tickets.
+
+For a `Dense` layer:
+
+```text
+    Parameters  =  (number of inputs × number of neurons) + number of neurons
+```
+
+The last term is one **bias** per neuron. Example: a layer that receives 10,000 vectorized-text features and contains 128 neurons learns:
+
+```text
+    (10,000 × 128) + 128  =  1,280,128
+```
+
+That first layer alone has more than 1.28 million trainable parameters. A high parameter count relative to the number and diversity of labeled examples increases the model’s capacity to memorize the training data. There is **no** universal rule that you need more records than parameters. The strongest practical evidence of overfitting is a large performance gap between training data and unseen validation or test data.
+
+Overfitting may be occurring when training loss keeps falling while validation loss rises, or when training metrics are substantially better than validation and test metrics.
 
 ### Regularization
 
@@ -1534,7 +1575,8 @@ The λ (or an SVM’s *C*, which is a cousin) is a hyperparameter — tune it on
 
 - Train [accuracy](#accuracy) is not the goal; **test** (or production) performance is.  
 - Almost every “this model is great in the notebook and terrible live” story is overfitting, leakage, or shift.  
-- Safety classifiers on rare events overfit especially easily — few positives, many ways to memorize them. Duplicating those positives makes it worse; [SMOTE](#smote) interpolates instead, and still must stay **train-only**.
+- Safety classifiers on rare events overfit especially easily — few positives, many ways to memorize them. Duplicating those positives makes it worse; [SMOTE](#smote) interpolates instead, and still must stay **train-only**.  
+- Report training, validation, and test [PR AUC](#pr-auc) / [ROC AUC](#roc-auc) **separately**. A huge train–test gap is the evidence of overfitting; a large trainable-parameter count is only a risk factor.
 
 ### Easy example
 
@@ -1549,6 +1591,17 @@ Twenty patients, a deep tree, vs a short rule:
 ```
 
 The tree found quirks of those twenty charts. The short rule captures a pattern that still holds on new charts. Regularization, a validation set, and a frozen test set are how you tell the difference **before** you ship.
+
+**Same idea on the ticket DNN.** Suppose the network produces:
+
+```text
+                    ROC AUC     PR AUC
+    Training          0.99        0.96
+    Validation        0.78        0.19
+    Test              0.76        0.16
+```
+
+The model has learned the training records extremely well and does not generalize nearly as well to new tickets. That gap is strong evidence of overfitting — stronger than counting parameters by itself.
 
 ---
 
@@ -2150,7 +2203,7 @@ SMOTE is not the only answer. Often **class weights + a better metric + a tuned 
 ### Why it matters in ML
 
 - Rare positives are the default in fraud, adverse events, and patient-safety labels.  
-- Fixes *count imbalance* in the **training** table; it does not make [accuracy](#accuracy) a good headline metric — still report [precision](#precision) / [recall](#recall) / [F1](#f1-score).  
+- Fixes *count imbalance* in the **training** table; it does not make [accuracy](#accuracy) a good headline metric — still report [precision](#precision) / [recall](#recall) / [F1](#f1-score) / [F2](#f2-score), and treat [PR AUC](#pr-auc) as the primary threshold-independent score. See [class imbalance](#class-imbalance).  
 - **Leakage risk:** SMOTE before `train_test_split` lets synthetic cousins of test patients leak into train. Split first.  
 - **Limitation:** interpolation can invent impossible rows (a “patient” with contradictory labs). In high dimensions, “between two neighbors” may not be a realistic chart. Inspect synthetics; prefer SMOTE-NC or weights when features are categorical.
 
@@ -2242,6 +2295,7 @@ Same `compile` call for **any** annotated export that fits this architecture: 80
 | --- | --- | --- |
 | Safety signal / not (0 or 1) | `Dense(1, activation="sigmoid")` | `"binary_crossentropy"` |
 | Signal type (0=`none`, 1=`med_error`, 2=`allergy_conflict`, 3=`missing_info`) | `Dense(4, activation="softmax")` | `"sparse_categorical_crossentropy"` |
+| Several flags at once (multi-hot: allergy + missing info, …) | `Dense(K, activation="sigmoid")` | `"binary_crossentropy"` |
 | A number (e.g. days until review) | `Dense(1)` (no sigmoid) | `"mse"` |
 
 Wrong pairing (softmax last layer + binary loss, or `Input(shape=(3,))` but `X` has 5 columns) fails at `fit`, not because `compile` read the Excel — `compile` never saw it.
@@ -2305,6 +2359,8 @@ model.summary()
     Dense(8)   :  3 inputs × 8 units + 8 biases  =  32 weights
     Dense(1)   :  8 inputs × 1 unit  + 1 bias    =   9 weights
 ```
+
+That first layer is tiny because there are only 3 inputs. Vectorized ticket text can have 10,000+ features; a `Dense(128)` on that input learns more than a million parameters. See [counting trainable parameters](#counting-trainable-parameters).
 
 **Train and evaluate**
 
@@ -2702,7 +2758,7 @@ Despite the name, it is used for **classification**, not regression. Training us
 
 - Strong, interpretable **baseline** (coefficients show feature influence).
 - Fast, works well when classes are roughly linearly separable.
-- Extends to more than two classes via [multiclass](#multiclass-classification) setups (one-vs-rest, [softmax](#softmax) / multinomial).
+- Extends to more than two classes via [multiclass](#multiclass-classification) setups (one-vs-rest, [softmax](#softmax) / multinomial). Overlapping tags are [multi-label](#multi-label-classification), not multiclass.
 - In Python: `sklearn.linear_model.LogisticRegression` — see [scikit-learn](#scikit-learn). A one-layer [Keras](#keras) net with sigmoid is the same model.
 
 ### Easy example
@@ -2917,7 +2973,7 @@ Averaging many noisy trees reduces variance compared to one deep tree.
 
 ### What it is
 
-**Multiclass** means more than two labels (e.g. cat / dog / bird), not just positive vs negative.
+**Multiclass** means more than two classes, and each example gets **exactly one** of them (mutually exclusive). Example: cat / dog / bird — an image is not both cat and dog.
 
 Common strategies:
 
@@ -2928,21 +2984,84 @@ Common strategies:
 | **Native multiclass** | One model outputs scores for all classes (e.g. [softmax](#softmax) logistic regression, many trees/NNs) |
 
 ```text
-    Binary:      spam / not-spam
-    Multiclass:  urgent / normal / spam / newsletter
+    Binary:      spam / not-spam          →  one of two
+    Multiclass:  urgent / normal / spam   →  one of many (only one true)
 ```
 
-**Multilabel** is different: one example can have **several** labels at once (e.g. a post tagged both “sports” and “finance”).
+| | Binary | Multiclass | Multi-label | Multi-output multiclass |
+| --- | --- | --- | --- | --- |
+| Labels per example | One of two | **Exactly one** of *K* | **Any subset** of *K* (zero, one, or many) | **Exactly one** choice in **each** of several categories |
+| Typical output | [Sigmoid](#activation-functions) | [Softmax](#softmax) | One [sigmoid](#activation-functions) **per** label | One [softmax](#softmax) **per** category (or separate multiclass heads) |
+| Probabilities | One *p* in (0, 1) | *K* probs that **sum to 1** | *K* probs that **need not** sum to 1 | Each category’s probs **sum to 1** (separately) |
+| Example | spam / not | topic A / B / C | tags: sports **and** finance | urgency ∈ {low, med, high} **and** dept ∈ {IT, HR, Legal} |
+
+See [Multi-label Classification](#multi-label-classification) when several tags can be true at once.
+
+**Multi-output multiclass** (also called **multi-task multiclass**): if you have **multiple categories**, and **exactly one choice is allowed in each category**, that is usually *not* multi-label. It is several multiclass problems sharing one model (or one feature backbone). Example: for one support ticket, predict *urgency* (low / med / high) **and** *department* (IT / HR / Legal) — one answer per field, never “IT and HR” for department. In code: one [softmax](#softmax) head per category (separate losses, often summed); in [scikit-learn](#scikit-learn) this lines up with **multi-output** classifiers. Do not confuse with multi-label, where the *same* tag set can turn several labels on together.
 
 ### Why it matters in ML
 
-Most real tasks are multiclass. Metrics change slightly (macro/micro F1 per class). Confusions between similar classes (cat vs lynx) matter more than random errors.
+Most “pick one category” tasks are multiclass. Metrics change slightly (macro/micro F1 per class). Confusions between similar classes (cat vs lynx) matter more than random errors. Using [softmax](#softmax) when labels can overlap is the wrong inductive bias — use multi-label instead.
 
 ### Easy example
 
 ```text
     Image → model scores:  cat 0.10, dog 0.75, bird 0.15
-    Predict:  dog
+    Softmax ⇒ probs sum to 1
+    Predict:  dog   (exactly one class)
+```
+
+---
+
+## Multi-label Classification
+
+[← Back to Contents](#contents)
+
+### What it is
+
+**Multi-label** (also written *multilabel*) means each example can have **several** labels at once — labels are **not** mutually exclusive. A news article can be tagged both “sports” and “finance”; a clinical note can flag both “allergy conflict” and “missing info.”
+
+That is different from [multiclass](#multiclass-classification) (exactly one class) and from plain binary (one yes/no).
+
+It is also different from **multi-output multiclass** / **multi-task multiclass**: several separate categories, **exactly one choice allowed in each** (e.g. size = S/M/L **and** color = red/blue/green). That pattern uses one [softmax](#softmax) per category — see the comparison table under [Multiclass Classification](#multiclass-classification). Multi-label is for overlapping tags on one shared label set.
+
+```text
+    Multiclass:              pick ONE topic     →  sports | finance | politics
+    Multi-label:             attach ANY tags    →  sports ✓  finance ✓  politics ✗
+    Multi-output multiclass: one pick PER field →  urgency=high  AND  dept=IT
+```
+
+**Usual modeling pattern:** treat each label as its own binary question.
+
+- Output head: *K* units with [sigmoid](#activation-functions) (not one [softmax](#softmax))
+- Loss: binary [cross entropy](#cross-entropy) **per label**, often averaged
+- Decision: threshold each probability (e.g. ≥ 0.5), independently
+
+```text
+    z_k  =  score for label k
+    p_k  =  σ(z_k)     # P(label k is on), independent of other labels
+
+    Predict label k if p_k ≥ threshold
+```
+
+In [Keras](#keras) / [PyTorch](#pytorch): last layer `Dense(K, activation="sigmoid")` with `binary_crossentropy` (not softmax + categorical CE). In [scikit-learn](#scikit-learn): `OneVsRestClassifier`, or native multi-label estimators / `MultiOutputClassifier`.
+
+### Why it matters in ML
+
+- Softmax **forces** competition (probs sum to 1) — wrong when two labels can both be true with high confidence.
+- Metrics are usually computed **per label** then averaged (e.g. macro F1), or with set-overlap measures (Hamming loss, subset accuracy). Plain [accuracy](#accuracy) on the full label set is harsh (one wrong tag fails the whole row).
+- Common in tagging, medical coding, content moderation, and multi-symptom / multi-flag annotation.
+
+### Easy example
+
+```text
+    Ticket text → model:
+      urgent     p = 0.91  →  on
+      billing    p = 0.77  →  on
+      legal      p = 0.08  →  off
+
+    Predicted tags: {urgent, billing}
+    (two labels true — impossible under a single softmax pick)
 ```
 
 ---
@@ -3704,13 +3823,15 @@ An **activation function** is a nonlinear function applied to a neuron’s weigh
 
 Without nonlinearity, stacking layers still collapses to one big linear map — useless for most real tasks. That is why [depth](#shallow-vs-wide-vs-deep-networks) only counts once hidden layers have an activation.
 
-| Activation | Formula (typical) | Notes |
-| --- | --- | --- |
-| **Sigmoid** | *σ(z) = 1 / (1 + e^(−z))* | Outputs ~(0, 1); classic for binary probs; can **saturate** (tiny gradients) |
-| **Tanh** | *tanh(z)* | Outputs ~(-1, 1); zero-centered; can still saturate |
-| **ReLU** | *max(0, z)* | Default in many CNNs/MLPs; fast; “dying ReLU” if many units stuck at 0 |
-| **Leaky ReLU / GELU / SiLU** | variants of ReLU-ish smooth/leaky forms | Common in modern nets and Transformers |
-| **Softmax** | *e^(zᵢ) / Σ e^(zⱼ)* over classes | Turns a vector of scores into a **probability distribution** |
+| Activation | Formula (typical) | Notes | Commonly used for |
+| --- | --- | --- | --- |
+| **Sigmoid** | *σ(z) = 1 / (1 + e^(−z))* | Outputs ~(0, 1); classic for binary probs; can **saturate** (tiny gradients) | Binary classification (ex. spam / not spam) |
+| **Tanh** | *tanh(z)* | Outputs ~(-1, 1); zero-centered; can still saturate | Classification, regression, and sequence problems (older RNNs); now mostly ReLU-family |
+| **ReLU** | *max(0, z)* | Default in many CNNs/MLPs; fast; “dying ReLU” if many units stuck at 0 | Default **hidden** activation in many CNNs/MLPs |
+| **Leaky ReLU / GELU / SiLU** | variants of ReLU-ish smooth/leaky forms | Common in modern nets and Transformers | **Hidden** layers; GELU/SiLU common in Transformers |
+| **Softmax** | *e^(zᵢ) / Σ e^(zⱼ)* over classes | Turns a vector of scores into a **probability distribution** | **Output** for multi-class (one of *K* labels); not a hidden activation |
+
+**Name note — Tanh:** **Tanh** means **hyperbolic tangent**. A **hyperbola** is a symmetrical open curve with two separate branches that approach straight-line asymptotes but never touch them. `tanh` is the hyperbolic analog of ordinary `tan`; in ML you mainly care that it maps any real *z* into roughly (−1, 1).
 
 **Practical example:** A spam model’s last layer might use **sigmoid** (one spam probability). An ImageNet classifier’s last layer uses **Softmax** over 1000 class scores. Hidden layers often use **ReLU** or **GELU**.
 
@@ -4967,6 +5088,8 @@ Classic scores for **classification** (and related prediction tasks), built from
     Actual Negative      FP                    TN
 ```
 
+On the patient-safety ticket classifier, **positive** means “this ticket is a patient-safety signal.” If positives are rare, do not lead with [accuracy](#accuracy). Use [precision](#precision), [recall](#recall), [F1](#f1-score) / [F2](#f2-score) at a chosen [threshold](#precisionrecall-tradeoff), plus [PR AUC](#pr-auc) as the primary threshold-independent metric and [ROC AUC](#roc-auc) as a secondary ranking metric. See [class imbalance](#class-imbalance) and [evaluating the Keras classifier](#evaluating-the-keras-classifier).
+
 ---
 
 ## Accuracy
@@ -5017,7 +5140,81 @@ Classic scores for **classification** (and related prediction tasks), built from
 
 ### Caveat
 
-Misleading on **imbalanced** data. If 95% of emails are “not spam,” always predicting “not spam” is 95% accurate but useless. Prefer [F1](#f1-score) / [recall](#recall) on the rare class; if the *training* counts are the problem, see [SMOTE](#smote).
+Misleading on **[imbalanced](#class-imbalance)** data. If 90–95% of hospital IT tickets are *not* patient-safety signals, always predicting “not a signal” is 90–95% accurate and detects **zero** safety events. Prefer [precision](#precision) / [recall](#recall) / [F1](#f1-score) / [F2](#f2-score) on the rare class, and [PR AUC](#pr-auc) as the headline ranking metric. If the *training* counts are the problem, see [SMOTE](#smote).
+
+**Worked ticket example.** 1,000 tickets:
+
+```text
+    50  actual patient-safety signals
+    950 actual negatives
+
+    Classifier:  TP=40  FN=10  FP=90  TN=860
+
+    Accuracy  =  (40 + 860) / 1000  =  0.90
+```
+
+90% accuracy is *lower* than the 95% a useless all-negative classifier would get. The real classifier is still useful: it finds 40 of the 50 safety signals. Accuracy hid that. Full walk-through: [class imbalance](#class-imbalance).
+
+---
+
+## Class Imbalance
+
+[← Back to Contents](#contents)
+
+### What it is
+
+**Class imbalance** means one label is much more common than the other. On hospital IT tickets, about **90–95%** may be negative: they are not patient-safety signals.
+
+If only 5% of tickets are positive, a classifier that predicts **every** ticket as negative obtains **95% [accuracy](#accuracy)** and detects **no** safety signals. Accuracy is therefore misleading and should not be the primary metric.
+
+**Worked example — 1,000 tickets**
+
+```text
+    50  actual patient-safety signals
+    950 actual negatives
+
+    The classifier:
+        correctly detects 40 signals          TP = 40
+        misses 10 signals                     FN = 10
+        incorrectly flags 90 negative tickets FP = 90
+        correctly rejects 860 negatives       TN = 860
+```
+
+```text
+                    Predicted Positive    Predicted Negative
+    Actual Positive      40                     10
+    Actual Negative      90                    860
+```
+
+```text
+    Accuracy   =  (40 + 860) / 1000  =  90%
+    Precision  =  40 / (40 + 90)     =  30.8%     [precision](#precision)
+    Recall     =  40 / (40 + 10)     =  80%       [recall](#recall)
+    F1         ≈  44.5%                           [F1](#f1-score)
+    F2         ≈  60.6%                           [F2](#f2-score)
+```
+
+90% accuracy is worse than the 95% of the all-negative dummy. The real classifier is still the useful one: it finds 40 of 50 signals. That is why you lead with precision, recall, F-scores, and [PR AUC](#pr-auc), not accuracy.
+
+**Training implication.** Imbalance is also an [overfitting](#overfitting-and-generalization) risk: the net can memorize the few positives. Use stratified train / val / test splits so each slice keeps a similar positive rate. [SMOTE](#smote) (train only) or class weights can help the *optimizer*; they do not make accuracy a good headline.
+
+### Why it matters in ML
+
+- Rare events are the default in fraud, disease screening, and patient-safety queues.  
+- A 95% accurate model can be a model that never fires.  
+- [ROC AUC](#roc-auc) can look strong on the same data because the false-positive rate divides by the huge negative count; [PR AUC](#pr-auc) makes the false-alert burden visible.
+
+### Easy example
+
+Same 1,000 tickets, two “models”:
+
+```text
+                    Accuracy   Recall on signals   Alerts sent
+    Always “No”        95%            0%               0
+    Real classifier    90%           80%             130
+```
+
+Only the second one is a detector. Translate it for stakeholders: it identifies 40 of every 50 signals, misses 10, and sends reviewers 130 tickets, of which 40 are genuine.
 
 ---
 
@@ -5027,7 +5224,7 @@ Misleading on **imbalanced** data. If 95% of emails are “not spam,” always p
 
 ### What it is
 
-**Precision** asks: of the items we labeled **positive**, how many really were?
+**Precision** (positive-class precision) asks: of all tickets classified as patient-safety signals, what proportion really are patient-safety signals?
 
 **Mnemonic:** Precision — of all **P**ositive results, how many of the **P**ositives are real.
 
@@ -5035,7 +5232,7 @@ Misleading on **imbalanced** data. If 95% of emails are “not spam,” always p
     Precision  =  TP / (TP + FP)
 ```
 
-High precision → few false alarms.
+High precision → few false alarms. Low precision creates extra expert-review workload.
 
 ### Easy example
 
@@ -5043,6 +5240,16 @@ High precision → few false alarms.
     Spam filter flags 10 emails; 8 are truly spam
     →  Precision = 8/10 = 0.80
 ```
+
+**Patient-safety tickets** (same counts as [class imbalance](#class-imbalance)):
+
+```text
+    TP = 40    FP = 90
+
+    Precision  =  40 / (40 + 90)  =  40 / 130  =  30.8%
+```
+
+The classifier generates **130 alerts**, but only 40 are genuine. About three out of every ten alerts are correct. That is operationally important: reviewers spend most of their time on false alarms.
 
 ---
 
@@ -5052,13 +5259,13 @@ High precision → few false alarms.
 
 ### What it is
 
-**Recall** (sensitivity) asks: of all **actual positives**, how many did we catch?
+**Recall** (also called **sensitivity** or the **true-positive rate**) asks: of all genuine patient-safety signals, what proportion did the classifier detect?
 
 ```text
     Recall  =  TP / (TP + FN)
 ```
 
-High recall → few misses.
+High recall → few misses. Recall is especially important when failing to identify a patient-safety signal is costly.
 
 ### Easy example
 
@@ -5066,6 +5273,23 @@ High recall → few misses.
     20 real spam emails; filter catches 16
     →  Recall = 16/20 = 0.80
 ```
+
+**Patient-safety tickets:**
+
+```text
+    TP = 40    FN = 10
+
+    Recall  =  40 / (40 + 10)  =  80%
+```
+
+The classifier detects 80% of the genuine signals and misses 20%.
+
+[Precision](#precision) and recall measure different things:
+
+- **Precision** — how trustworthy the alerts are.
+- **Recall** — how completely the system finds the genuine safety signals.
+
+A system can obtain **100% recall** by flagging every ticket, but its precision would be only 5% when the positive prevalence is 5%. Therefore recall should not be evaluated alone.
 
 ---
 
@@ -5075,14 +5299,27 @@ High recall → few misses.
 
 ### What it is
 
+The classifier normally assigns each ticket a **score between 0 and 1**. A **threshold** converts that score into a positive or negative prediction.
+
 Raising the decision threshold (more conservative “positive” calls) usually **raises precision** and **lowers recall**. Lowering it does the opposite.
 
 ```text
-    Stricter threshold  →  fewer positives predicted  →  ↑ precision, ↓ recall
-    Looser threshold    →  more positives predicted   →  ↓ precision, ↑ recall
+    Lower threshold  →  flags more tickets  →  ↑ recall, ↑ false positives, usually ↓ precision
+    Higher threshold →  flags fewer tickets →  ↓ recall, ↓ false positives, usually ↑ precision
 ```
 
-You pick a point on the tradeoff based on cost: false alarms vs misses (e.g. disease screening favors recall; spam blocking often favors precision).
+**Same classifier, different thresholds** (50 genuine signals in the set):
+
+```text
+    Threshold    TP     FP     Precision    Recall
+       0.90      12      3       80%         24%
+       0.70      30     30       50%         60%
+       0.50      40     90       30.8%       80%
+       0.40      44    156       22%         88%
+       0.20      48    352       12%         96%
+```
+
+There is no universally correct threshold. Pick it on **validation** data from the relative costs of missed signals, false alerts, and available reviewer capacity. Disease screening often favors recall (or [F2](#f2-score)); spam blocking often favors precision. The [PR AUC](#pr-auc) summarizes the whole curve; the deployed threshold is a separate operational choice.
 
 ---
 
@@ -5157,7 +5394,168 @@ Suppose there are **40 spam** and **60 ham** emails. Three filters:
         ≈  0.686  (about 0.69)
 ```
 
-Normal average said 0.70; F1 lands a bit closer to the weaker score (recall 0.60). Prefer F1 (or PR curves) over accuracy when classes are imbalanced.
+Normal average said 0.70; F1 lands a bit closer to the weaker score (recall 0.60). Prefer F1 (or [PR AUC](#pr-auc)) over [accuracy](#accuracy) when classes are [imbalanced](#class-imbalance).
+
+**Patient-safety tickets** (precision 30.8%, recall 80%):
+
+```text
+    F1  =  2 × (0.308 × 0.80) / (0.308 + 0.80)
+        =  2 × 0.2464 / 1.108
+        ≈  0.445   (44.5%)
+```
+
+F1 penalizes a model when either precision or recall is weak. It is useful for comparing classifiers when false positives and false negatives both matter. If missing a signal is substantially worse than an extra false alert, use [F2](#f2-score) instead.
+
+---
+
+## F2 Score
+
+[← Back to Contents](#contents)
+
+### What it is
+
+**F2** also combines [precision](#precision) and [recall](#recall), but gives **recall more importance**. [F1](#f1-score) weights them equally.
+
+```text
+    F2  =  5 × (Precision × Recall) / ((4 × Precision) + Recall)
+```
+
+The “2” in F2 is the β in the general F-β score: recall is treated as **β² = 4** times as important as precision.
+
+### Easy example
+
+Same patient-safety counts (precision 30.8%, recall 80%):
+
+```text
+    F2  =  5 × (0.308 × 0.80) / ((4 × 0.308) + 0.80)
+        =  5 × 0.2464 / (1.232 + 0.80)
+        =  1.232 / 2.032
+        ≈  0.606   (60.6%)
+```
+
+F2 is higher than F1 (44.5%) on the same model because the strong recall is rewarded. That may be appropriate for a patient-safety **screening** application when missing a genuine signal is substantially worse than sending reviewers an extra false alert. Choosing F2 is an explicit operational decision that recall matters more than precision. Tune the [threshold](#precisionrecall-tradeoff) on validation to the score you actually care about.
+
+---
+
+## PR AUC
+
+[← Back to Contents](#contents)
+
+### What it is
+
+**PR AUC** is the **Area Under the Precision–Recall Curve**.
+
+Build the curve by evaluating the classifier at many [thresholds](#precisionrecall-tradeoff) and plotting:
+
+```text
+    horizontal axis  →  Recall
+    vertical axis    →  Precision
+```
+
+The curve answers a practical question: as the system tries to find a larger share of patient-safety signals, how much [precision](#precision) can it keep?
+
+- High threshold → few, highly reliable alerts; many signals missed.
+- Low threshold → nearly every signal caught; many false alerts.
+
+**PR AUC** summarizes the whole curve as one number. A high PR AUC means the classifier can retrieve a large proportion of positives while keeping comparatively strong precision.
+
+PR AUC does **not** pick the deployed threshold. Two models can have different PR AUC values, and you still have to evaluate the operating point separately on validation data.
+
+**Random baseline.** The random PR AUC is about the **positive-class prevalence**. If 5% of tickets are positive, random ranking has expected precision ≈ 5%, so the baseline is near **0.05**. A PR AUC of 0.45 would be substantially better than random in that setting.
+
+**Prevalence dependence.** The same model can have different PR AUC values at hospitals where signals occur at different rates. Always report PR AUC **with the positive-class prevalence**.
+
+**Average Precision (AP)** is another common summary of the same curve. AP and trapezoidal PR AUC are closely related but not always numerically identical — do not treat them as interchangeable without saying which one you computed.
+
+### Why it matters in ML
+
+- Directly about precision and recall, so false-alert burden is visible.  
+- Especially useful when positives are rare — see [class imbalance](#class-imbalance) and the comparison with [ROC AUC](#roc-auc).  
+- Primary **threshold-independent** metric for the ticket safety classifier.
+
+### Easy example
+
+At 5% prevalence, random ranking sits near 0.05. A model with PR AUC **0.45** is far above that floor even if its [ROC AUC](#roc-auc) is only modestly above 0.50. The curve still does not tell you whether to ship threshold 0.50 or 0.20 — that is a reviewer-capacity decision.
+
+---
+
+## ROC AUC
+
+[← Back to Contents](#contents)
+
+### What it is
+
+**ROC AUC** is the **Area Under the Receiver Operating Characteristic Curve**.
+
+The ROC curve plots:
+
+```text
+    horizontal axis  →  False-positive rate   FPR = FP / (FP + TN)
+    vertical axis    →  True-positive rate    TPR = Recall = TP / (TP + FN)
+```
+
+Using the 1,000-ticket example:
+
+```text
+    FPR  =  90 / (90 + 860)  =  9.5%
+```
+
+At threshold 0.50, the ROC point says: the classifier detects **80%** of genuine safety signals while incorrectly flagging **9.5%** of genuinely negative tickets.
+
+ROC AUC measures how well the model **ranks** positives above negatives across all thresholds. Probabilistic reading:
+
+```text
+    ROC AUC = 0.85  →  a random positive ticket scores higher than a
+                       random negative ticket about 85% of the time
+```
+
+```text
+    0.50  →  random ranking
+    1.00  →  perfect ranking
+```
+
+ROC AUC is **not** [accuracy](#accuracy). It does not mean the model is correct on that percentage of tickets.
+
+### Why ROC AUC can look too good on imbalanced data
+
+The false-positive rate divides false positives by the **large** number of actual negatives. Example: 100,000 tickets, 5,000 positive, 95,000 negative. Recall 80%, FPR 5%:
+
+```text
+    True signals caught   =  5,000 × 0.80  =  4,000
+    False alerts          =  95,000 × 0.05 =  4,750
+
+    Precision  =  4,000 / (4,000 + 4,750)  =  45.7%
+```
+
+A 5% FPR sounds small, but it produces **more false alerts than true alerts**. That is why [PR AUC](#pr-auc) is often more operationally informative than ROC AUC when positives are rare.
+
+### PR AUC versus ROC AUC
+
+| | [PR AUC](#pr-auc) | ROC AUC |
+| --- | --- | --- |
+| Main question | When we retrieve signals, how pure is the alert list? | Does the model rank genuine signals above negatives? |
+| Focus | Precision and recall | Recall vs false-positive rate |
+| Random baseline | ≈ positive prevalence | 0.50 |
+| Prevalence | Changes when class rates change | Less directly affected |
+| Rare positives | False-alert burden is visible | Can look optimistic |
+
+For the patient-safety classifier, treat **PR AUC as the primary threshold-independent metric** and ROC AUC as a **secondary** ranking / separation measure.
+
+**Model comparison.** A DNN and LinearSVC might score:
+
+```text
+                  ROC AUC    PR AUC
+    DNN             0.93       0.32
+    LinearSVC       0.90       0.47
+```
+
+Looking only at ROC AUC suggests the DNN is stronger. The higher PR AUC says LinearSVC concentrates genuine signals nearer the top of the alert list with fewer negatives mixed in — often more useful for a human-review workflow. Full report checklist: [evaluating the Keras classifier](#evaluating-the-keras-classifier).
+
+### Why it matters in ML
+
+- Useful ranking diagnostic; easy to explain as “positives score higher than negatives.”  
+- Do not ship from ROC AUC alone on a rare-event queue.  
+- Always pair it with PR AUC, a confusion matrix, and the operating [threshold](#precisionrecall-tradeoff).
 
 ---
 
@@ -6445,11 +6843,28 @@ Earlier chapters are **tools**. This section is a **job**. The first case takes 
 
 [← Back to Contents](#contents)
 
-This application detects patient safety signals from IT ticketing data.
+This application detects patient-safety signals from hospital IT tickets.
 
-The per-record decision is **Evidence Present**: **Yes**, **Maybe**, or **No**. Pathway labels are filled only if the main category is a yes.
+The **Keras** pipeline currently being trained is **binary classification**. It concatenates each ticket’s short description, description, and work notes, vectorizes that text, and trains a dense neural network to predict whether the ticket is a patient-safety signal:
 
-The current pipeline using keras, is:
+```text
+    short description + description + work notes
+            │
+            ▼
+    vectorize the combined text
+            │
+            ▼
+    train a dense [Keras](#keras) net on (vector, 0/1 label)
+            │
+            ▼
+    P(ticket is a patient-safety signal)
+```
+
+That pipeline is a valid **predictive** classifier. How to score it — and why [accuracy](#accuracy) and [ROC AUC](#roc-auc) can mislead — is in [evaluating the Keras classifier](#evaluating-the-keras-classifier). Two overfitting risks are built in: [class imbalance](#class-imbalance) (about 90–95% of tickets may be negative) and high [model capacity](#counting-trainable-parameters) relative to the number of expert-labeled rows.
+
+The per-record **product** decision is still **Evidence Present**: **Yes**, **Maybe**, or **No**. Pathway labels are filled only if the main category is a yes.
+
+An earlier embedding sketch of the same net:
 
 ```text
     expert-labeled incidents
@@ -6464,7 +6879,7 @@ The current pipeline using keras, is:
     classify new incidents
 ```
 
-That pipeline is valid as an **Evidence Present** classifier. A **dense** net (fully connected `Dense` layers in Keras — not the same thing as “deep”) on frozen embeddings can emit Yes / Maybe / No. It cannot emit the evidence span, pathway labels, or rationale. It also does not apply the written codebook: it only imitates past clicks. Three classes instead of two does not make the net worse; it also does not make the net the product. The codebook is still the definition of a signal.
+A **dense** net (fully connected `Dense` layers in Keras — not the same thing as “deep”) on frozen embeddings or TF–IDF can emit a probability or a Yes / Maybe / No. It cannot emit the evidence span, pathway labels, or rationale. It also does not apply the written codebook: it only imitates past clicks. Three classes instead of two does not make the net worse; it also does not make the net the product. The codebook is still the definition of a signal.
 
 The written rules live in [SCORING_PROMPT_TEMPLATE.md](SCORING_PROMPT_TEMPLATE.md) (REDACTED Annotation Guidelines v0.2). That file is already a scoring program: remove every human label, send only ticket text, get JSON back, compare `score` to the held-out Evidence Present. **Use that template as the main scorer.** A trained model is only a simple baseline, or a first pass that skips obvious tickets. See [what I would use](#official-scoring-prompt-what-i-would-use).
 
@@ -6833,7 +7248,7 @@ This is valid. It is a [shallow, fairly wide](#shallow-vs-wide-vs-deep-networks)
 
 **When it may be justified**
 
-- Labeled *n* is large relative to the **trainable** parameter count (not the embedder’s frozen weights).
+- Labeled *n* is large relative to the **trainable** parameter count (not the embedder’s frozen weights). Count them with `model.summary()` — see [counting trainable parameters](#counting-trainable-parameters).
 - Ablations show a reproducible lift over logistic / SVM / XGBoost on the same embeddings and the same test set.
 - A multi-task head (signal + type + harm) needs a shared trunk.
 - You will calibrate and threshold, not just take argmax.
@@ -6853,7 +7268,7 @@ This is valid. It is a [shallow, fairly wide](#shallow-vs-wide-vs-deep-networks)
 Decide from the [head-to-head](#head-to-head-evaluation), not from depth. A common result:
 
 ```text
-    embeddings + logistic   93.1%  accuracy   (or, better, PR-AUC)
+    embeddings + logistic   93.1%  accuracy   (better: [PR AUC](#pr-auc))
     embeddings + XGBoost    93.8%
     embeddings + Keras      93.9%
 ```
@@ -7189,16 +7604,18 @@ Pick metrics for the cost of errors:
 | --- | --- |
 | Exact match Yes/Maybe/No | Primary score vs human Evidence Present |
 | Invalid JSON / illegal enum | System defect; do not fold into “wrong class” |
-| [Accuracy](#accuracy) | Headline only; dangerous alone |
-| [Precision](#precision) / [Recall](#recall) / [F1](#f1-score) | Yes is usually rare; report per class |
+| [Accuracy](#accuracy) | Headline only; dangerous alone — see [class imbalance](#class-imbalance) |
+| [Precision](#precision) / [Recall](#recall) / [F1](#f1-score) / [F2](#f2-score) | Yes is usually rare; report per class. F2 if misses cost more than extra alerts |
 | Sensitivity / specificity | Clinical language for recall / true-negative rate |
-| AUROC | Ranking; weak when the class is very rare |
-| AUPRC | Better than AUROC for rare signals |
-| Confusion matrix | Where errors land |
+| [ROC AUC](#roc-auc) | Ranking; secondary only — can look strong when Yes is rare |
+| [PR AUC](#pr-auc) | **Primary** threshold-independent metric for rare signals |
+| Confusion matrix | Where errors land (TP, FP, FN, TN) |
+| Selected [threshold](#precisionrecall-tradeoff) | Operating point, chosen on validation |
 | Calibration | Does 0.9 mean 90%? |
 | FPR / FNR | Extra reviews vs missed Yes |
 | Abstention rate / coverage | Selective classification |
 | Accuracy among auto-classified | Quality of the non-abstained slice |
+| Train vs val vs test | Same metrics on all three — catch [overfitting](#overfitting-and-generalization) |
 
 If 4% of tickets are **Yes** and the model always predicts **No**, [accuracy](#accuracy) is 96% and [recall](#recall) on Yes is 0. If recall on Yes is 61% at 96% accuracy, the misses are the system.
 
@@ -7207,6 +7624,78 @@ Report per class (Yes / Maybe / No) and per pathway value. A detector that never
 LLM and hybrid lines must use the [stripped-field protocol](#scoring-without-leaked-labels).
 
 For retrieval, also report [Recall@k](#recallk) / [nDCG](#normalized-discounted-cumulative-gain-ndcg). For LLMs, pin temperature 0 and a schema, or sample more than once if you claim stability.
+
+---
+
+### Evaluating the Keras classifier
+
+This section is the scorecard for the **binary** pipeline: concatenated short description + description + work notes, vectorized, then a dense [Keras](#keras) net that emits *P*(patient-safety signal). The codebook / LLM methods above still need the three-class report. This net needs a 0/1 report.
+
+**Why the usual headlines lie here**
+
+1. **[Class imbalance](#class-imbalance).** About 90–95% of tickets may be negative. Always predicting “not a signal” is 90–95% [accurate](#accuracy) and catches nothing.
+2. **[Capacity](#counting-trainable-parameters).** Vectorized text can create tens of thousands of features while labeled rows are few. Print `model.summary()` and read **Trainable params**. A `Dense(128)` on 10,000 inputs is already 1,280,128 parameters. A high count is a *risk*; the *evidence* of [overfitting](#overfitting-and-generalization) is a large gap between training scores and unseen validation or test scores.
+
+**Dataset roles**
+
+```text
+    Training set    →  learn weights and biases
+    Validation set  →  compare models, tune hyperparameters, pick the
+                       probability threshold, decide when to stop
+    Test set        →  frozen until development is done; final unbiased score
+```
+
+Use **stratified** splits (or stratified cross-validation) so each slice keeps a similar positive rate. Overfitting may be occurring when training loss keeps falling while validation loss rises, or when training metrics are substantially better than validation and test.
+
+**Recommended report — every candidate model**
+
+1. Number and percentage of positive and negative tickets (prevalence).
+2. Trainable parameter count (`model.summary()` for a net; say “linear” for LinearSVC).
+3. Confusion matrix: TP, FP, FN, TN.
+4. Positive-class [precision](#precision).
+5. Positive-class [recall](#recall).
+6. [F1](#f1-score).
+7. [F2](#f2-score) — if missing a signal is worse than an extra false alert.
+8. [PR AUC](#pr-auc) as the **primary** threshold-independent metric.
+9. [ROC AUC](#roc-auc) as a **secondary** ranking metric.
+10. The selected classification [threshold](#precisionrecall-tradeoff).
+11. Operational results **at that threshold**.
+12. Training, validation, and test results **separately** so overfitting is visible.
+
+Also report Average Precision if you compute it, and say so — AP and trapezoidal PR AUC are close but not always identical.
+
+**Translate the numbers.** Clinical and business readers should not have to decode F2. Example:
+
+> At the selected threshold, the classifier identifies 80 out of every 100 patient-safety signals, misses 20, and sends reviewers 260 tickets, of which 80 are genuine.
+
+That is the 1,000-ticket walk-through (TP=40, FN=10, FP=90, 130 alerts) scaled to a “per 100 signals” sentence. Same facts as precision 30.8% and recall 80%.
+
+**PR AUC vs ROC AUC on this queue**
+
+[PR AUC](#pr-auc) asks: when the system retrieves signals, how pure is the alert list? [ROC AUC](#roc-auc) asks: does the model generally rank genuine signals above negatives? With rare positives, ROC AUC can look strong because FPR divides by a huge negative count. Treat PR AUC as the operational ranking metric; keep ROC AUC as a secondary separation score. Always publish prevalence next to PR AUC (random PR AUC ≈ prevalence; 0.45 is a large lift if only 5% of tickets are positive).
+
+**Model-comparison example**
+
+```text
+                  ROC AUC    PR AUC
+    DNN             0.93       0.32
+    LinearSVC       0.90       0.47
+```
+
+ROC AUC alone says the DNN is stronger. The higher PR AUC says LinearSVC puts genuine signals nearer the top of the review list with fewer negatives mixed in. For a human-review workflow, LinearSVC may be the more useful model. Decide from this table plus the threshold you would actually ship — not from ROC AUC.
+
+**Overfitting example**
+
+```text
+                    ROC AUC     PR AUC
+    Training          0.99        0.96
+    Validation        0.78        0.19
+    Test              0.76        0.16
+```
+
+The net has memorized the training records. It does not generalize to new tickets. Do not ship it. Shrink the net, add [regularization](#regularization) / dropout / early stopping, get more diverse labels, or switch to a linear head on the same vectors — then re-read the same twelve-line report on train, val, and test.
+
+**Threshold is a product choice.** The net emits a score in [0, 1]. Lowering the cutoff raises recall and false alerts; raising it does the opposite. There is no universally correct cutoff. Pick it on **validation** from missed-signal cost, false-alert cost, and reviewer capacity. Then quote test metrics **at that frozen cutoff**. Full numeric table: [precision–recall tradeoff](#precisionrecall-tradeoff).
 
 ---
 
@@ -7334,7 +7823,8 @@ Run each method on the **same held-out split** of reviewed labels. Do not tune o
 | --- | --- |
 | Exact match on 3 classes | Model `score` vs human Evidence Present (Yes / Maybe / No) |
 | Confusion matrix | 3×3; look at Yes→No (missed signal) and No→Yes (false alarm) first |
-| Precision / recall / F1 per class | Especially **recall on Yes** (share of real Yes tickets you caught) |
+| Precision / recall / F1 / F2 per class | Especially **recall on Yes** (share of real Yes tickets you caught). Use [F2](#f2-score) if misses cost more than extra alerts |
+| [PR AUC](#pr-auc) / [ROC AUC](#roc-auc) | For any method that emits a score. PR AUC is the primary ranking metric; report prevalence with it |
 | Invalid outputs | Bad JSON or a value not in the allowed list — do not count these as “wrong class” |
 | Maybe rate | Share of tickets sent to a person |
 | Auto-decided share | Tickets that were not Maybe and not held for review |
@@ -7357,7 +7847,7 @@ Statistical methods leave pathway columns blank. Say so. Compare them only on Ev
 | **6** | Rules, then prompt on leftovers | Method 5 first; method 1 on the rest | Same quality, fewer LLM calls? |
 | **7** | TF–IDF + logistic / linear SVM | Reviewed Yes vs No (drop Maybe); optional 3-class row | Simple word baseline. Minutes, no GPU |
 | **8** | Embeddings + logistic / SVM / XGBoost | Same split as 7; one embedder from [How to choose](#how-to-choose-an-embedder) | Does paraphrase change Evidence Present? |
-| **9** | Embeddings + Keras | Same vectors as 8 | Keep the net only if Yes-recall goes up by a real, repeatable amount |
+| **9** | Embeddings + Keras | Same vectors as 8 | Keep the net only if Yes-recall / [PR AUC](#pr-auc) goes up by a real, repeatable amount. Fill the [Keras report](#evaluating-the-keras-classifier) |
 | **10** | *k*-NN / similarity vote | Search only train examples; try a few values of *k* and a similarity cutoff | Similar cases as the classifier |
 | **11** | Very-sure-No first pass, then prompt | Method 7 or 8; auto-close only if `P(No)` is above a cutoff you pick on **validation**. Leftovers → method 1 | Can you cut cost without missing Yes tickets that were auto-closed? **If that miss rate is not about zero, do not use the first pass** |
 | **12** | Ask three times, majority vote | Method 1, three samples (or “any Yes → review”) | Is Maybe / flip rate just random sampling? |
@@ -7463,7 +7953,7 @@ This is a **criteria-driven** problem with text, tables, and expert labels. The 
 - [Rules](#deterministic-rule-based-classification) already cover training env, one-person login/printer, and routine config.
 - [Maybe](#confidence-and-abstention) means send to review. Do not train on it. Do not change it to Yes.
 - [TF–IDF + linear models](#tf-idf-plus-conventional-ml) are a simple baseline or first pass, not the whole application.
-- [Embeddings](#text-embeddings) plus [logistic](#logistic-regression), [SVM](#svm), [XGBoost](#xgboost), or [LightGBM](#lightgbm) often remove the need for a second neural net. Compare [Keras](#keras) last, and only on Evidence Present.
+- [Embeddings](#text-embeddings) plus [logistic](#logistic-regression), [SVM](#svm), [XGBoost](#xgboost), or [LightGBM](#lightgbm) often remove the need for a second neural net. Compare [Keras](#keras) last, and only on Evidence Present. Score the binary net with the [Keras classifier report](#evaluating-the-keras-classifier): [PR AUC](#pr-auc) first, [ROC AUC](#roc-auc) second, train / val / test separately.
 - [Retrieval](#retrieval-augmented-classification) turns reviewed labels into similar-case examples for the prompt.
 - [RAG](#rag) finds text. The official prompt plus software checks decide.
 - [Scoring](#scoring-without-leaked-labels) removes label columns, prefers one ticket per call, and exact-matches Yes/Maybe/No — not the free-text phrase.
