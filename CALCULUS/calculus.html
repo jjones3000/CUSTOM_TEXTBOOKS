@@ -1,0 +1,2216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Calculus</title>
+  <style>
+:root {
+  --bg: #ffffff;
+  --fg: #24292f;
+  --muted: #57606a;
+  --border: #d0d7de;
+  --code-bg: #f6f8fa;
+  --pre-bg: #f6f8fa;
+  --link: #0969da;
+  --link-hover: #0550ae;
+  --table-stripe: #f6f8fa;
+  --blockquote-border: #d0d7de;
+  --hr: #d0d7de;
+  --heading: #1f2328;
+  --selection: #0969da33;
+  --shadow: 0 1px 2px rgba(27, 31, 36, 0.04);
+  --radius: 6px;
+  --content-width: 52rem;
+  --topbar-h: 3.25rem;
+  --sidebar-w: 19.5rem;
+  --font-body: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  --sidebar-bg: #f6f8fa;
+  --sidebar-fg: #24292f;
+  --hit-bg: #ddf4ff;
+  --mark-bg: #ffe08a;
+  --mark-fg: #1f2328;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0d1117;
+    --fg: #e6edf3;
+    --muted: #8b949e;
+    --border: #30363d;
+    --code-bg: #161b22;
+    --pre-bg: #161b22;
+    --link: #2f81f7;
+    --link-hover: #58a6ff;
+    --table-stripe: #161b22;
+    --blockquote-border: #3d444d;
+    --hr: #30363d;
+    --heading: #e6edf3;
+    --selection: #2f81f733;
+    --shadow: none;
+    --sidebar-bg: #161b22;
+    --sidebar-fg: #e6edf3;
+    --hit-bg: #122445;
+    --mark-bg: #f0c14b;
+    --mark-fg: #1f2328;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.6;
+  word-wrap: break-word;
+  overflow-wrap: anywhere;
+}
+
+::selection {
+  background: var(--selection);
+}
+
+.js-required {
+  margin: 0;
+  padding: 0.55rem 0.85rem;
+  background: #fff8c5;
+  color: #24292f;
+  border-bottom: 1px solid #d4a72c;
+  font-size: 0.9rem;
+}
+
+.js-required[hidden] {
+  display: none !important;
+}
+
+@media (prefers-color-scheme: dark) {
+  .js-required {
+    background: #3d2f00;
+    color: #e6edf3;
+    border-bottom-color: #9e6a03;
+  }
+}
+
+/* —— Top bar / search —— */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: var(--topbar-h);
+  padding: 0.45rem 0.75rem;
+  background: color-mix(in srgb, var(--bg) 92%, transparent);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--border);
+}
+
+.topbar-btn {
+  flex: 0 0 auto;
+  appearance: none;
+  border: 1px solid var(--border);
+  background: var(--code-bg);
+  color: var(--fg);
+  border-radius: var(--radius);
+  padding: 0.4rem 0.65rem;
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  line-height: 1.2;
+}
+
+.topbar-btn:hover,
+.topbar-btn:focus-visible {
+  border-color: var(--link);
+  outline: none;
+}
+
+.topbar-actions {
+  flex: 0 0 auto;
+  display: flex;
+  gap: 0.4rem;
+  margin-left: auto;
+}
+
+.icon-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: 0;
+  appearance: none;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--code-bg);
+  color: var(--fg);
+  cursor: pointer;
+}
+
+.icon-btn svg {
+  width: 1.4rem;
+  height: 1.4rem;
+}
+
+.icon-btn:hover,
+.icon-btn:focus-visible {
+  border-color: var(--link);
+  color: var(--link);
+  outline: none;
+}
+
+.icon-btn[data-tip]::after {
+  content: attr(data-tip);
+  position: absolute;
+  top: calc(100% + 0.45rem);
+  right: 0;
+  z-index: 70;
+  padding: 0.3rem 0.55rem;
+  border-radius: var(--radius);
+  background: var(--fg);
+  color: var(--bg);
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.3;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateY(-3px);
+  transition: opacity 0.12s ease, transform 0.12s ease;
+  pointer-events: none;
+}
+
+.icon-btn:hover::after,
+.icon-btn:focus-visible::after {
+  opacity: 1;
+  transform: none;
+}
+
+.search-wrap {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: 40rem;
+}
+
+#doc-search {
+  width: 100%;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--fg);
+  border-radius: var(--radius);
+  padding: 0.45rem 0.7rem;
+  font: inherit;
+  font-size: 0.95rem;
+}
+
+#doc-search:focus {
+  outline: 2px solid var(--link);
+  outline-offset: 1px;
+}
+
+#search-results {
+  display: none;
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(100% + 0.25rem);
+  max-height: min(60vh, 22rem);
+  overflow: auto;
+  -webkit-overflow-scrolling: touch;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+  z-index: 50;
+}
+
+#search-results.open {
+  display: block;
+}
+
+#search-results .result {
+  display: block;
+  width: 100%;
+  text-align: left;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  background: transparent;
+  color: var(--fg);
+  padding: 0.55rem 0.75rem;
+  font: inherit;
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+#search-results .result:last-child {
+  border-bottom: 0;
+}
+
+#search-results .result:hover,
+#search-results .result:focus,
+#search-results .result.active {
+  background: var(--hit-bg);
+  outline: none;
+}
+
+#search-results .result .section,
+#search-results .result .snippet {
+  display: block;
+  color: var(--muted);
+  font-size: 0.75rem;
+  margin-top: 0.1rem;
+}
+
+#search-results .result .snippet {
+  line-height: 1.35;
+  margin-top: 0.2rem;
+}
+
+#search-results .result mark,
+.markdown-body mark.search-hit {
+  background: var(--mark-bg);
+  color: var(--mark-fg);
+  border-radius: 2px;
+  padding: 0 0.08em;
+}
+
+.markdown-body mark.search-hit {
+  scroll-margin-top: calc(var(--topbar-h) + 0.75rem);
+}
+
+#search-results .empty,
+#search-results .hint {
+  padding: 0.75rem;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+/* —— Left sidebar TOC —— */
+.sidebar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 60;
+  width: min(var(--sidebar-w), 92vw);
+  height: 100vh;
+  height: 100dvh;
+  background: var(--sidebar-bg);
+  color: var(--sidebar-fg);
+  border-right: 1px solid var(--border);
+  transform: translateX(-105%);
+  transition: transform 0.2s ease;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 4px 0 24px rgba(0, 0, 0, 0.08);
+}
+
+.sidebar.is-open,
+body.nav-locked .sidebar {
+  transform: translateX(0);
+}
+
+.sidebar-header {
+  flex: 0 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  padding: 0.65rem 0.75rem;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg);
+}
+
+.sidebar-title {
+  flex: 1 0 100%;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--fg);
+  overflow-wrap: anywhere;
+}
+
+.sidebar-header h2 {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 700;
+  flex: 1 1 auto;
+}
+
+.sidebar-header label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.8rem;
+  color: var(--muted);
+  cursor: pointer;
+  user-select: none;
+}
+
+.sidebar-header input[type="checkbox"] {
+  accent-color: var(--link);
+}
+
+.sidebar-nav {
+  flex: 1 1 auto;
+  overflow: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 0.4rem 0.5rem 1.5rem;
+  font-size: 0.78rem;
+  line-height: 1.3;
+}
+
+.sidebar-filter-empty {
+  display: none;
+  padding: 0.75rem;
+  color: var(--muted);
+}
+
+.sidebar-resizer {
+  position: absolute;
+  top: 0;
+  right: -5px;
+  width: 10px;
+  height: 100%;
+  cursor: col-resize;
+  touch-action: none;
+  z-index: 1;
+}
+
+.sidebar-resizer::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 4px;
+  width: 2px;
+  background: transparent;
+  transition: background 0.15s ease;
+}
+
+.sidebar-resizer:hover::after,
+.sidebar-resizer:focus-visible::after,
+body.sidebar-resizing .sidebar-resizer::after {
+  background: var(--link);
+}
+
+.sidebar-resizer:focus-visible {
+  outline: none;
+}
+
+body.sidebar-resizing {
+  cursor: col-resize;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+body.sidebar-resizing .sidebar {
+  transition: none;
+}
+
+.sidebar-backdrop {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 55;
+  background: rgba(15, 20, 25, 0.35);
+}
+
+body.nav-open:not(.nav-locked) .sidebar-backdrop {
+  display: block;
+}
+
+body.nav-locked {
+  padding-left: min(var(--sidebar-w), 92vw);
+}
+
+@media (max-width: 719px) {
+  body.nav-locked {
+    padding-left: 0;
+  }
+  .sidebar-resizer {
+    display: none;
+  }
+}
+
+/* Compact TOC typography */
+.toc-compact {
+  margin: 0;
+}
+
+.toc-compact .toc-group {
+  margin: 0.15rem 0 0.35rem;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--bg);
+}
+
+.toc-compact .toc-group > summary {
+  list-style: none;
+  cursor: pointer;
+  font-weight: 650;
+  font-size: 0.8rem;
+  padding: 0.35rem 0.45rem;
+  color: var(--heading);
+  user-select: none;
+}
+
+.toc-compact .toc-group > summary::-webkit-details-marker {
+  display: none;
+}
+
+.toc-compact .toc-group > summary::before {
+  content: "▸";
+  display: inline-block;
+  width: 0.9em;
+  color: var(--muted);
+  transition: transform 0.15s ease;
+}
+
+.toc-compact .toc-group[open] > summary::before {
+  transform: rotate(90deg);
+}
+
+.toc-compact .toc-group > summary:hover {
+  background: var(--table-stripe);
+}
+
+.toc-compact ol,
+.toc-compact ul {
+  margin: 0;
+  padding: 0.2rem 0.5rem 0.45rem 1.85rem;
+}
+
+.toc-compact li {
+  margin: 0;
+  padding: 0.05rem 0;
+}
+
+.toc-compact li + li {
+  margin-top: 0;
+}
+
+.toc-compact a {
+  color: var(--link);
+  text-decoration: none;
+  display: inline;
+}
+
+.toc-compact a:hover {
+  text-decoration: underline;
+  color: var(--link-hover);
+}
+
+.toc-compact a.is-active {
+  font-weight: 700;
+  background: var(--hit-bg);
+  border-radius: 3px;
+  padding: 0 0.15rem;
+}
+
+.toc-compact .toc-group.is-filtered-out,
+.toc-compact li.is-filtered-out {
+  display: none;
+}
+
+.toc-compact h3 {
+  display: none; /* groups use summary instead */
+}
+
+.toc-compact h4 {
+  display: block;
+  margin: 0.35rem 0 0.15rem;
+  padding: 0 0.35rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--muted);
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.page {
+  width: min(100%, var(--content-width));
+  margin: 0 auto;
+  padding: 1.25rem 1rem 4rem;
+}
+
+@media (min-width: 768px) {
+  .page {
+    padding: 2rem 1.5rem 5rem;
+  }
+}
+
+.markdown-body h1,
+.markdown-body h2,
+.markdown-body h3,
+.markdown-body h4,
+.markdown-body h5,
+.markdown-body h6 {
+  color: var(--heading);
+  font-weight: 600;
+  line-height: 1.25;
+  margin-top: 1.6em;
+  margin-bottom: 0.6em;
+  scroll-margin-top: calc(var(--topbar-h) + 0.75rem);
+}
+
+.markdown-body h1 {
+  font-size: 2rem;
+  padding-bottom: 0.3em;
+  border-bottom: 1px solid var(--border);
+  margin-top: 0;
+}
+
+.markdown-body h2 {
+  font-size: 1.5rem;
+  padding-bottom: 0.3em;
+  border-bottom: 1px solid var(--border);
+}
+
+.markdown-body h3 {
+  font-size: 1.25rem;
+}
+
+.markdown-body h4 {
+  font-size: 1.05rem;
+}
+
+.markdown-body p,
+.markdown-body ul,
+.markdown-body ol,
+.markdown-body dl,
+.markdown-body table,
+.markdown-body pre,
+.markdown-body blockquote {
+  margin-top: 0;
+  margin-bottom: 1rem;
+}
+
+.markdown-body ul,
+.markdown-body ol {
+  padding-left: 1.6em;
+}
+
+.markdown-body li + li {
+  margin-top: 0.25em;
+}
+
+.markdown-body a {
+  color: var(--link);
+  text-decoration: none;
+}
+
+.markdown-body a:hover {
+  color: var(--link-hover);
+  text-decoration: underline;
+}
+
+.markdown-body a:focus-visible {
+  outline: 2px solid var(--link);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+.markdown-body hr {
+  height: 0;
+  margin: 1.75rem 0;
+  border: 0;
+  border-top: 1px solid var(--hr);
+}
+
+.markdown-body strong {
+  font-weight: 600;
+}
+
+.markdown-body blockquote {
+  margin-left: 0;
+  padding: 0 1em;
+  color: var(--muted);
+  border-left: 0.25em solid var(--blockquote-border);
+}
+
+.markdown-body code {
+  font-family: var(--font-mono);
+  font-size: 0.875em;
+  background: var(--code-bg);
+  padding: 0.15em 0.4em;
+  border-radius: 4px;
+  border: 1px solid var(--border);
+}
+
+.markdown-body pre {
+  background: var(--pre-bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 0.85rem 1rem;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  box-shadow: var(--shadow);
+  line-height: 1.45;
+}
+
+.markdown-body pre code {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  font-size: 0.85em;
+  white-space: pre;
+  word-break: normal;
+  overflow-wrap: normal;
+}
+
+.markdown-body .table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  margin-bottom: 1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.markdown-body table {
+  border-collapse: collapse;
+  width: 100%;
+  margin-bottom: 0;
+  display: table;
+  font-size: 0.95em;
+}
+
+.markdown-body th,
+.markdown-body td {
+  padding: 0.55rem 0.75rem;
+  border: 1px solid var(--border);
+  text-align: left;
+  vertical-align: top;
+  /* "anywhere" (inherited from body) lets columns shrink below word width and split short words */
+  overflow-wrap: break-word;
+  word-break: normal;
+  hyphens: manual;
+}
+
+.markdown-body td code.nowrap {
+  white-space: nowrap;
+}
+
+.markdown-body th {
+  font-weight: 600;
+  background: var(--table-stripe);
+}
+
+.markdown-body tr:nth-child(2n) {
+  background: var(--table-stripe);
+}
+
+.markdown-body img {
+  max-width: 100%;
+  height: auto;
+}
+
+.markdown-body figure {
+  margin: 1.25rem 0 1.5rem;
+  text-align: center;
+}
+
+.markdown-body figure figcaption {
+  margin-top: 0.65rem;
+  color: var(--muted);
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+
+.markdown-body figure.svg-figure svg {
+  max-width: min(100%, 28rem);
+  height: auto;
+  display: block;
+  margin: 0 auto;
+}
+
+.markdown-body sup a {
+  font-weight: 600;
+}
+
+/* —— Expandable definitions (plus sign) —— */
+.markdown-body details.definition {
+  margin: 0 0 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg);
+}
+
+.markdown-body details.definition > summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.55rem 0.75rem;
+  font-weight: 600;
+  color: var(--heading);
+  cursor: pointer;
+  user-select: none;
+}
+
+.markdown-body details.definition > summary::-webkit-details-marker {
+  display: none;
+}
+
+.markdown-body details.definition > summary::before {
+  content: "+";
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.4rem;
+  height: 1.4rem;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: var(--link);
+  color: #fff;
+  font-size: 1.1rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.markdown-body details.definition[open] > summary::before {
+  content: "−";
+}
+
+.markdown-body details.definition > summary:hover {
+  background: var(--table-stripe);
+}
+
+.markdown-body details.definition > p {
+  margin: 0 0.75rem 0.75rem 2.75rem;
+}
+
+.markdown-body details.definition > p:first-of-type {
+  margin-top: 0.15rem;
+}
+
+/* —— Flip cards (click to see the back) —— */
+.markdown-body .flip-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
+  gap: 0.75rem;
+  margin: 0 0 1rem;
+}
+
+.markdown-body .flip-card {
+  appearance: none;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  text-align: center;
+  cursor: pointer;
+  min-height: 13rem;
+  perspective: 1000px;
+}
+
+.markdown-body .flip-card-inner {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 13rem;
+  transition: transform 0.45s ease;
+  transform-style: preserve-3d;
+}
+
+.markdown-body .flip-card.is-flipped .flip-card-inner {
+  transform: rotateY(180deg);
+}
+
+.markdown-body .flip-card-front,
+.markdown-body .flip-card-back {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.9rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.markdown-body .flip-card-front {
+  background: var(--link);
+  color: #fff;
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+
+.markdown-body .flip-card-back {
+  background: var(--code-bg);
+  color: var(--fg);
+  font-size: 0.9rem;
+  line-height: 1.45;
+  transform: rotateY(180deg);
+}
+
+.markdown-body .flip-card:focus-visible .flip-card-front,
+.markdown-body .flip-card:focus-visible .flip-card-back {
+  outline: 2px solid var(--link);
+  outline-offset: 2px;
+}
+
+/* —— Collapsible answers for practice problems —— */
+.markdown-body details.answer {
+  margin: -0.4rem 0 1rem;
+  padding: 0.45rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--code-bg);
+}
+
+.markdown-body details.answer > summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--link);
+}
+
+.markdown-body details.answer[open] > summary {
+  margin-bottom: 0.4rem;
+}
+
+.markdown-body details.answer p:last-child {
+  margin-bottom: 0;
+}
+
+.toc-stub {
+  margin: 0 0 1.25rem;
+  padding: 0.75rem 0.9rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--code-bg);
+  font-size: 0.95rem;
+}
+
+.toc-stub button {
+  appearance: none;
+  border: 0;
+  background: none;
+  color: var(--link);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 0;
+  text-decoration: underline;
+}
+
+.site-footer {
+  margin-top: 3rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+@media print {
+  :root {
+    --bg: #ffffff;
+    --fg: #1f2328;
+    --muted: #57606a;
+    --border: #d0d7de;
+    --code-bg: #f6f8fa;
+    --pre-bg: #f6f8fa;
+    --link: #0969da;
+    --table-stripe: #f6f8fa;
+    --blockquote-border: #d0d7de;
+    --hr: #d0d7de;
+    --heading: #1f2328;
+  }
+  .topbar,
+  .sidebar,
+  .sidebar-backdrop,
+  .toc-stub,
+  .site-footer,
+  .markdown-body a[href="#contents"],
+  .markdown-body details.answer > summary {
+    display: none !important;
+  }
+  .markdown-body figure,
+  .markdown-body table,
+  .markdown-body details.answer {
+    break-inside: avoid;
+  }
+  .markdown-body h2,
+  .markdown-body h3,
+  .markdown-body h4 {
+    break-after: avoid;
+  }
+  body.nav-locked {
+    padding-left: 0 !important;
+  }
+  body {
+    background: #fff;
+    color: #000;
+  }
+  .page {
+    max-width: none;
+    padding: 0;
+  }
+  .markdown-body a {
+    color: inherit;
+    text-decoration: underline;
+  }
+  .markdown-body pre,
+  .markdown-body .table-wrap {
+    break-inside: avoid;
+  }
+  .markdown-body .flip-card,
+  .markdown-body .flip-card-inner {
+    min-height: 0;
+    break-inside: avoid;
+  }
+  .markdown-body .flip-card-inner,
+  .markdown-body .flip-card.is-flipped .flip-card-inner {
+    transform: none;
+  }
+  .markdown-body .flip-card-front,
+  .markdown-body .flip-card-back {
+    position: static;
+    transform: none;
+    backface-visibility: visible;
+    -webkit-backface-visibility: visible;
+    background: #fff;
+    color: #000;
+  }
+}
+  </style>
+</head>
+<body>
+  <p id="js-required" class="js-required" role="status">
+    Menu and Search need JavaScript. If they do nothing, Windows may have blocked
+    this file: in Explorer right-click it → Properties → check <strong>Unblock</strong> → reopen.
+  </p>
+  <a id="contents"></a>
+  <header class="topbar" role="banner">
+    <button type="button" class="topbar-btn" id="nav-toggle" aria-controls="sidebar" aria-expanded="false">Menu</button>
+    <div class="search-wrap">
+      <label class="visually-hidden" for="doc-search" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);">Search</label>
+      <input type="search" id="doc-search" placeholder="Search this page…" autocomplete="off" enterkeyhint="search">
+      <div id="search-results" role="listbox" aria-label="Search results" aria-hidden="true"></div>
+    </div>
+    <div class="topbar-actions">
+      <button type="button" class="icon-btn" id="download-md" aria-label="Download as Markdown (.md)" data-tip="Download Markdown">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 2h8l5 5v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M14 2v5h5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><text x="11.5" y="17.6" text-anchor="middle" font-size="6.6" font-weight="700" font-family="Arial, sans-serif" fill="currentColor">MD</text></svg>
+      </button>
+      <button type="button" class="icon-btn" id="download-pdf" aria-label="Save as PDF (opens the print dialog)" data-tip="Save as PDF">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 2h8l5 5v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M14 2v5h5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><text x="11.5" y="17.6" text-anchor="middle" font-size="6" font-weight="700" font-family="Arial, sans-serif" fill="currentColor">PDF</text></svg>
+      </button>
+    </div>
+  </header>
+
+  <div id="sidebar-backdrop" class="sidebar-backdrop" aria-hidden="true"></div>
+
+  <aside id="sidebar" class="sidebar" aria-label="Table of contents" aria-hidden="true">
+    <div class="sidebar-header">
+      <div class="sidebar-title">Calculus</div>
+      <h2>Contents</h2>
+      <label title="Keep the menu open while you read">
+        <input type="checkbox" id="nav-lock"> Lock open
+      </label>
+      <button type="button" class="topbar-btn" id="nav-close">Close</button>
+    </div>
+    <div id="sidebar-filter-empty" class="sidebar-filter-empty">No matching topics</div>
+    <nav id="sidebar-nav" class="sidebar-nav toc-compact">
+<details class="toc-group" open><summary>Calculus I</summary><ol>
+<li><a href="#prerequisites-and-review">Prerequisites and review</a><ul>
+<li><a href="#algebra-essentials">Algebra essentials</a></li>
+<li><a href="#functions-and-graphs">Functions and graphs</a></li>
+<li><a href="#trigonometry-review">Trigonometry review</a></li>
+<li><a href="#exponentials-and-logarithms">Exponentials and logarithms</a></li>
+<li><a href="#inverse-functions">Inverse functions</a></li>
+</ul>
+</li>
+<li><a href="#limits">Limits</a><ul>
+<li><a href="#the-idea-of-a-limit">The idea of a limit</a></li>
+<li><a href="#computing-limits-algebraically">Computing limits algebraically</a></li>
+<li><a href="#one-sided-limits">One-sided limits</a></li>
+<li><a href="#infinite-limits-and-vertical-asymptotes">Infinite limits and vertical asymptotes</a></li>
+<li><a href="#limits-at-infinity-and-horizontal-asymptotes">Limits at infinity and horizontal asymptotes</a></li>
+<li><a href="#squeeze-theorem">Squeeze theorem</a></li>
+</ul>
+</li>
+<li><a href="#continuity">Continuity</a><ul>
+<li><a href="#definition-of-continuity">Definition of continuity</a></li>
+<li><a href="#types-of-discontinuities">Types of discontinuities</a></li>
+<li><a href="#intermediate-value-theorem">Intermediate Value Theorem</a></li>
+</ul>
+</li>
+<li><a href="#the-derivative">The derivative</a><ul>
+<li><a href="#definition-as-a-limit">Definition as a limit</a></li>
+<li><a href="#differentiability">Differentiability</a></li>
+<li><a href="#the-derivative-as-a-function">The derivative as a function</a></li>
+<li><a href="#interpretations-slope-and-rate-of-change">Interpretations: slope and rate of change</a></li>
+</ul>
+</li>
+<li><a href="#differentiation-rules">Differentiation rules</a><ul>
+<li><a href="#constant-power-and-sum-rules">Constant, power, and sum rules</a></li>
+<li><a href="#product-and-quotient-rules">Product and quotient rules</a></li>
+<li><a href="#chain-rule">Chain rule</a></li>
+<li><a href="#derivatives-of-trig-functions">Derivatives of trig functions</a></li>
+<li><a href="#derivatives-of-exponential-and-logarithmic-functions">Derivatives of exponential and logarithmic functions</a></li>
+<li><a href="#derivatives-of-inverse-trig-functions">Derivatives of inverse trig functions</a></li>
+<li><a href="#implicit-differentiation">Implicit differentiation</a></li>
+<li><a href="#logarithmic-differentiation">Logarithmic differentiation</a></li>
+<li><a href="#higher-order-derivatives">Higher-order derivatives</a></li>
+</ul>
+</li>
+<li><a href="#applications-of-derivatives">Applications of derivatives</a><ul>
+<li><a href="#related-rates">Related rates</a></li>
+<li><a href="#linear-approximation-and-differentials">Linear approximation and differentials</a></li>
+<li><a href="#extrema-and-critical-points">Extrema and critical points</a></li>
+<li><a href="#mean-value-theorem">Mean Value Theorem</a></li>
+<li><a href="#first-derivative-test">First derivative test</a></li>
+<li><a href="#concavity-and-the-second-derivative-test">Concavity and the second derivative test</a></li>
+<li><a href="#curve-sketching">Curve sketching</a></li>
+<li><a href="#optimization">Optimization</a></li>
+<li><a href="#lhopitals-rule">L'Hôpital's rule</a></li>
+<li><a href="#newtons-method">Newton's method</a></li>
+</ul>
+</li>
+<li><a href="#integrals">Integrals</a><ul>
+<li><a href="#antiderivatives">Antiderivatives</a></li>
+<li><a href="#riemann-sums">Riemann sums</a></li>
+<li><a href="#the-definite-integral">The definite integral</a></li>
+<li><a href="#fundamental-theorem-of-calculus">Fundamental Theorem of Calculus</a></li>
+<li><a href="#indefinite-integrals-and-net-change">Indefinite integrals and net change</a></li>
+<li><a href="#substitution-rule">Substitution rule</a></li>
+<li><a href="#areas-between-curves">Areas between curves</a></li>
+</ul>
+</li>
+</ol></details>
+<details class="toc-group" open><summary>Calculus II</summary><ol start="8">
+<li><a href="#techniques-of-integration">Techniques of integration</a><ul>
+<li><a href="#integration-by-parts">Integration by parts</a></li>
+<li><a href="#trigonometric-integrals">Trigonometric integrals</a></li>
+<li><a href="#trigonometric-substitution">Trigonometric substitution</a></li>
+<li><a href="#partial-fractions">Partial fractions</a></li>
+<li><a href="#strategy-for-integration">Strategy for integration</a></li>
+<li><a href="#approximate-integration">Approximate integration</a></li>
+<li><a href="#improper-integrals">Improper integrals</a></li>
+</ul>
+</li>
+<li><a href="#applications-of-integration">Applications of integration</a><ul>
+<li><a href="#volumes-disks-and-washers">Volumes: disks and washers</a></li>
+<li><a href="#volumes-cylindrical-shells">Volumes: cylindrical shells</a></li>
+<li><a href="#arc-length">Arc length</a></li>
+<li><a href="#surface-area-of-revolution">Surface area of revolution</a></li>
+<li><a href="#work">Work</a></li>
+<li><a href="#moments-centers-of-mass-and-centroids">Moments, centers of mass, and centroids</a></li>
+<li><a href="#average-value-of-a-function">Average value of a function</a></li>
+<li><a href="#probability-density-applications">Probability density applications</a></li>
+</ul>
+</li>
+<li><a href="#differential-equations">Differential equations</a><ul>
+<li><a href="#modeling-with-differential-equations">Modeling with differential equations</a></li>
+<li><a href="#direction-fields-and-eulers-method">Direction fields and Euler's method</a></li>
+<li><a href="#separable-equations">Separable equations</a></li>
+<li><a href="#exponential-growth-and-decay">Exponential growth and decay</a></li>
+<li><a href="#the-logistic-equation">The logistic equation</a></li>
+<li><a href="#first-order-linear-equations">First-order linear equations</a></li>
+</ul>
+</li>
+<li><a href="#sequences-and-series">Sequences and series</a><ul>
+<li><a href="#sequences">Sequences</a></li>
+<li><a href="#series-and-partial-sums">Series and partial sums</a></li>
+<li><a href="#the-integral-test">The integral test</a></li>
+<li><a href="#comparison-tests">Comparison tests</a></li>
+<li><a href="#alternating-series">Alternating series</a></li>
+<li><a href="#absolute-and-conditional-convergence">Absolute and conditional convergence</a></li>
+<li><a href="#ratio-and-root-tests">Ratio and root tests</a></li>
+<li><a href="#strategy-for-testing-series">Strategy for testing series</a></li>
+</ul>
+</li>
+<li><a href="#power-series">Power series</a><ul>
+<li><a href="#power-series-and-radius-of-convergence">Power series and radius of convergence</a></li>
+<li><a href="#representations-of-functions-as-power-series">Representations of functions as power series</a></li>
+<li><a href="#taylor-and-maclaurin-series">Taylor and Maclaurin series</a></li>
+<li><a href="#binomial-series">Binomial series</a></li>
+<li><a href="#applications-of-taylor-polynomials">Applications of Taylor polynomials</a></li>
+</ul>
+</li>
+<li><a href="#parametric-equations-and-polar-coordinates">Parametric equations and polar coordinates</a><ul>
+<li><a href="#curves-defined-by-parametric-equations">Curves defined by parametric equations</a></li>
+<li><a href="#calculus-with-parametric-curves">Calculus with parametric curves</a></li>
+<li><a href="#polar-coordinates">Polar coordinates</a></li>
+<li><a href="#areas-and-lengths-in-polar-coordinates">Areas and lengths in polar coordinates</a></li>
+<li><a href="#conic-sections">Conic sections</a></li>
+</ul>
+</li>
+</ol></details>
+<details class="toc-group" open><summary>Calculus III</summary><ol start="14">
+<li><a href="#vectors-and-the-geometry-of-space">Vectors and the geometry of space</a><ul>
+<li><a href="#three-dimensional-coordinate-systems">Three-dimensional coordinate systems</a></li>
+<li><a href="#vectors">Vectors</a></li>
+<li><a href="#the-dot-product">The dot product</a></li>
+<li><a href="#the-cross-product">The cross product</a></li>
+<li><a href="#equations-of-lines-and-planes">Equations of lines and planes</a></li>
+<li><a href="#cylinders-and-quadric-surfaces">Cylinders and quadric surfaces</a></li>
+<li><a href="#cylindrical-and-spherical-coordinates">Cylindrical and spherical coordinates</a></li>
+</ul>
+</li>
+<li><a href="#vector-valued-functions">Vector-valued functions</a><ul>
+<li><a href="#vector-functions-and-space-curves">Vector functions and space curves</a></li>
+<li><a href="#derivatives-and-integrals-of-vector-functions">Derivatives and integrals of vector functions</a></li>
+<li><a href="#arc-length-and-curvature">Arc length and curvature</a></li>
+<li><a href="#motion-in-space-velocity-and-acceleration">Motion in space: velocity and acceleration</a></li>
+</ul>
+</li>
+<li><a href="#partial-derivatives">Partial derivatives</a><ul>
+<li><a href="#functions-of-several-variables">Functions of several variables</a></li>
+<li><a href="#limits-and-continuity-in-higher-dimensions">Limits and continuity in higher dimensions</a></li>
+<li><a href="#partial-derivatives-topic">Partial derivatives</a></li>
+<li><a href="#tangent-planes-and-linear-approximations">Tangent planes and linear approximations</a></li>
+<li><a href="#the-chain-rule-for-multivariable-functions">The chain rule for multivariable functions</a></li>
+<li><a href="#directional-derivatives-and-the-gradient">Directional derivatives and the gradient</a></li>
+<li><a href="#maximum-and-minimum-values">Maximum and minimum values</a></li>
+<li><a href="#lagrange-multipliers">Lagrange multipliers</a></li>
+</ul>
+</li>
+<li><a href="#multiple-integrals">Multiple integrals</a><ul>
+<li><a href="#double-integrals-over-rectangles">Double integrals over rectangles</a></li>
+<li><a href="#iterated-integrals">Iterated integrals</a></li>
+<li><a href="#double-integrals-over-general-regions">Double integrals over general regions</a></li>
+<li><a href="#double-integrals-in-polar-coordinates">Double integrals in polar coordinates</a></li>
+<li><a href="#applications-of-double-integrals">Applications of double integrals</a></li>
+<li><a href="#surface-area">Surface area</a></li>
+<li><a href="#triple-integrals">Triple integrals</a></li>
+<li><a href="#triple-integrals-in-cylindrical-and-spherical-coordinates">Triple integrals in cylindrical and spherical coordinates</a></li>
+<li><a href="#change-of-variables-and-the-jacobian">Change of variables and the Jacobian</a></li>
+</ul>
+</li>
+<li><a href="#vector-calculus">Vector calculus</a><ul>
+<li><a href="#vector-fields">Vector fields</a></li>
+<li><a href="#line-integrals">Line integrals</a></li>
+<li><a href="#the-fundamental-theorem-for-line-integrals">The Fundamental Theorem for line integrals</a></li>
+<li><a href="#greens-theorem">Green's Theorem</a></li>
+<li><a href="#curl-and-divergence">Curl and divergence</a></li>
+<li><a href="#parametric-surfaces-and-their-areas">Parametric surfaces and their areas</a></li>
+<li><a href="#surface-integrals">Surface integrals</a></li>
+<li><a href="#stokes-theorem">Stokes' Theorem</a></li>
+<li><a href="#the-divergence-theorem">The Divergence Theorem</a></li>
+</ul>
+</li>
+</ol></details>
+    </nav>
+    <div id="sidebar-resizer" class="sidebar-resizer" role="separator" aria-orientation="vertical" aria-controls="sidebar" aria-label="Resize contents" tabindex="0" title="Drag to resize. Double-click to reset."></div>
+  </aside>
+
+  <main class="page">
+    <article class="markdown-body">
+<h1 id="calculus">Calculus</h1>
+<p>Course notes spanning Calculus I, II, and III: limits and derivatives, integration techniques and series, then multivariable calculus and vector fields. Companion to the <a href="../LINEAR_ALGEBRA/linear_algebra.html">Linear Algebra</a> book.</p>
+<p>Each section is a stub for now. Content will be filled in section by section.</p>
+<hr>
+<div class="toc-stub" id="contents-stub">
+  <strong>Contents</strong> live in the left menu.
+  Use <button type="button" id="open-toc-btn">Menu</button>,
+  press <strong>Lock open</strong> to keep it visible, or search from the top bar.
+</div>
+<h1 id="calculus-i">Calculus I</h1>
+<h2 id="prerequisites-and-review">Prerequisites and review</h2>
+<p><a href="#contents">← Back to Contents</a></p>
+<h3 id="algebra-essentials">Algebra essentials</h3>
+<p><a href="#contents">← Back to Contents</a></p>
+<h3 id="functions-and-graphs">Functions and graphs</h3>
+<p><a href="#contents">← Back to Contents</a></p>
+<h3 id="trigonometry-review">Trigonometry review</h3>
+<p><a href="#contents">← Back to Contents</a></p>
+<h3 id="exponentials-and-logarithms">Exponentials and logarithms</h3>
+<p><a href="#contents">← Back to Contents</a></p>
+<h3 id="inverse-functions">Inverse functions</h3>
+<p><a href="#contents">← Back to Contents</a></p>
+<h2 id="limits">Limits</h2>
+<p><a href="#contents">← Back to Contents</a></p>
+<h3 id="the-idea-of-a-limit">The idea of a limit</h3>
+<p><a href="#contents">← Back to Contents</a></p>
+<h3 id="computing-limits-algebraically">Computing limits algebraically</h3>
+<p><a href="#contents">← Back to Contents</a></p>
+<h3 id="one-sided-limits">One-sided limits</h3>
+<p><a href="#contents">← Back to Contents</a></p>
+<h3 id="infinite-limits-and-vertical-asymptotes">Infinite limits and vertical asymptotes</h3>
+<p><a href="#contents">← Back to Contents</a></p>
+<h3 id="limits-at-infinity-and-horizontal-asymptotes">Limits at infinity and horizontal asymptotes</h3>
+<p><a href="#contents">← Back to Contents</a></p>
+<h3 id="squeeze-theorem">Squeeze theorem</h3>
+<p><a href="#contents">← Back to Contents</a></p>
+<h2 id="continuity">Continuity</h2>
+<p><a href="#contents">← Back to Contents</a></p>
+<h3 id="definition-of-continuity">Definition of continuity</h3>
+<p><a href="#contents">← Back to Contents</a></p>
+<h3 id="types-of-discontinuities">Types of discontinuities</h3>
+<p><a href="#contents">← Back to Contents</a></p>
+<h3 id="intermediate-value-theorem">Intermediate Value Theorem</h3>
+<p><a href="#contents">← Back to Contents</a></p>
+<h2 id="the-derivative">The derivative</h2>
+<p><a href="#contents">← Back to Contents</a></p>
+<h3 id="definition-as-a-limit">Definition as a limit</h3>
+<p><a href="#contents">← Back to Contents</a></p>
+<h3 id="differentiability">Differentiability</h3>
+<p><a href="#contents">← Back to Contents</a></p>
+<h3 id="the-derivative-as-a-function">The derivative as a function</h3>
+<p><a href="#contents">← Back to Contents</a></p>
+<h3 id="interpretations-slope-and-rate-of-change">Interpretations: slope and rate of change</h3>
+<p><a href="#contents">← Back to Contents</a></p>
+<h2 id="differentiation-rules">Differentiation rules</h2>
+<p><a href="#contents">← Back to Contents</a></p>
+<h3 id="constant-power-and-sum-rules">Constant, power, and sum rules</h3>
+<p><a href="#contents">← Back to Contents</a></p>
+<h3 id="product-and-quotient-rules">Product and quotient rules</h3>
+<p><a href="#contents">← Back to Contents</a></p>
+<h3 id="chain-rule">Chain rule</h3>
+<p><a href="#contents">← Back to Contents</a></p>
+<h3 id="derivatives-of-trig-functions">Derivatives of trig functions</h3>
+<p><a href="#contents">← Back to Contents</a></p>
+<h3 id="derivatives-of-exponential-and-logarithmic-functions">Derivatives of exponential and logarithmic functions</h3>
+<p><a href="#contents">← Back to Contents</a></p>
+<h3 id="derivatives-of-inverse-trig-functions">Derivatives of inverse trig functions</h3>
+<p><a href="#contents">← Back to Contents</a></p>
+<h3 id="implicit-differentiation">Implicit differentiation</h3>
+<p><a href="#contents">← Back to Contents</a></p>
+<h3 id="logarithmic-differentiation">Logarithmic differentiation</h3>
+<p><a href="#contents">← Back to Contents</a></p>
+<h3 id="higher-order-derivatives">Higher-order derivatives</h3>
+<p><a href="#contents">← Back to Contents</a></p>
+<h2 id="applications-of-derivatives">Applications of derivatives</h2>
+<p><a href="#contents">← Back to Contents</a></p>
+<h3 id="related-rates">Related rates</h3>
+<p><a href="#contents">← Back to Contents</a></p>
+<h3 id="linear-approximation-and-differentials">Linear approximation and differentials</h3>
+<p><a href="#contents">← Back to Contents</a></p>
+<h3 id="extrema-and-critical-points">Extrema and critical points</h3>
+<p><a href="#contents">← Back to Contents</a></p>
+<h3 id="mean-value-theorem">Mean Value Theorem</h3>
+<p><a href="#contents">← Back to Contents</a></p>
+<h3 id="first-derivative-test">First derivative test</h3>
+<p><a href="#contents">← Back to Contents</a></p>
+<h3 id="concavity-and-the-second-derivative-test">Concavity and the second derivative test</h3>
+<p><a href="#contents">← Back to Contents</a></p>
+<h3 id="curve-sketching">Curve sketching</h3>
+<p><a href="#contents">← Back to Contents</a></p>
+<h3 id="optimization">Optimization</h3>
+<p><a href="#contents">← Back to Contents</a></p>
+<h3 id="lhopitals-rule">L'Hôpital's rule</h3>
+<p><a href="#contents">← Back to Contents</a></p>
+<h3 id="newtons-method">Newton's method</h3>
+<p><a href="#contents">← Back to Contents</a></p>
+<h2 id="integrals">Integrals</h2>
+<p><a href="#contents">← Back to Contents</a></p>
+<h3 id="antiderivatives">Antiderivatives</h3>
+<p><a href="#contents">← Back to Contents</a></p>
+<h3 id="riemann-sums">Riemann sums</h3>
+<p><a href="#contents">← Back to Contents</a></p>
+<h3 id="the-definite-integral">The definite integral</h3>
+<p><a href="#contents">← Back to Contents</a></p>
+<h3 id="fundamental-theorem-of-calculus">Fundamental Theorem of Calculus</h3>
+<p><a href="#contents">← Back to Contents</a></p>
+<h3 id="indefinite-integrals-and-net-change">Indefinite integrals and net change</h3>
+<p><a href="#contents">← Back to Contents</a></p>
+<h3 id="substitution-rule">Substitution rule</h3>
+<p><a href="#contents">← Back to Contents</a></p>
+<h3 id="areas-between-curves">Areas between curves</h3>
+<p><a href="#contents">← Back to Contents</a></p>
+<h1 id="calculus-ii">Calculus II</h1>
+<h2 id="techniques-of-integration">Techniques of integration</h2>
+<p><a href="#contents">← Back to Contents</a></p>
+<h3 id="integration-by-parts">Integration by parts</h3>
+<p><a href="#contents">← Back to Contents</a></p>
+<h3 id="trigonometric-integrals">Trigonometric integrals</h3>
+<p><a href="#contents">← Back to Contents</a></p>
+<h3 id="trigonometric-substitution">Trigonometric substitution</h3>
+<p><a href="#contents">← Back to Contents</a></p>
+<h3 id="partial-fractions">Partial fractions</h3>
+<p><a href="#contents">← Back to Contents</a></p>
+<h3 id="strategy-for-integration">Strategy for integration</h3>
+<p><a href="#contents">← Back to Contents</a></p>
+<h3 id="approximate-integration">Approximate integration</h3>
+<p><a href="#contents">← Back to Contents</a></p>
+<h3 id="improper-integrals">Improper integrals</h3>
+<p><a href="#contents">← Back to Contents</a></p>
+<h2 id="applications-of-integration">Applications of integration</h2>
+<p><a href="#contents">← Back to Contents</a></p>
+<h3 id="volumes-disks-and-washers">Volumes: disks and washers</h3>
+<p><a href="#contents">← Back to Contents</a></p>
+<h3 id="volumes-cylindrical-shells">Volumes: cylindrical shells</h3>
+<p><a href="#contents">← Back to Contents</a></p>
+<h3 id="arc-length">Arc length</h3>
+<p><a href="#contents">← Back to Contents</a></p>
+<h3 id="surface-area-of-revolution">Surface area of revolution</h3>
+<p><a href="#contents">← Back to Contents</a></p>
+<h3 id="work">Work</h3>
+<p><a href="#contents">← Back to Contents</a></p>
+<h3 id="moments-centers-of-mass-and-centroids">Moments, centers of mass, and centroids</h3>
+<p><a href="#contents">← Back to Contents</a></p>
+<h3 id="average-value-of-a-function">Average value of a function</h3>
+<p><a href="#contents">← Back to Contents</a></p>
+<h3 id="probability-density-applications">Probability density applications</h3>
+<p><a href="#contents">← Back to Contents</a></p>
+<h2 id="differential-equations">Differential equations</h2>
+<p><a href="#contents">← Back to Contents</a></p>
+<h3 id="modeling-with-differential-equations">Modeling with differential equations</h3>
+<p><a href="#contents">← Back to Contents</a></p>
+<h3 id="direction-fields-and-eulers-method">Direction fields and Euler's method</h3>
+<p><a href="#contents">← Back to Contents</a></p>
+<h3 id="separable-equations">Separable equations</h3>
+<p><a href="#contents">← Back to Contents</a></p>
+<h3 id="exponential-growth-and-decay">Exponential growth and decay</h3>
+<p><a href="#contents">← Back to Contents</a></p>
+<h3 id="the-logistic-equation">The logistic equation</h3>
+<p><a href="#contents">← Back to Contents</a></p>
+<h3 id="first-order-linear-equations">First-order linear equations</h3>
+<p><a href="#contents">← Back to Contents</a></p>
+<h2 id="sequences-and-series">Sequences and series</h2>
+<p><a href="#contents">← Back to Contents</a></p>
+<h3 id="sequences">Sequences</h3>
+<p><a href="#contents">← Back to Contents</a></p>
+<h3 id="series-and-partial-sums">Series and partial sums</h3>
+<p><a href="#contents">← Back to Contents</a></p>
+<h3 id="the-integral-test">The integral test</h3>
+<p><a href="#contents">← Back to Contents</a></p>
+<h3 id="comparison-tests">Comparison tests</h3>
+<p><a href="#contents">← Back to Contents</a></p>
+<h3 id="alternating-series">Alternating series</h3>
+<p><a href="#contents">← Back to Contents</a></p>
+<h3 id="absolute-and-conditional-convergence">Absolute and conditional convergence</h3>
+<p><a href="#contents">← Back to Contents</a></p>
+<h3 id="ratio-and-root-tests">Ratio and root tests</h3>
+<p><a href="#contents">← Back to Contents</a></p>
+<h3 id="strategy-for-testing-series">Strategy for testing series</h3>
+<p><a href="#contents">← Back to Contents</a></p>
+<h2 id="power-series">Power series</h2>
+<p><a href="#contents">← Back to Contents</a></p>
+<h3 id="power-series-and-radius-of-convergence">Power series and radius of convergence</h3>
+<p><a href="#contents">← Back to Contents</a></p>
+<h3 id="representations-of-functions-as-power-series">Representations of functions as power series</h3>
+<p><a href="#contents">← Back to Contents</a></p>
+<h3 id="taylor-and-maclaurin-series">Taylor and Maclaurin series</h3>
+<p><a href="#contents">← Back to Contents</a></p>
+<h3 id="binomial-series">Binomial series</h3>
+<p><a href="#contents">← Back to Contents</a></p>
+<h3 id="applications-of-taylor-polynomials">Applications of Taylor polynomials</h3>
+<p><a href="#contents">← Back to Contents</a></p>
+<h2 id="parametric-equations-and-polar-coordinates">Parametric equations and polar coordinates</h2>
+<p><a href="#contents">← Back to Contents</a></p>
+<h3 id="curves-defined-by-parametric-equations">Curves defined by parametric equations</h3>
+<p><a href="#contents">← Back to Contents</a></p>
+<h3 id="calculus-with-parametric-curves">Calculus with parametric curves</h3>
+<p><a href="#contents">← Back to Contents</a></p>
+<h3 id="polar-coordinates">Polar coordinates</h3>
+<p><a href="#contents">← Back to Contents</a></p>
+<h3 id="areas-and-lengths-in-polar-coordinates">Areas and lengths in polar coordinates</h3>
+<p><a href="#contents">← Back to Contents</a></p>
+<h3 id="conic-sections">Conic sections</h3>
+<p><a href="#contents">← Back to Contents</a></p>
+<h1 id="calculus-iii">Calculus III</h1>
+<h2 id="vectors-and-the-geometry-of-space">Vectors and the geometry of space</h2>
+<p><a href="#contents">← Back to Contents</a></p>
+<h3 id="three-dimensional-coordinate-systems">Three-dimensional coordinate systems</h3>
+<p><a href="#contents">← Back to Contents</a></p>
+<h3 id="vectors">Vectors</h3>
+<p><a href="#contents">← Back to Contents</a></p>
+<h3 id="the-dot-product">The dot product</h3>
+<p><a href="#contents">← Back to Contents</a></p>
+<h3 id="the-cross-product">The cross product</h3>
+<p><a href="#contents">← Back to Contents</a></p>
+<h3 id="equations-of-lines-and-planes">Equations of lines and planes</h3>
+<p><a href="#contents">← Back to Contents</a></p>
+<h3 id="cylinders-and-quadric-surfaces">Cylinders and quadric surfaces</h3>
+<p><a href="#contents">← Back to Contents</a></p>
+<h3 id="cylindrical-and-spherical-coordinates">Cylindrical and spherical coordinates</h3>
+<p><a href="#contents">← Back to Contents</a></p>
+<h2 id="vector-valued-functions">Vector-valued functions</h2>
+<p><a href="#contents">← Back to Contents</a></p>
+<h3 id="vector-functions-and-space-curves">Vector functions and space curves</h3>
+<p><a href="#contents">← Back to Contents</a></p>
+<h3 id="derivatives-and-integrals-of-vector-functions">Derivatives and integrals of vector functions</h3>
+<p><a href="#contents">← Back to Contents</a></p>
+<h3 id="arc-length-and-curvature">Arc length and curvature</h3>
+<p><a href="#contents">← Back to Contents</a></p>
+<h3 id="motion-in-space-velocity-and-acceleration">Motion in space: velocity and acceleration</h3>
+<p><a href="#contents">← Back to Contents</a></p>
+<h2 id="partial-derivatives">Partial derivatives</h2>
+<p><a href="#contents">← Back to Contents</a></p>
+<h3 id="functions-of-several-variables">Functions of several variables</h3>
+<p><a href="#contents">← Back to Contents</a></p>
+<h3 id="limits-and-continuity-in-higher-dimensions">Limits and continuity in higher dimensions</h3>
+<p><a href="#contents">← Back to Contents</a></p>
+<h3 id="partial-derivatives-topic">Partial derivatives</h3>
+<p><a href="#contents">← Back to Contents</a></p>
+<h3 id="tangent-planes-and-linear-approximations">Tangent planes and linear approximations</h3>
+<p><a href="#contents">← Back to Contents</a></p>
+<h3 id="the-chain-rule-for-multivariable-functions">The chain rule for multivariable functions</h3>
+<p><a href="#contents">← Back to Contents</a></p>
+<h3 id="directional-derivatives-and-the-gradient">Directional derivatives and the gradient</h3>
+<p><a href="#contents">← Back to Contents</a></p>
+<h3 id="maximum-and-minimum-values">Maximum and minimum values</h3>
+<p><a href="#contents">← Back to Contents</a></p>
+<h3 id="lagrange-multipliers">Lagrange multipliers</h3>
+<p><a href="#contents">← Back to Contents</a></p>
+<h2 id="multiple-integrals">Multiple integrals</h2>
+<p><a href="#contents">← Back to Contents</a></p>
+<h3 id="double-integrals-over-rectangles">Double integrals over rectangles</h3>
+<p><a href="#contents">← Back to Contents</a></p>
+<h3 id="iterated-integrals">Iterated integrals</h3>
+<p><a href="#contents">← Back to Contents</a></p>
+<h3 id="double-integrals-over-general-regions">Double integrals over general regions</h3>
+<p><a href="#contents">← Back to Contents</a></p>
+<h3 id="double-integrals-in-polar-coordinates">Double integrals in polar coordinates</h3>
+<p><a href="#contents">← Back to Contents</a></p>
+<h3 id="applications-of-double-integrals">Applications of double integrals</h3>
+<p><a href="#contents">← Back to Contents</a></p>
+<h3 id="surface-area">Surface area</h3>
+<p><a href="#contents">← Back to Contents</a></p>
+<h3 id="triple-integrals">Triple integrals</h3>
+<p><a href="#contents">← Back to Contents</a></p>
+<h3 id="triple-integrals-in-cylindrical-and-spherical-coordinates">Triple integrals in cylindrical and spherical coordinates</h3>
+<p><a href="#contents">← Back to Contents</a></p>
+<h3 id="change-of-variables-and-the-jacobian">Change of variables and the Jacobian</h3>
+<p><a href="#contents">← Back to Contents</a></p>
+<h2 id="vector-calculus">Vector calculus</h2>
+<p><a href="#contents">← Back to Contents</a></p>
+<h3 id="vector-fields">Vector fields</h3>
+<p><a href="#contents">← Back to Contents</a></p>
+<h3 id="line-integrals">Line integrals</h3>
+<p><a href="#contents">← Back to Contents</a></p>
+<h3 id="the-fundamental-theorem-for-line-integrals">The Fundamental Theorem for line integrals</h3>
+<p><a href="#contents">← Back to Contents</a></p>
+<h3 id="greens-theorem">Green's Theorem</h3>
+<p><a href="#contents">← Back to Contents</a></p>
+<h3 id="curl-and-divergence">Curl and divergence</h3>
+<p><a href="#contents">← Back to Contents</a></p>
+<h3 id="parametric-surfaces-and-their-areas">Parametric surfaces and their areas</h3>
+<p><a href="#contents">← Back to Contents</a></p>
+<h3 id="surface-integrals">Surface integrals</h3>
+<p><a href="#contents">← Back to Contents</a></p>
+<h3 id="stokes-theorem">Stokes' Theorem</h3>
+<p><a href="#contents">← Back to Contents</a></p>
+<h3 id="the-divergence-theorem">The Divergence Theorem</h3>
+<p><a href="#contents">← Back to Contents</a></p>
+    </article>
+    <footer class="site-footer">
+    </footer>
+  </main>
+
+<script type="application/json" id="md-source" data-filename="calculus.md">"# Calculus\n\nCourse notes spanning Calculus I, II, and III: limits and derivatives, integration techniques and series, then multivariable calculus and vector fields. Companion to the [Linear Algebra](../LINEAR_ALGEBRA/linear_algebra.html) book.\n\nEach section is a stub for now. Content will be filled in section by section.\n\n---\n\n## Contents\n\n### Calculus I\n\n1. [Prerequisites and review](#prerequisites-and-review)\n    - [Algebra essentials](#algebra-essentials)\n    - [Functions and graphs](#functions-and-graphs)\n    - [Trigonometry review](#trigonometry-review)\n    - [Exponentials and logarithms](#exponentials-and-logarithms)\n    - [Inverse functions](#inverse-functions)\n\n2. [Limits](#limits)\n    - [The idea of a limit](#the-idea-of-a-limit)\n    - [Computing limits algebraically](#computing-limits-algebraically)\n    - [One-sided limits](#one-sided-limits)\n    - [Infinite limits and vertical asymptotes](#infinite-limits-and-vertical-asymptotes)\n    - [Limits at infinity and horizontal asymptotes](#limits-at-infinity-and-horizontal-asymptotes)\n    - [Squeeze theorem](#squeeze-theorem)\n\n3. [Continuity](#continuity)\n    - [Definition of continuity](#definition-of-continuity)\n    - [Types of discontinuities](#types-of-discontinuities)\n    - [Intermediate Value Theorem](#intermediate-value-theorem)\n\n4. [The derivative](#the-derivative)\n    - [Definition as a limit](#definition-as-a-limit)\n    - [Differentiability](#differentiability)\n    - [The derivative as a function](#the-derivative-as-a-function)\n    - [Interpretations: slope and rate of change](#interpretations-slope-and-rate-of-change)\n\n5. [Differentiation rules](#differentiation-rules)\n    - [Constant, power, and sum rules](#constant-power-and-sum-rules)\n    - [Product and quotient rules](#product-and-quotient-rules)\n    - [Chain rule](#chain-rule)\n    - [Derivatives of trig functions](#derivatives-of-trig-functions)\n    - [Derivatives of exponential and logarithmic functions](#derivatives-of-exponential-and-logarithmic-functions)\n    - [Derivatives of inverse trig functions](#derivatives-of-inverse-trig-functions)\n    - [Implicit differentiation](#implicit-differentiation)\n    - [Logarithmic differentiation](#logarithmic-differentiation)\n    - [Higher-order derivatives](#higher-order-derivatives)\n\n6. [Applications of derivatives](#applications-of-derivatives)\n    - [Related rates](#related-rates)\n    - [Linear approximation and differentials](#linear-approximation-and-differentials)\n    - [Extrema and critical points](#extrema-and-critical-points)\n    - [Mean Value Theorem](#mean-value-theorem)\n    - [First derivative test](#first-derivative-test)\n    - [Concavity and the second derivative test](#concavity-and-the-second-derivative-test)\n    - [Curve sketching](#curve-sketching)\n    - [Optimization](#optimization)\n    - [L'Hôpital's rule](#lhopitals-rule)\n    - [Newton's method](#newtons-method)\n\n7. [Integrals](#integrals)\n    - [Antiderivatives](#antiderivatives)\n    - [Riemann sums](#riemann-sums)\n    - [The definite integral](#the-definite-integral)\n    - [Fundamental Theorem of Calculus](#fundamental-theorem-of-calculus)\n    - [Indefinite integrals and net change](#indefinite-integrals-and-net-change)\n    - [Substitution rule](#substitution-rule)\n    - [Areas between curves](#areas-between-curves)\n\n### Calculus II\n\n8. [Techniques of integration](#techniques-of-integration)\n    - [Integration by parts](#integration-by-parts)\n    - [Trigonometric integrals](#trigonometric-integrals)\n    - [Trigonometric substitution](#trigonometric-substitution)\n    - [Partial fractions](#partial-fractions)\n    - [Strategy for integration](#strategy-for-integration)\n    - [Approximate integration](#approximate-integration)\n    - [Improper integrals](#improper-integrals)\n\n9. [Applications of integration](#applications-of-integration)\n    - [Volumes: disks and washers](#volumes-disks-and-washers)\n    - [Volumes: cylindrical shells](#volumes-cylindrical-shells)\n    - [Arc length](#arc-length)\n    - [Surface area of revolution](#surface-area-of-revolution)\n    - [Work](#work)\n    - [Moments, centers of mass, and centroids](#moments-centers-of-mass-and-centroids)\n    - [Average value of a function](#average-value-of-a-function)\n    - [Probability density applications](#probability-density-applications)\n\n10. [Differential equations](#differential-equations)\n    - [Modeling with differential equations](#modeling-with-differential-equations)\n    - [Direction fields and Euler's method](#direction-fields-and-eulers-method)\n    - [Separable equations](#separable-equations)\n    - [Exponential growth and decay](#exponential-growth-and-decay)\n    - [The logistic equation](#the-logistic-equation)\n    - [First-order linear equations](#first-order-linear-equations)\n\n11. [Sequences and series](#sequences-and-series)\n    - [Sequences](#sequences)\n    - [Series and partial sums](#series-and-partial-sums)\n    - [The integral test](#the-integral-test)\n    - [Comparison tests](#comparison-tests)\n    - [Alternating series](#alternating-series)\n    - [Absolute and conditional convergence](#absolute-and-conditional-convergence)\n    - [Ratio and root tests](#ratio-and-root-tests)\n    - [Strategy for testing series](#strategy-for-testing-series)\n\n12. [Power series](#power-series)\n    - [Power series and radius of convergence](#power-series-and-radius-of-convergence)\n    - [Representations of functions as power series](#representations-of-functions-as-power-series)\n    - [Taylor and Maclaurin series](#taylor-and-maclaurin-series)\n    - [Binomial series](#binomial-series)\n    - [Applications of Taylor polynomials](#applications-of-taylor-polynomials)\n\n13. [Parametric equations and polar coordinates](#parametric-equations-and-polar-coordinates)\n    - [Curves defined by parametric equations](#curves-defined-by-parametric-equations)\n    - [Calculus with parametric curves](#calculus-with-parametric-curves)\n    - [Polar coordinates](#polar-coordinates)\n    - [Areas and lengths in polar coordinates](#areas-and-lengths-in-polar-coordinates)\n    - [Conic sections](#conic-sections)\n\n### Calculus III\n\n14. [Vectors and the geometry of space](#vectors-and-the-geometry-of-space)\n    - [Three-dimensional coordinate systems](#three-dimensional-coordinate-systems)\n    - [Vectors](#vectors)\n    - [The dot product](#the-dot-product)\n    - [The cross product](#the-cross-product)\n    - [Equations of lines and planes](#equations-of-lines-and-planes)\n    - [Cylinders and quadric surfaces](#cylinders-and-quadric-surfaces)\n    - [Cylindrical and spherical coordinates](#cylindrical-and-spherical-coordinates)\n\n15. [Vector-valued functions](#vector-valued-functions)\n    - [Vector functions and space curves](#vector-functions-and-space-curves)\n    - [Derivatives and integrals of vector functions](#derivatives-and-integrals-of-vector-functions)\n    - [Arc length and curvature](#arc-length-and-curvature)\n    - [Motion in space: velocity and acceleration](#motion-in-space-velocity-and-acceleration)\n\n16. [Partial derivatives](#partial-derivatives)\n    - [Functions of several variables](#functions-of-several-variables)\n    - [Limits and continuity in higher dimensions](#limits-and-continuity-in-higher-dimensions)\n    - [Partial derivatives](#partial-derivatives-topic)\n    - [Tangent planes and linear approximations](#tangent-planes-and-linear-approximations)\n    - [The chain rule for multivariable functions](#the-chain-rule-for-multivariable-functions)\n    - [Directional derivatives and the gradient](#directional-derivatives-and-the-gradient)\n    - [Maximum and minimum values](#maximum-and-minimum-values)\n    - [Lagrange multipliers](#lagrange-multipliers)\n\n17. [Multiple integrals](#multiple-integrals)\n    - [Double integrals over rectangles](#double-integrals-over-rectangles)\n    - [Iterated integrals](#iterated-integrals)\n    - [Double integrals over general regions](#double-integrals-over-general-regions)\n    - [Double integrals in polar coordinates](#double-integrals-in-polar-coordinates)\n    - [Applications of double integrals](#applications-of-double-integrals)\n    - [Surface area](#surface-area)\n    - [Triple integrals](#triple-integrals)\n    - [Triple integrals in cylindrical and spherical coordinates](#triple-integrals-in-cylindrical-and-spherical-coordinates)\n    - [Change of variables and the Jacobian](#change-of-variables-and-the-jacobian)\n\n18. [Vector calculus](#vector-calculus)\n    - [Vector fields](#vector-fields)\n    - [Line integrals](#line-integrals)\n    - [The Fundamental Theorem for line integrals](#the-fundamental-theorem-for-line-integrals)\n    - [Green's Theorem](#greens-theorem)\n    - [Curl and divergence](#curl-and-divergence)\n    - [Parametric surfaces and their areas](#parametric-surfaces-and-their-areas)\n    - [Surface integrals](#surface-integrals)\n    - [Stokes' Theorem](#stokes-theorem)\n    - [The Divergence Theorem](#the-divergence-theorem)\n\n"</script>
+  <script src="../MACHINE_LEARNING/vendor/jquery-3.7.1.min.js"></script>
+  <script>
+window.jQuery || document.write('<script src="https://code.jquery.com/jquery-3.7.1.min.js"><\/script>');
+  </script>
+  <script>
+(function ($) {
+  "use strict";
+
+  if (!$) {
+    return;
+  }
+
+  var STORAGE_KEY = "calculus-nav-locked";
+  var $body = $(document.body);
+  var $sidebar = $("#sidebar");
+  var $backdrop = $("#sidebar-backdrop");
+  var $search = $("#doc-search");
+  var $results = $("#search-results");
+  var $lock = $("#nav-lock");
+  var searchIndex = [];
+  var searchById = {};
+  var activeResult = -1;
+  var hideTimer = null;
+
+  function isLocked() {
+    return $body.hasClass("nav-locked");
+  }
+
+  function openNav() {
+    $body.addClass("nav-open");
+    $sidebar.addClass("is-open").attr("aria-hidden", "false");
+    $("#nav-toggle").attr("aria-expanded", "true");
+  }
+
+  function closeNav() {
+    if (isLocked()) return;
+    $body.removeClass("nav-open");
+    $sidebar.removeClass("is-open").attr("aria-hidden", "true");
+    $("#nav-toggle").attr("aria-expanded", "false");
+  }
+
+  function setLocked(locked) {
+    $body.toggleClass("nav-locked", locked);
+    $lock.prop("checked", locked);
+    try {
+      localStorage.setItem(STORAGE_KEY, locked ? "1" : "0");
+    } catch (e) {}
+    if (locked) {
+      openNav();
+    } else {
+      // stay open until focus leaves
+      openNav();
+    }
+  }
+
+  function scheduleAutoHide() {
+    if (isLocked()) return;
+    clearTimeout(hideTimer);
+    hideTimer = setTimeout(function () {
+      if ($body.hasClass("sidebar-resizing")) return;
+      if (!$sidebar.is(":hover") && !$sidebar.find(":focus").length) {
+        closeNav();
+      }
+    }, 180);
+  }
+
+  function cancelAutoHide() {
+    clearTimeout(hideTimer);
+  }
+
+  function normalizeSearch(value) {
+    return $.trim(value || "").toLowerCase().replace(/\s+/g, " ");
+  }
+
+  function escapeHtml(value) {
+    return String(value)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function highlightPhrase(text, phrase) {
+    if (!phrase) return escapeHtml(text);
+    var lower = text.toLowerCase();
+    var html = "";
+    var cursor = 0;
+    var from = 0;
+    while (from < lower.length) {
+      var at = lower.indexOf(phrase, from);
+      if (at < 0) break;
+      html += escapeHtml(text.slice(cursor, at));
+      html += "<mark>" + escapeHtml(text.slice(at, at + phrase.length)) + "</mark>";
+      cursor = at + phrase.length;
+      from = cursor;
+    }
+    html += escapeHtml(text.slice(cursor));
+    return html;
+  }
+
+  function isStopHeading(node) {
+    if (!node || node.nodeType !== 1) return false;
+    var tag = node.tagName;
+    if (tag !== "H1" && tag !== "H2" && tag !== "H3" && tag !== "H4") return false;
+    return !!(node.id && node.id !== "contents");
+  }
+
+  function sectionBodyText(heading) {
+    var parts = [];
+    var node = heading.nextSibling;
+    while (node && !isStopHeading(node)) {
+      if (node.nodeType === 1) {
+        var tag = node.tagName;
+        if (tag !== "SCRIPT" && tag !== "STYLE") {
+          var text = node.textContent;
+          if (text && $.trim(text)) parts.push(text);
+        }
+      } else if (node.nodeType === 3 && node.nodeValue && $.trim(node.nodeValue)) {
+        parts.push(node.nodeValue);
+      }
+      node = node.nextSibling;
+    }
+    return parts.join(" ").replace(/\s+/g, " ").trim();
+  }
+
+  function snippetAround(body, phrase) {
+    if (!body || !phrase) return null;
+    var lower = body.toLowerCase();
+    var at = lower.indexOf(phrase);
+    if (at < 0) return null;
+    var radius = 72;
+    var start = Math.max(0, at - radius);
+    var end = Math.min(body.length, at + phrase.length + radius);
+    if (start > 0) {
+      var word = body.lastIndexOf(" ", start + 16);
+      if (word >= start - 8) start = word + 1;
+    }
+    if (end < body.length) {
+      var wordEnd = body.indexOf(" ", end);
+      if (wordEnd !== -1 && wordEnd < end + 16) end = wordEnd;
+    }
+    return {
+      text: body.slice(start, end).replace(/\s+/g, " ").trim(),
+      prefix: start > 0,
+      suffix: end < body.length
+    };
+  }
+
+  function clearSearchMarks() {
+    var marks = document.querySelectorAll(".markdown-body mark.search-hit");
+    for (var i = 0; i < marks.length; i++) {
+      var mark = marks[i];
+      var parent = mark.parentNode;
+      if (!parent) continue;
+      while (mark.firstChild) parent.insertBefore(mark.firstChild, mark);
+      parent.removeChild(mark);
+      if (parent.normalize) parent.normalize();
+    }
+  }
+
+  function revealAncestors(node) {
+    var parent = node && node.parentNode;
+    while (parent && parent !== document.body) {
+      if (parent.tagName === "DETAILS") parent.open = true;
+      parent = parent.parentNode;
+    }
+  }
+
+  function sectionRoots(heading) {
+    var roots = [heading];
+    var node = heading.nextSibling;
+    while (node && !isStopHeading(node)) {
+      roots.push(node);
+      node = node.nextSibling;
+    }
+    return roots;
+  }
+
+  function wrapPhraseInNode(textNode, phrase, budget) {
+    var value = textNode.nodeValue || "";
+    var lower = value.toLowerCase();
+    var indexes = [];
+    var from = 0;
+    while (from < lower.length && indexes.length < budget) {
+      var at = lower.indexOf(phrase, from);
+      if (at < 0) break;
+      indexes.push(at);
+      from = at + phrase.length;
+    }
+    if (!indexes.length) return null;
+    var frag = document.createDocumentFragment();
+    var last = 0;
+    var firstMark = null;
+    for (var i = 0; i < indexes.length; i++) {
+      if (indexes[i] > last) frag.appendChild(document.createTextNode(value.slice(last, indexes[i])));
+      var mark = document.createElement("mark");
+      mark.className = "search-hit";
+      mark.textContent = value.slice(indexes[i], indexes[i] + phrase.length);
+      frag.appendChild(mark);
+      if (!firstMark) firstMark = mark;
+      last = indexes[i] + phrase.length;
+    }
+    if (last < value.length) frag.appendChild(document.createTextNode(value.slice(last)));
+    textNode.parentNode.replaceChild(frag, textNode);
+    return { first: firstMark, count: indexes.length };
+  }
+
+  function highlightPhraseInSection(heading, phrase) {
+    clearSearchMarks();
+    if (!heading || !phrase) return null;
+    var roots = sectionRoots(heading);
+    var first = null;
+    var budget = 40;
+    for (var r = 0; r < roots.length && budget > 0; r++) {
+      var root = roots[r];
+      var textNodes = [];
+      if (root.nodeType === 3) {
+        textNodes.push(root);
+      } else if (root.nodeType === 1) {
+        var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
+        var textNode;
+        while ((textNode = walker.nextNode())) textNodes.push(textNode);
+      }
+      for (var n = 0; n < textNodes.length && budget > 0; n++) {
+        var wrapped = wrapPhraseInNode(textNodes[n], phrase, budget);
+        if (!wrapped) continue;
+        budget -= wrapped.count;
+        if (!first) first = wrapped.first;
+      }
+    }
+    if (first) revealAncestors(first);
+    return first;
+  }
+
+  function findHeading(id) {
+    var nodes = document.querySelectorAll(".markdown-body h1[id], .markdown-body h2[id], .markdown-body h3[id], .markdown-body h4[id]");
+    for (var i = 0; i < nodes.length; i++) {
+      if (nodes[i].id === id) return nodes[i];
+    }
+    return document.getElementById(id);
+  }
+
+
+  function addLeadingSection() {
+    var bodyEl = document.querySelector(".markdown-body");
+    if (!bodyEl) return;
+    var node = bodyEl.firstChild;
+    var anchor = null;
+    var parts = [];
+    while (node && !isStopHeading(node)) {
+      if (!anchor && node.nodeType === 1) anchor = node;
+      if (node.nodeType === 1) {
+        var tag = node.tagName;
+        if (tag !== "SCRIPT" && tag !== "STYLE") {
+          var text = node.textContent;
+          if (text && $.trim(text)) parts.push(text);
+        }
+      } else if (node.nodeType === 3 && node.nodeValue && $.trim(node.nodeValue)) {
+        parts.push(node.nodeValue);
+      }
+      node = node.nextSibling;
+    }
+    var body = parts.join(" ").replace(/\s+/g, " ").trim();
+    if (!body || !anchor) return;
+    if (!anchor.id) anchor.id = "search-preamble";
+    var title = $.trim(document.title) || "Introduction";
+    var titleLower = normalizeSearch(title);
+    var bodyLower = normalizeSearch(body);
+    var item = {
+      id: anchor.id,
+      title: title,
+      titleLower: titleLower,
+      section: "",
+      sectionLower: "",
+      body: body,
+      haystack: titleLower + " " + bodyLower,
+      level: 0
+    };
+    searchIndex.push(item);
+    searchById[anchor.id] = item;
+  }
+
+  function buildSearchIndex() {
+    searchIndex = [];
+    searchById = {};
+    addLeadingSection();
+    $(".markdown-body h1[id], .markdown-body h2[id], .markdown-body h3[id], .markdown-body h4[id]").each(function () {
+      var $h = $(this);
+      var id = $h.attr("id");
+      if (!id || id === "contents") return;
+      var title = $.trim($h.text());
+      if (!title) return;
+      var section = "";
+      var $prevH2 = $h.is("h2") ? $h : $h.prevAll("h2").first();
+      if ($prevH2.length && !$h.is("h2")) section = $.trim($prevH2.text());
+      var body = sectionBodyText(this);
+      var titleLower = normalizeSearch(title);
+      var sectionLower = normalizeSearch(section);
+      var bodyLower = normalizeSearch(body);
+      var level = this.tagName === "H1" ? 1 : (this.tagName === "H2" ? 2 : (this.tagName === "H3" ? 3 : 4));
+      var item = {
+        id: id,
+        title: title,
+        titleLower: titleLower,
+        section: section,
+        sectionLower: sectionLower,
+        body: body,
+        haystack: titleLower + " " + sectionLower + " " + bodyLower,
+        level: level
+      };
+      searchIndex.push(item);
+      searchById[id] = item;
+    });
+    for (var i = 0; i < searchIndex.length; i++) {
+      var covered = [searchIndex[i].id];
+      for (var j = i + 1; j < searchIndex.length; j++) {
+        if (searchIndex[j].level <= searchIndex[i].level) break;
+        covered.push(searchIndex[j].id);
+      }
+      searchIndex[i].covered = covered;
+    }
+  }
+
+  function renderResults(query) {
+    var q = normalizeSearch(query);
+    $results.empty();
+    activeResult = -1;
+
+    if (!q) {
+      $results.removeClass("open").attr("aria-hidden", "true");
+      filterToc("");
+      clearSearchMarks();
+      return;
+    }
+
+    clearSearchMarks();
+    filterToc(q);
+
+    var hits = [];
+    for (var i = 0; i < searchIndex.length; i++) {
+      var item = searchIndex[i];
+      var inTitle = item.titleLower.indexOf(q) !== -1;
+      var inSection = item.sectionLower.indexOf(q) !== -1;
+      var inBody = item.haystack.indexOf(q) !== -1;
+      if (!inTitle && !inSection && !inBody) continue;
+      var score = inTitle ? 0 : (inSection ? 1 : 2);
+      hits.push({
+        item: item,
+        score: score,
+        order: i,
+        snip: score > 0 ? snippetAround(item.body, q) : null
+      });
+    }
+    hits.sort(function (a, b) {
+      return a.score - b.score || a.order - b.order;
+    });
+    var total = hits.length;
+    if (hits.length > 40) hits.length = 40;
+
+    if (!hits.length) {
+      $results.append($('<div class="empty"/>').text('No matches for "' + query + '"'));
+    } else {
+      for (var j = 0; j < hits.length; j++) {
+        var h = hits[j].item;
+        var $btn = $('<button type="button" class="result"/>')
+          .attr("data-id", h.id)
+          .append($("<strong/>").text(h.title));
+        if (h.section) {
+          $btn.append($('<span class="section"/>').text(h.section));
+        }
+        if (hits[j].snip && hits[j].snip.text) {
+          var snip = hits[j].snip;
+          var html = (snip.prefix ? "…" : "") + highlightPhrase(snip.text, q) + (snip.suffix ? "…" : "");
+          $btn.append($('<span class="snippet"/>').html(html));
+        }
+        $results.append($btn);
+      }
+      if (total > hits.length) {
+        $results.append($('<div class="hint"/>').text("Showing " + hits.length + " of " + total + " matches"));
+      }
+    }
+    $results.addClass("open").attr("aria-hidden", "false");
+  }
+
+  function filterToc(q) {
+    var $groups = $(".toc-compact .toc-group");
+    q = normalizeSearch(q);
+    if (!q) {
+      $groups.removeClass("is-filtered-out");
+      $(".toc-compact li").removeClass("is-filtered-out");
+      $("#sidebar-filter-empty").hide();
+      return;
+    }
+    var any = false;
+    $groups.each(function () {
+      var $g = $(this);
+      var groupHit = normalizeSearch($g.find("summary").first().text()).indexOf(q) !== -1;
+      var linkHits = 0;
+      $g.find("li").each(function () {
+        var $li = $(this);
+        var text = normalizeSearch($li.text());
+        var hit = groupHit || text.indexOf(q) !== -1;
+        if (!hit) {
+          var href = $li.find("a").attr("href") || "";
+          var id = href.charAt(0) === "#" ? href.slice(1) : "";
+          var item = id && searchById[id];
+          if (item && item.covered) {
+            for (var c = 0; c < item.covered.length; c++) {
+              var sub = searchById[item.covered[c]];
+              if (sub && sub.haystack.indexOf(q) !== -1) {
+                hit = true;
+                break;
+              }
+            }
+          }
+        }
+        $li.toggleClass("is-filtered-out", !hit);
+        if (hit) linkHits++;
+      });
+      var show = groupHit || linkHits > 0;
+      $g.toggleClass("is-filtered-out", !show);
+      if (show) {
+        any = true;
+        if (!$g.prop("open")) $g.prop("open", true);
+      }
+    });
+    $("#sidebar-filter-empty").toggle(!any);
+  }
+
+  function goToId(id) {
+    if (!id) return;
+    var phrase = normalizeSearch($search.val());
+    var el = findHeading(id);
+    if (!el) return;
+    var mark = highlightPhraseInSection(el, phrase);
+    history.pushState(null, "", "#" + id);
+    (mark || el).scrollIntoView({ block: mark ? "center" : "start" });
+    $(".toc-compact a").removeClass("is-active");
+    $('.toc-compact a[href="#' + id + '"]').addClass("is-active");
+    $results.removeClass("open").attr("aria-hidden", "true");
+    $search.val("");
+    filterToc("");
+    if (!isLocked()) closeNav();
+  }
+
+  function moveActive(delta) {
+    var $items = $results.find(".result");
+    if (!$items.length) return;
+    activeResult = (activeResult + delta + $items.length) % $items.length;
+    $items.removeClass("active").eq(activeResult).addClass("active")[0]
+      .scrollIntoView({ block: "nearest" });
+  }
+
+  // Init lock from storage
+  var saved = null;
+  try {
+    saved = localStorage.getItem(STORAGE_KEY);
+  } catch (e) {}
+  if (saved === "1") {
+    setLocked(true);
+  } else {
+    $sidebar.attr("aria-hidden", "true");
+  }
+
+  // Resizable sidebar: drag the right edge, arrow keys when focused, double-click to reset
+  var WIDTH_KEY = "calculus-sidebar-width";
+  var MIN_WIDTH = 200;
+  var resizer = document.getElementById("sidebar-resizer");
+  var rootStyle = document.documentElement.style;
+
+  function maxWidth() {
+    return Math.max(MIN_WIDTH, Math.min(640, window.innerWidth * 0.6));
+  }
+
+  function currentWidth() {
+    return $sidebar[0].getBoundingClientRect().width;
+  }
+
+  function setSidebarWidth(px, save) {
+    px = Math.round(Math.min(maxWidth(), Math.max(MIN_WIDTH, px)));
+    rootStyle.setProperty("--sidebar-w", px + "px");
+    if (resizer) resizer.setAttribute("aria-valuenow", String(px));
+    if (save) {
+      try {
+        localStorage.setItem(WIDTH_KEY, String(px));
+      } catch (e) {}
+    }
+  }
+
+  function resetSidebarWidth() {
+    rootStyle.removeProperty("--sidebar-w");
+    if (resizer) resizer.removeAttribute("aria-valuenow");
+    try {
+      localStorage.removeItem(WIDTH_KEY);
+    } catch (e) {}
+  }
+
+  var savedWidth = null;
+  try {
+    savedWidth = parseFloat(localStorage.getItem(WIDTH_KEY));
+  } catch (e) {}
+  if (savedWidth > 0) setSidebarWidth(savedWidth, false);
+
+  if (resizer) {
+    resizer.setAttribute("aria-valuemin", String(MIN_WIDTH));
+    resizer.setAttribute("aria-valuemax", "640");
+
+    resizer.addEventListener("pointerdown", function (e) {
+      if (e.button !== 0) return;
+      e.preventDefault();
+      var left = $sidebar[0].getBoundingClientRect().left;
+      resizer.setPointerCapture(e.pointerId);
+      $body.addClass("sidebar-resizing");
+
+      function onMove(ev) {
+        setSidebarWidth(ev.clientX - left, false);
+      }
+
+      function onUp() {
+        resizer.removeEventListener("pointermove", onMove);
+        resizer.removeEventListener("pointerup", onUp);
+        resizer.removeEventListener("pointercancel", onUp);
+        $body.removeClass("sidebar-resizing");
+        setSidebarWidth(currentWidth(), true);
+        if (!$sidebar.is(":hover")) scheduleAutoHide();
+      }
+
+      resizer.addEventListener("pointermove", onMove);
+      resizer.addEventListener("pointerup", onUp);
+      resizer.addEventListener("pointercancel", onUp);
+    });
+
+    resizer.addEventListener("dblclick", resetSidebarWidth);
+
+    resizer.addEventListener("keydown", function (e) {
+      var step = e.shiftKey ? 64 : 16;
+      if (e.key === "ArrowLeft") {
+        setSidebarWidth(currentWidth() - step, true);
+      } else if (e.key === "ArrowRight") {
+        setSidebarWidth(currentWidth() + step, true);
+      } else if (e.key === "Home" || e.key === "Delete") {
+        resetSidebarWidth();
+      } else {
+        return;
+      }
+      e.preventDefault();
+    });
+  }
+
+  buildSearchIndex();
+
+  $("#nav-toggle, #open-toc-btn").on("click", function (e) {
+    e.preventDefault();
+    if ($body.hasClass("nav-open") || isLocked()) {
+      if (!isLocked()) closeNav();
+      else openNav();
+    } else {
+      openNav();
+    }
+  });
+
+  $("#nav-close").on("click", function () {
+    if (isLocked()) setLocked(false);
+    closeNav();
+  });
+
+  $lock.on("change", function () {
+    setLocked($lock.is(":checked"));
+  });
+
+  $backdrop.on("click", function () {
+    closeNav();
+  });
+
+  $sidebar.on("mouseenter focusin", cancelAutoHide);
+  $sidebar.on("mouseleave focusout", function (e) {
+    var related = e.relatedTarget;
+    if (related && $sidebar[0].contains(related)) return;
+    scheduleAutoHide();
+  });
+
+  $(document).on("keydown", function (e) {
+    if (e.key === "Escape") {
+      $results.removeClass("open");
+      if (!isLocked()) closeNav();
+    }
+  });
+
+  // Debounced search (jQuery / AJAX-style async feel)
+  var searchReq = 0;
+  $search.on("input", function () {
+    var q = $search.val();
+    var req = ++searchReq;
+    $results.html('<div class="hint">Searching…</div>').addClass("open");
+    // microtask delay mimics async / AJAX without a server
+    setTimeout(function () {
+      if (req !== searchReq) return;
+      renderResults(q);
+    }, 120);
+  });
+
+  $search.on("focus", function () {
+    if ($.trim($search.val())) renderResults($search.val());
+  });
+
+  $search.on("keydown", function (e) {
+    if (e.key === "ArrowDown") {
+      e.preventDefault();
+      moveActive(1);
+    } else if (e.key === "ArrowUp") {
+      e.preventDefault();
+      moveActive(-1);
+    } else if (e.key === "Enter") {
+      var $active = $results.find(".result.active");
+      if (!$active.length) $active = $results.find(".result").first();
+      if ($active.length) {
+        e.preventDefault();
+        goToId($active.attr("data-id"));
+      }
+    } else if (e.key === "Escape") {
+      $results.removeClass("open");
+      $search.blur();
+    }
+  });
+
+  $results.on("click", ".result", function () {
+    goToId($(this).attr("data-id"));
+  });
+
+  $(document).on("click", function (e) {
+    if (!$(e.target).closest(".search-wrap").length) {
+      $results.removeClass("open").attr("aria-hidden", "true");
+    }
+  });
+
+  $(".toc-compact").on("click", "a[href^='#']", function () {
+    $(".toc-compact a").removeClass("is-active");
+    $(this).addClass("is-active");
+    if (!isLocked()) {
+      // allow hash navigation then hide
+      setTimeout(closeNav, 50);
+    }
+  });
+
+  // Flip cards: click (or Enter / Space) to turn a card over
+  $(".markdown-body").on("click", ".flip-card", function () {
+    var $card = $(this).toggleClass("is-flipped");
+    $card.attr("aria-pressed", $card.hasClass("is-flipped") ? "true" : "false");
+  });
+
+  // Downloads: Markdown from the embedded source, PDF through the print dialog
+  $("#download-md").on("click", function () {
+    var source = document.getElementById("md-source");
+    if (!source) return;
+    var blob = new Blob([JSON.parse(source.textContent)], { type: "text/markdown;charset=utf-8" });
+    var url = URL.createObjectURL(blob);
+    var link = document.createElement("a");
+    link.href = url;
+    link.download = source.getAttribute("data-filename") || "book.md";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(function () {
+      URL.revokeObjectURL(url);
+    }, 1000);
+  });
+
+  $("#download-pdf").on("click", function () {
+    window.print();
+  });
+
+  // Print every practice answer, then restore what the reader had collapsed
+  var openedForPrint = [];
+  window.addEventListener("beforeprint", function () {
+    openedForPrint = $(".markdown-body details:not([open])").attr("open", "").toArray();
+  });
+  window.addEventListener("afterprint", function () {
+    $(openedForPrint).removeAttr("open");
+    openedForPrint = [];
+  });
+
+  // "Back to Contents" links open the drawer
+  $(document).on("click", 'a[href="#contents"]', function (e) {
+    e.preventDefault();
+    openNav();
+    history.pushState(null, "", "#contents");
+    $("#sidebar-nav").scrollTop(0);
+  });
+
+  // Highlight TOC for current hash on load
+  if (location.hash && location.hash.length > 1) {
+    var hid = location.hash.slice(1);
+    $('.toc-compact a[href="#' + hid + '"]').addClass("is-active");
+  }
+
+  var banner = document.getElementById("js-required");
+  if (banner) banner.hidden = true;
+})(typeof jQuery !== "undefined" ? jQuery : null);
+  </script>
+</body>
+</html>

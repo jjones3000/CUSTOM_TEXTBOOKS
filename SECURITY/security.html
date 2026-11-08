@@ -1,0 +1,2233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Security tools for Ubuntu</title>
+  <script>
+    (function () {
+      try {
+        var mobile = window.matchMedia("(max-width: 840px)").matches;
+        var stored = localStorage.getItem("security-sidebar");
+        if (mobile ? stored !== "open" : stored === "closed") {
+          document.documentElement.classList.add("sidebar-closed");
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <style>
+    :root {
+      --bg: #f6f5f3;
+      --surface: #ffffff;
+      --text: #1c1917;
+      --muted: #57534e;
+      --line: #e6e2db;
+      --sidebar: #ffffff;
+      --sidebar-raised: #f6f5f3;
+      --sidebar-text: #1c1917;
+      --sidebar-muted: #57534e;
+      --accent: #c2410c;
+      --accent-deep: #9a3412;
+      --accent-soft: #fff4e8;
+      --code: #f8f7f5;
+      --sidebar-width: 308px;
+      --header-offset: 5.25rem;
+      --shadow: 0 16px 40px rgba(28, 25, 23, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+
+    html { color-scheme: light; }
+
+    body {
+      margin: 0;
+      color: var(--text);
+      background: var(--bg);
+      font-family: "Segoe UI", "Helvetica Neue", sans-serif;
+      font-size: 16.5px;
+      line-height: 1.55;
+    }
+
+    .layout {
+      display: flex;
+      height: 100dvh;
+      overflow: hidden;
+    }
+
+    .sidebar {
+      width: var(--sidebar-width);
+      flex: none;
+      display: flex;
+      flex-direction: column;
+      background: var(--sidebar);
+      color: var(--sidebar-text);
+      border-right: 1px solid var(--line);
+      overflow: hidden;
+      transition: width 0.2s ease, transform 0.2s ease;
+    }
+
+    html.sidebar-closed .sidebar {
+      width: 0;
+      border-right-width: 0;
+    }
+
+    .sidebar-head,
+    .sidebar-search,
+    .sidebar-foot {
+      flex: none;
+      padding: 0.9rem 1rem;
+    }
+
+    .sidebar-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .sidebar-head h2 {
+      margin: 0;
+      font-size: 0.78rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      font-weight: 700;
+    }
+
+    .text-btn {
+      border: 0;
+      background: transparent;
+      color: var(--sidebar-muted);
+      font: inherit;
+      font-size: 0.78rem;
+      cursor: pointer;
+      padding: 0.2rem 0.15rem;
+    }
+
+    .text-btn:hover { color: var(--text); }
+
+    .sidebar-search input {
+      width: 100%;
+      border: 1px solid var(--line);
+      background: var(--sidebar-raised);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 0.55rem 0.7rem;
+      font: inherit;
+      font-size: 0.92rem;
+    }
+
+    .sidebar-search input::placeholder { color: #78716c; }
+
+    .search-meta {
+      margin: 0.45rem 0 0;
+      color: var(--muted);
+      font-size: 0.78rem;
+    }
+
+    .search-hit {
+      outline: 2px solid rgba(194, 65, 12, 0.35);
+      outline-offset: 2px;
+      background: rgba(255, 244, 232, 0.65);
+      border-radius: 6px;
+    }
+
+    mark.search-mark {
+      background: #fde68a;
+      color: inherit;
+      padding: 0 0.1em;
+      border-radius: 3px;
+    }
+
+    .toc {
+      flex: 1;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      padding: 0.45rem 0.65rem 1rem;
+      scrollbar-color: #d6d3d1 transparent;
+    }
+
+    .toc details { margin: 0.15rem 0; }
+    .toc details[hidden] { display: none; }
+
+    .toc summary {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      list-style: none;
+      cursor: pointer;
+      padding: 0.48rem 0.45rem;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      font-weight: 650;
+      color: var(--sidebar-text);
+    }
+
+    .toc summary::-webkit-details-marker { display: none; }
+
+    .toc summary::before {
+      content: "";
+      width: 0.42rem;
+      height: 0.42rem;
+      flex: none;
+      border-right: 2px solid currentColor;
+      border-bottom: 2px solid currentColor;
+      transform: rotate(-45deg);
+      margin-left: 0.15rem;
+      color: #78716c;
+    }
+
+    .toc details[open] > summary::before { transform: rotate(45deg) translate(-1px, -1px); }
+
+    .toc summary:hover,
+    .toc details.has-active > summary { background: var(--sidebar-raised); }
+
+    .sum-label { flex: 1; }
+
+    .sum-count {
+      color: #78716c;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+
+    .toc a {
+      display: block;
+      margin-left: 1.15rem;
+      padding: 0.32rem 0.55rem;
+      border-radius: 7px;
+      color: var(--sidebar-muted);
+      text-decoration: none;
+      font-size: 0.9rem;
+    }
+
+    .toc a[hidden] { display: none; }
+
+    .toc a:hover { color: var(--text); background: var(--sidebar-raised); }
+
+    .toc a.active {
+      color: var(--accent-deep);
+      background: var(--accent-soft);
+    }
+
+    .toc-empty {
+      margin: 0.8rem 0.4rem;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .sidebar-foot {
+      border-top: 1px solid var(--line);
+    }
+
+    .sidebar-foot a {
+      color: var(--sidebar-muted);
+      text-decoration: none;
+      font-size: 0.88rem;
+    }
+
+    .sidebar-foot a:hover { color: var(--text); }
+
+    .backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      border: 0;
+      background: rgba(28, 25, 23, 0.12);
+      z-index: 25;
+    }
+
+    .main {
+      flex: 1;
+      min-width: 0;
+      overflow-y: auto;
+      scroll-behavior: smooth;
+      background:
+        radial-gradient(900px 280px at 0% -10%, rgba(194, 65, 12, 0.08), transparent 60%),
+        var(--bg);
+    }
+
+    .main-header {
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      display: flex;
+      align-items: center;
+      gap: 0.9rem;
+      padding: 0.85rem 1.4rem;
+      background: rgba(246, 245, 243, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .menu-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      border: 1px solid #d6d3d1;
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 0.4rem 0.75rem;
+      font: inherit;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+
+    .menu-btn:hover { border-color: #a8a29e; }
+
+    .menu-icon {
+      width: 0.95rem;
+      height: 0.7rem;
+      display: inline-flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .menu-icon span {
+      display: block;
+      height: 2px;
+      background: currentColor;
+      border-radius: 2px;
+    }
+
+    .titles { min-width: 0; }
+
+    .eyebrow {
+      margin: 0;
+      color: var(--accent-deep);
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .main-header h1 {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 700;
+      line-height: 1.25;
+    }
+
+    .content {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 1.6rem 1.5rem 4rem;
+    }
+
+    .lede {
+      font-size: 1.08rem;
+      max-width: 68ch;
+    }
+
+    .note {
+      background: var(--accent-soft);
+      border-left: 3px solid var(--accent);
+      padding: 0.85rem 1rem;
+      border-radius: 0 10px 10px 0;
+      max-width: 72ch;
+    }
+
+    .page-toc {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 1rem 1.15rem 0.7rem;
+      box-shadow: var(--shadow);
+    }
+
+    .page-toc p {
+      margin: 0 0 0.45rem;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .page-toc ol {
+      margin: 0;
+      padding: 0;
+      columns: 2;
+      column-gap: 1.5rem;
+      list-style: none;
+    }
+
+    .page-toc li { break-inside: avoid; margin: 0.15rem 0; }
+
+    .page-toc a {
+      display: flex;
+      gap: 0.55rem;
+      color: var(--text);
+      text-decoration: none;
+      padding: 0.28rem 0;
+    }
+
+    .page-toc a:hover { color: var(--accent-deep); }
+
+    .page-toc .num {
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+      font-weight: 700;
+      min-width: 1.3rem;
+    }
+
+    section {
+      margin-top: 2.4rem;
+      scroll-margin-top: var(--header-offset);
+    }
+
+    section h2 {
+      margin: 0 0 0.7rem;
+      font-size: 1.45rem;
+      line-height: 1.25;
+      scroll-margin-top: var(--header-offset);
+    }
+
+    .primer-title {
+      margin: 1.7rem 0 0.45rem;
+      font-size: 1.15rem;
+      scroll-margin-top: var(--header-offset);
+    }
+
+    section:target h2 {
+      box-shadow: inset 3px 0 0 var(--accent);
+      padding-left: 0.7rem;
+    }
+
+    p { max-width: 72ch; }
+
+    a { color: var(--accent-deep); }
+
+    .table-wrap {
+      overflow-x: auto;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 520px;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 0.72rem 0.9rem;
+      border-bottom: 1px solid var(--line);
+      vertical-align: top;
+    }
+
+    thead th {
+      font-size: 0.74rem;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--muted);
+      background: #faf7f2;
+    }
+
+    tbody th {
+      font-weight: 700;
+      white-space: nowrap;
+      width: 22%;
+    }
+
+    td p {
+      margin: 0 0 0.45rem;
+      max-width: none;
+    }
+
+    td p:last-child { margin-bottom: 0; }
+
+    .cmd-table tbody th {
+      white-space: normal;
+      width: 46%;
+      font-weight: 600;
+    }
+
+    tbody tr:last-child th,
+    tbody tr:last-child td { border-bottom: 0; }
+
+    tbody tr:target { background: var(--accent-soft); }
+
+    tr { scroll-margin-top: var(--header-offset); }
+
+    code {
+      font-family: ui-monospace, "Cascadia Code", "SFMono-Regular", Consolas, monospace;
+      font-size: 0.9em;
+      background: #efeae3;
+      padding: 0.08em 0.32em;
+      border-radius: 4px;
+    }
+
+    .cmd-wrap {
+      margin: 1rem 0 0.4rem;
+      border-radius: 14px;
+      overflow: hidden;
+      background: var(--code);
+      color: var(--text);
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow);
+      max-width: 760px;
+    }
+
+    .cmd-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.4rem 0.55rem 0.4rem 0.9rem;
+      color: var(--muted);
+      font-size: 0.78rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      border-bottom: 1px solid var(--line);
+      background: #ffffff;
+    }
+
+    .copy {
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 0.22rem 0.65rem;
+      font: inherit;
+      font-size: 0.75rem;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+
+    .copy:hover { background: var(--accent-soft); }
+
+    pre {
+      margin: 0;
+      padding: 0.2rem 1rem 1rem;
+      overflow-x: auto;
+    }
+
+    pre code {
+      background: transparent;
+      padding: 0;
+      color: inherit;
+      font-size: 0.88rem;
+      line-height: 1.55;
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.9rem;
+    }
+
+    .tool-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 1rem 1.05rem 0.9rem;
+      box-shadow: var(--shadow);
+      scroll-margin-top: var(--header-offset);
+    }
+
+    .tool-card:target { outline: 2px solid var(--accent); }
+
+    .tool-card h3 { margin: 0 0 0.4rem; font-size: 1.05rem; }
+
+    .tool-card p { margin: 0.4rem 0; }
+
+    .tool-notes {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      margin-top: 1.25rem;
+    }
+
+    .tool-note {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 0.9rem 1.05rem 0.95rem;
+      box-shadow: var(--shadow);
+      scroll-margin-top: var(--header-offset);
+    }
+
+    .tool-note:target { outline: 2px solid var(--accent); }
+
+    .tool-note h3 { margin: 0 0 0.35rem; font-size: 1.05rem; }
+
+    .tool-note p { margin: 0.4rem 0 0; }
+
+    .checks { padding-left: 1.15rem; max-width: 72ch; }
+    .checks li { margin: 0.4rem 0; }
+    .checks strong { font-weight: 700; }
+
+    .ref-list {
+      margin: 0.6rem 0 1.4rem;
+      padding: 0;
+      list-style: none;
+      max-width: 72ch;
+    }
+
+    .ref-list li {
+      margin: 0.55rem 0;
+      padding: 0.7rem 0.85rem;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+    }
+
+    .ref-list a {
+      display: block;
+      font-weight: 700;
+      text-decoration: none;
+      color: var(--accent-deep);
+    }
+
+    .ref-list a:hover { text-decoration: underline; }
+
+    .ref-list .url {
+      display: block;
+      margin-top: 0.2rem;
+      color: var(--muted);
+      font-size: 0.88rem;
+      word-break: break-all;
+    }
+
+    .ref-list .blurb {
+      display: block;
+      margin-top: 0.35rem;
+      color: var(--text);
+      font-size: 0.95rem;
+    }
+
+    .addr-split {
+      display: grid;
+      gap: 0.75rem;
+      max-width: 720px;
+      margin: 1rem 0 0.4rem;
+    }
+
+    .addr-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 0.85rem 1rem;
+      box-shadow: var(--shadow);
+    }
+
+    .addr-card p {
+      margin: 0 0 0.55rem;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--muted);
+      max-width: none;
+    }
+
+    .addr-parts {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      align-items: stretch;
+      font-family: ui-monospace, "Cascadia Code", "SFMono-Regular", Consolas, monospace;
+      font-size: 1.05rem;
+    }
+
+    .addr-parts span {
+      display: inline-flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 0.15rem;
+      padding: 0.45rem 0.7rem;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: #f8f7f5;
+    }
+
+    .addr-parts .net {
+      background: var(--accent-soft);
+      border-color: #f0c9a8;
+    }
+
+    .addr-parts .label {
+      font-family: "Segoe UI", "Helvetica Neue", sans-serif;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .addr-parts .value { font-weight: 700; color: var(--text); }
+
+    footer.page-end {
+      margin-top: 2.8rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    @media (max-width: 840px) {
+      .sidebar {
+        position: fixed;
+        inset: 0 auto 0 0;
+        width: min(320px, 88vw);
+        z-index: 30;
+        transform: translateX(-105%);
+        box-shadow: var(--shadow);
+      }
+
+      html.sidebar-closed .sidebar { width: min(320px, 88vw); }
+
+      html:not(.sidebar-closed) .sidebar { transform: none; }
+
+      html:not(.sidebar-closed) .backdrop { display: block; }
+
+      .page-toc ol,
+      .cards { columns: 1; grid-template-columns: 1fr; }
+
+      .content { padding: 1.2rem 1rem 3rem; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .sidebar,
+      .main { scroll-behavior: auto; transition: none; }
+    }
+
+    @media print {
+      .sidebar, .backdrop, .main-header, .copy, .cmd-bar { display: none !important; }
+      .layout, .main { display: block; height: auto; overflow: visible; }
+      .content { max-width: none; }
+      a { color: inherit; }
+    }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <aside id="sidebar" class="sidebar" aria-label="Contents">
+      <div class="sidebar-head">
+        <h2>Contents</h2>
+        <button type="button" class="text-btn" id="toggle-sections">Collapse all</button>
+      </div>
+      <div class="sidebar-search">
+        <input id="toc-filter" type="search" placeholder="Search page keywords" aria-label="Search page keywords" autocomplete="off">
+        <p class="search-meta" id="search-meta" hidden></p>
+      </div>
+      <nav class="toc" id="toc" aria-label="Table of contents">
+        <details open>
+          <summary><span class="sum-label">Network scanning</span><span class="sum-count">11</span></summary>
+          <a href="#network-scanning">Section overview</a>
+          <a href="#ip-addr">ip -4 addr</a>
+          <a href="#inet-vs-subnet">inet vs subnet</a>
+          <a href="#nmap">Nmap</a>
+          <a href="#nmap-primer">Nmap primer</a>
+          <a href="#masscan">Masscan</a>
+          <a href="#rustscan">RustScan</a>
+          <a href="#netcat">Netcat</a>
+          <a href="#wireshark">Wireshark</a>
+          <a href="#tcpdump">tcpdump</a>
+          <a href="#arp-scan">arp-scan</a>
+          <a href="#traceroute">traceroute</a>
+          <a href="#dnsutils">dnsutils</a>
+          <a href="#amass">Amass</a>
+          <a href="#theharvester">theHarvester</a>
+        </details>
+        <details open>
+          <summary><span class="sum-label">Web application testing</span><span class="sum-count">10</span></summary>
+          <a href="#web-application">Section overview</a>
+          <a href="#burp-suite">Burp Suite Community</a>
+          <a href="#owasp-zap">OWASP ZAP</a>
+          <a href="#nikto">Nikto</a>
+          <a href="#gobuster">Gobuster</a>
+          <a href="#feroxbuster">Feroxbuster</a>
+          <a href="#ffuf">ffuf</a>
+          <a href="#sqlmap">sqlmap</a>
+          <a href="#wpscan">WPScan</a>
+          <a href="#wpscan-primer">WPScan setup and use</a>
+          <a href="#wpscan-plugins">Enumerate plugins</a>
+          <a href="#wpscan-findings">Analyze WPScan findings</a>
+          <a href="#wpscan-scan-results">Example scan results</a>
+          <a href="#wpscan-backup-finding">Backup directory finding</a>
+          <a href="#wpscan-lab-report">Lab report example</a>
+          <a href="#wpscan-next-steps">Lab next steps</a>
+          <a href="#wpscan-workflow">WPScan to report workflow</a>
+          <a href="#whatweb">WhatWeb</a>
+          <a href="#testssl">testssl.sh</a>
+        </details>
+        <details open>
+          <summary><span class="sum-label">Password auditing</span><span class="sum-count">7</span></summary>
+          <a href="#password-auditing">Section overview</a>
+          <a href="#john">John the Ripper</a>
+          <a href="#hashcat">Hashcat</a>
+          <a href="#hydra">Hydra</a>
+          <a href="#medusa">Medusa</a>
+          <a href="#cewl">CeWL</a>
+          <a href="#crunch">Crunch</a>
+          <a href="#hashid">hashid</a>
+        </details>
+        <details open>
+          <summary><span class="sum-label">Vulnerability assessment</span><span class="sum-count">8</span></summary>
+          <a href="#exploitation">Section overview</a>
+          <a href="#metasploit">Metasploit Framework</a>
+          <a href="#metasploit-primer">Metasploit database setup</a>
+          <a href="#metasploit-arp-sweep">arp_sweep discovery</a>
+          <a href="#metasploit-db-nmap">db_nmap host discovery</a>
+          <a href="#metasploit-gateway-scan">Gateway port scan</a>
+          <a href="#searchsploit">SearchSploit</a>
+          <a href="#nuclei">Nuclei</a>
+          <a href="#openvas">Greenbone/OpenVAS</a>
+          <a href="#lynis">Lynis</a>
+          <a href="#trivy">Trivy</a>
+          <a href="#gvm">GVM</a>
+          <a href="#exploitdb">ExploitDB</a>
+        </details>
+        <details open>
+          <summary><span class="sum-label">Wireless security</span><span class="sum-count">6</span></summary>
+          <a href="#wireless">Section overview</a>
+          <a href="#aircrack-ng">Aircrack-ng</a>
+          <a href="#kismet">Kismet</a>
+          <a href="#bettercap">Bettercap</a>
+          <a href="#wifite">Wifite</a>
+          <a href="#reaver">Reaver</a>
+          <a href="#hcxdumptool">hcxdumptool</a>
+        </details>
+        <details open>
+          <summary><span class="sum-label">Forensics and reversing</span><span class="sum-count">10</span></summary>
+          <a href="#forensics">Section overview</a>
+          <a href="#ghidra">Ghidra</a>
+          <a href="#radare2">Radare2</a>
+          <a href="#binwalk">Binwalk</a>
+          <a href="#volatility">Volatility 3</a>
+          <a href="#autopsy">Autopsy</a>
+          <a href="#foremost">Foremost</a>
+          <a href="#exiftool">ExifTool</a>
+          <a href="#strace">strace</a>
+          <a href="#ltrace">ltrace</a>
+          <a href="#gdb">GDB</a>
+        </details>
+        <details open>
+          <summary><span class="sum-label">One-command toolkit</span></summary>
+          <a href="#toolkit">Install a starting set</a>
+        </details>
+        <details open>
+          <summary><span class="sum-label">Install separately</span><span class="sum-count">4</span></summary>
+          <a href="#additional-tools">Section overview</a>
+          <a href="#metasploit-detail">Metasploit Framework</a>
+          <a href="#burp-suite-detail">Burp Suite Community</a>
+          <a href="#owasp-zap-detail">OWASP ZAP</a>
+          <a href="#ghidra-detail">Ghidra</a>
+        </details>
+        <details open>
+          <summary><span class="sum-label">References</span><span class="sum-count">7</span></summary>
+          <a href="#references">Section overview</a>
+          <a href="#ref-network">1. Network scanning</a>
+          <a href="#ref-web">2. Web application testing</a>
+          <a href="#ref-exploitation">4. Vulnerability assessment</a>
+          <a href="#ref-forensics">6. Forensics and reversing</a>
+          <a href="#ref-packages">7–8. Packages and separate installs</a>
+          <a href="#ref-labs">Labs</a>
+          <a href="#ref-courses">Courses</a>
+          <a href="#ref-books">Books</a>
+        </details>
+        <p class="toc-empty" id="toc-empty" hidden>No matching entries.</p>
+      </nav>
+      <div class="sidebar-foot">
+        <a href="#top">Back to top</a>
+      </div>
+    </aside>
+
+    <button type="button" class="backdrop" id="backdrop" aria-label="Close menu"></button>
+
+    <div class="main" id="main">
+      <header class="main-header">
+        <button type="button" class="menu-btn" id="menu-toggle" aria-controls="sidebar" aria-expanded="true">
+          <span class="menu-icon" aria-hidden="true"><span></span><span></span><span></span></span>
+          Contents
+        </button>
+        <div class="titles">
+          <p class="eyebrow">Ubuntu 22.04 and 24.04</p>
+          <h1 id="top">Security tools for Ubuntu</h1>
+        </div>
+      </header>
+
+      <article class="content">
+        <p class="lede">A reference list of ethical hacking, penetration testing, network analysis, vulnerability scanning, and digital forensics tools you can install on Ubuntu 22.04 or 24.04.</p>
+        <p>Most are free and open source, and many are included in Kali Linux. You do not need Kali Linux to use them.</p>
+        <p class="note">Use these tools only on accounts, hashes, and systems you own or are authorized to assess.</p>
+
+        <nav class="page-toc" aria-label="On this page">
+          <p>On this page</p>
+          <ol>
+            <li><a href="#network-scanning"><span class="num">01</span>Network scanning and reconnaissance</a></li>
+            <li><a href="#web-application"><span class="num">02</span>Web application security testing</a></li>
+            <li><a href="#password-auditing"><span class="num">03</span>Password auditing and authentication</a></li>
+            <li><a href="#exploitation"><span class="num">04</span>Exploitation and vulnerability assessment</a></li>
+            <li><a href="#wireless"><span class="num">05</span>Wireless network security</a></li>
+            <li><a href="#forensics"><span class="num">06</span>Digital forensics and reverse engineering</a></li>
+            <li><a href="#toolkit"><span class="num">07</span>Install a toolkit in one command</a></li>
+            <li><a href="#additional-tools"><span class="num">08</span>Tools worth installing separately</a></li>
+            <li><a href="#references"><span class="num">09</span>References</a></li>
+          </ol>
+        </nav>
+
+        <section id="network-scanning" data-spy>
+          <h2>1. Network scanning and reconnaissance</h2>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th scope="col">Tool</th><th scope="col">Purpose</th></tr>
+              </thead>
+              <tbody>
+                <tr id="nmap" data-spy><th scope="row">Nmap</th><td>Discover hosts, open ports, services, and operating systems. <a href="#nmap-primer">Quick primer</a></td></tr>
+                <tr id="masscan" data-spy><th scope="row">Masscan</th><td>Extremely fast port scanning across large networks</td></tr>
+                <tr id="rustscan" data-spy><th scope="row">RustScan</th><td>Fast port discovery with Nmap integration</td></tr>
+                <tr id="netcat" data-spy><th scope="row">Netcat</th><td>Network connections, port testing, and debugging</td></tr>
+                <tr id="wireshark" data-spy><th scope="row">Wireshark</th><td>Graphical packet capture and network protocol analysis</td></tr>
+                <tr id="tcpdump" data-spy><th scope="row">tcpdump</th><td>Command-line network packet capture</td></tr>
+                <tr id="arp-scan" data-spy><th scope="row">arp-scan</th><td>Discover devices on a local network</td></tr>
+                <tr id="traceroute" data-spy><th scope="row">traceroute</th><td>Trace network paths</td></tr>
+                <tr id="dnsutils" data-spy><th scope="row">dnsutils</th><td>DNS reconnaissance using <code>dig</code> and <code>nslookup</code></td></tr>
+                <tr id="amass" data-spy><th scope="row">Amass</th><td>Domain and subdomain discovery</td></tr>
+                <tr id="theharvester" data-spy><th scope="row">theHarvester</th><td>Gather publicly available domain, email, and host information</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>Install several of these from Ubuntu’s repositories:</p>
+          <div class="cmd-wrap">
+            <div class="cmd-bar"><span>bash</span><button type="button" class="copy">Copy</button></div>
+            <pre><code>sudo apt update
+sudo apt install -y \
+  nmap \
+  netcat-openbsd \
+  wireshark \
+  tcpdump \
+  arp-scan \
+  traceroute \
+  dnsutils</code></pre>
+          </div>
+
+          <h3 class="primer-title" id="ip-addr" data-spy>Check your own IPv4 addresses: <code>ip -4 addr</code></h3>
+          <p>Before you scan anything, it helps to know which addresses your Ubuntu machine is using. Run:</p>
+          <div class="cmd-wrap">
+            <div class="cmd-bar"><span>bash</span><button type="button" class="copy">Copy</button></div>
+            <pre><code>ip -4 addr</code></pre>
+          </div>
+          <p>The <code>-4</code> flag tells the <code>ip</code> command to display only IPv4 addresses, excluding IPv6 addresses.</p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th scope="col">Component</th><th scope="col">Meaning</th></tr>
+              </thead>
+              <tbody>
+                <tr><th scope="row"><code>ip</code></th><td>Linux utility for displaying and managing network interfaces, IP addresses, and routing.</td></tr>
+                <tr><th scope="row"><code>-4</code></th><td>Restricts output to IPv4 addresses.</td></tr>
+                <tr><th scope="row"><code>addr</code></th><td>Short for <code>address</code>; displays IP address information for network interfaces.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>Other useful variations:</p>
+          <div class="cmd-wrap">
+            <div class="cmd-bar"><span>bash</span><button type="button" class="copy">Copy</button></div>
+            <pre><code>ip addr       # Show both IPv4 and IPv6 addresses
+ip -4 addr    # Show only IPv4 addresses
+ip -6 addr    # Show only IPv6 addresses
+ip -br addr   # Show a brief summary of interfaces and addresses</code></pre>
+          </div>
+          <p>Why <code>-4</code>? Linux supports two major versions of the Internet Protocol:</p>
+          <ul class="checks">
+            <li><strong>IPv4.</strong> Uses 32-bit addresses, such as <code>192.168.12.246</code>.</li>
+            <li><strong>IPv6.</strong> Uses 128-bit addresses, such as <code>2001:db8::1</code>.</li>
+          </ul>
+          <p>In a typical line such as <code>inet 192.168.12.246/24</code> under an interface such as <code>eth0</code> or <code>wlan0</code>, that value is your computer’s IPv4 address with a 24-bit network prefix. You will also see <code>127.0.0.1/8</code> on <code>lo</code>, which is the loopback address for the local machine only.</p>
+          <p>Use this when you need your own IP for lab notes, to confirm you are on the expected network, or to choose a local scan range. It does not scan other hosts.</p>
+
+          <h3 class="primer-title" id="inet-vs-subnet" data-spy><code>inet</code> vs the subnet</h3>
+          <p><code>inet</code> stands for Internet (as in Internet Protocol). In Linux networking commands such as <code>ip addr</code>, <code>inet</code> identifies an IPv4 address assigned to a network interface. An IPv6 address is labeled <code>inet6</code> instead.</p>
+          <p>They are closely related, but they are not the same thing. <code>inet</code> shows your computer’s IP address and subnet prefix. The subnet identifies the entire network.</p>
+          <p>Example output:</p>
+          <div class="cmd-wrap">
+            <div class="cmd-bar"><span>example output</span></div>
+            <pre><code>inet 192.168.12.246/24</code></pre>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th scope="col">Component</th><th scope="col">Value</th><th scope="col">Meaning</th></tr>
+              </thead>
+              <tbody>
+                <tr><th scope="row"><code>inet</code></th><td><code>192.168.12.246/24</code></td><td>Your computer’s IPv4 address and prefix</td></tr>
+                <tr><th scope="row">IP address</th><td><code>192.168.12.246</code></td><td>Your specific computer</td></tr>
+                <tr><th scope="row"><code>/24</code></th><td><code>255.255.255.0</code></td><td>Subnet mask</td></tr>
+                <tr><th scope="row">Subnet</th><td><code>192.168.12.0/24</code></td><td>Your entire local network</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>They look similar because a <code>/24</code> prefix means the first 24 bits (the first three octets) identify the network:</p>
+          <div class="addr-split" aria-hidden="false">
+            <div class="addr-card">
+              <p>Your computer’s IP address</p>
+              <div class="addr-parts">
+                <span class="net"><span class="label">Network portion</span><span class="value">192.168.12</span></span>
+                <span><span class="label">Host</span><span class="value">.246</span></span>
+              </div>
+            </div>
+            <div class="addr-card">
+              <p>Subnet address</p>
+              <div class="addr-parts">
+                <span class="net"><span class="label">Network portion</span><span class="value">192.168.12</span></span>
+                <span><span class="label">Host bits zeroed</span><span class="value">.0</span></span>
+              </div>
+            </div>
+          </div>
+          <p>The key difference: <code>192.168.12.246/24</code> identifies your computer’s address within the network. <code>192.168.12.0/24</code> identifies the entire network.</p>
+          <p>A <code>/24</code> subnet normally has up to 254 usable host addresses, including your computer at <code>.246</code>.</p>
+          <p class="note">For a Metasploit or Nmap discovery scan of the local network, use <code>192.168.12.0/24</code>, not only <code>192.168.12.246</code>. Replace those numbers with the network from your own <code>ip -4 addr</code> output.</p>
+
+          <h3 class="primer-title" id="nmap-primer" data-spy>A very quick Nmap primer</h3>
+          <p>Nmap checks which hosts respond and which TCP ports accept connections. Scan only hosts and networks you are allowed to test. The addresses below are documentation examples; replace them with your own target.</p>
+          <div class="table-wrap">
+            <table class="cmd-table">
+              <thead>
+                <tr><th scope="col">Command</th><th scope="col">What you learn</th></tr>
+              </thead>
+              <tbody>
+                <tr><th scope="row"><code>nmap -sn 192.0.2.0/24</code></th><td>Which addresses answer. This does not scan ports.</td></tr>
+                <tr><th scope="row"><code>nmap 192.0.2.10</code></th><td>The default set of common TCP ports on one host.</td></tr>
+                <tr><th scope="row"><code>nmap -sV -p 22,80,443 192.0.2.10</code></th><td>The service and version on only those ports.</td></tr>
+                <tr><th scope="row"><code>sudo nmap -O 192.0.2.10</code></th><td>A best-effort operating-system guess. This needs root and is often uncertain.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>A version scan can look like this. The host, versions, and timing are an illustration, not a live scan:</p>
+          <div class="cmd-wrap">
+            <div class="cmd-bar"><span>example output</span></div>
+            <pre><code>Starting Nmap 7.94 ( https://nmap.org )
+Nmap scan report for 192.0.2.10
+Host is up (0.012s latency).
+
+PORT     STATE  SERVICE VERSION
+21/tcp   open   ftp     vsftpd 2.3.4
+22/tcp   open   ssh     OpenSSH 8.9p1 Ubuntu 3ubuntu0.10
+80/tcp   open   http    Apache httpd 2.4.52
+443/tcp  closed https
+
+Service detection performed.
+Nmap done: 1 IP address (1 host up) scanned in 8.42 seconds</code></pre>
+          </div>
+          <p>Read each line as <code>port/protocol state service version</code>. <strong>Open</strong> means something is listening. <strong>Closed</strong> means the host replied and nothing is listening. <strong>Filtered</strong> means Nmap got no clear answer, often because a firewall dropped the probe. Here port 443 is closed, while 21, 22, and 80 are open.</p>
+          <p class="note"><strong>Port 21 is the vulnerable example.</strong> The version column says <code>vsftpd 2.3.4</code>. Copies of that release from a short window in 2011 shipped with a backdoor, <a href="https://nvd.nist.gov/vuln/detail/CVE-2011-2523">CVE-2011-2523</a>. A person who can reach the FTP port can send a crafted login and get a shell on the host without a real password. On a test you are allowed to run, record the banner, confirm it is that version, and report it. The fix is to upgrade vsftpd or remove the service.</p>
+          <p>Without root, Nmap completes a normal TCP connection. With <code>sudo</code>, the usual scan is a SYN scan.</p>
+        </section>
+
+        <section id="web-application" data-spy>
+          <h2>2. Web application security testing</h2>
+          <p>Test only applications you are allowed to assess. Hosts such as <code>192.0.2.10</code> in the examples are documentation addresses; replace them with your own target.</p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th scope="col">Tool</th><th scope="col">Basic information</th></tr>
+              </thead>
+              <tbody>
+                <tr id="burp-suite" data-spy>
+                  <th scope="row">Burp Suite Community</th>
+                  <td>
+                    <p>A desktop proxy. Point the browser at it and Burp sits between the browser and the site, so you can read a request, change it, and send it again. That is the usual way to inspect logins, cookies, and API calls by hand.</p>
+                    <p>The Community edition is free. Install it from PortSwigger; it is not in the apt command below. To view HTTPS, the browser has to trust Burp’s local certificate. The usual local proxy address is <code>127.0.0.1:8080</code>.</p>
+                  </td>
+                </tr>
+                <tr id="owasp-zap" data-spy>
+                  <th scope="row">OWASP ZAP</th>
+                  <td>
+                    <p>A free proxy and scanner. It can intercept traffic the same way Burp does, crawl a site, and run an active scan that lists likely issues. The desktop app is for hands-on testing; a command-line package can run a scan unattended.</p>
+                    <p>Download it from <a href="https://www.zaproxy.org/download/">zaproxy.org</a>. It is not in the apt command below.</p>
+                  </td>
+                </tr>
+                <tr id="nikto" data-spy>
+                  <th scope="row">Nikto</th>
+                  <td>
+                    <p>Checks a web server for risky configuration: default files, outdated version banners, and options that are generally unsafe. It sends a lot of requests and often reports items that are not actually a problem, so treat the list as leads to verify.</p>
+                    <p>Installed by the apt command below. A first run is <code>nikto -h https://192.0.2.10</code>.</p>
+                  </td>
+                </tr>
+                <tr id="gobuster" data-spy>
+                  <th scope="row">Gobuster</th>
+                  <td>
+                    <p>Reads a wordlist and asks the server which of those names exist. <code>dir</code> looks for paths, <code>dns</code> looks for subdomains, and <code>vhost</code> looks for name-based virtual hosts. The package does not include a wordlist; you supply a text file with one name per line.</p>
+                    <p>Installed by the apt command below. A directory check looks like <code>gobuster dir -u https://192.0.2.10 -w wordlist.txt</code>.</p>
+                  </td>
+                </tr>
+                <tr id="feroxbuster" data-spy>
+                  <th scope="row">Feroxbuster</th>
+                  <td>
+                    <p>Also guesses paths from a wordlist, then keeps going inside directories it finds. One run can map a tree instead of a single level. You still bring your own wordlist.</p>
+                    <p>It is not in the apt command below. A recursive run looks like <code>feroxbuster -u https://192.0.2.10 -w wordlist.txt</code>.</p>
+                  </td>
+                </tr>
+                <tr id="ffuf" data-spy>
+                  <th scope="row">ffuf</th>
+                  <td>
+                    <p>A fast fuzzer. Put the word <code>FUZZ</code> where a name should change — in a path, a parameter, or a header — and ffuf substitutes each line of a wordlist. The same idea covers hidden paths, parameter names, and virtual hosts.</p>
+                    <p>It is not in the apt command below. A path check looks like <code>ffuf -u https://192.0.2.10/FUZZ -w wordlist.txt</code>.</p>
+                  </td>
+                </tr>
+                <tr id="sqlmap" data-spy>
+                  <th scope="row">sqlmap</th>
+                  <td>
+                    <p>Checks whether a value in a request is being placed into a SQL query unsafely. Give it a page you are allowed to test and a parameter, for example <code>sqlmap -u "https://192.0.2.10/item?id=1"</code>. It reports whether that parameter looks injectable.</p>
+                    <p>Installed by the apt command below.</p>
+                  </td>
+                </tr>
+                <tr id="wpscan" data-spy>
+                  <th scope="row">WPScan</th>
+                  <td>
+                    <p>Built for WordPress. It identifies the core version, themes, and plugins, and it can list usernames. Current releases compare those findings with a vulnerability database, which expects a free API token from the WPScan site.</p>
+                    <p>It is not in the apt command below. See <a href="#wpscan-primer">WPScan setup and use</a> for PATH install notes and first commands.</p>
+                  </td>
+                </tr>
+                <tr id="whatweb" data-spy>
+                  <th scope="row">WhatWeb</th>
+                  <td>
+                    <p>Reads headers, cookies, and page content, then names technologies it recognizes, such as the web server, a framework, or a CMS. Useful as a first pass before a deeper test.</p>
+                    <p>Installed by the apt command below. Run <code>whatweb https://192.0.2.10</code>.</p>
+                  </td>
+                </tr>
+                <tr id="testssl" data-spy>
+                  <th scope="row">testssl.sh</th>
+                  <td>
+                    <p>Connects to a host and reports TLS protocol versions, cipher suites, certificate problems, and known weak configurations. It assesses the handshake; it does not decrypt the site’s traffic.</p>
+                    <p>It is not in the apt command below. Run <code>testssl.sh https://192.0.2.10</code>.</p>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p>Install the tools available in Ubuntu’s repositories:</p>
+          <div class="cmd-wrap">
+            <div class="cmd-bar"><span>bash</span><button type="button" class="copy">Copy</button></div>
+            <pre><code>sudo apt install -y \
+  nikto \
+  gobuster \
+  sqlmap \
+  whatweb</code></pre>
+          </div>
+
+          <h3 class="primer-title" id="wpscan-primer" data-spy>WPScan setup and use</h3>
+          <p>WPScan is for WordPress security assessments only. It is not a general-purpose network scanner. Install it as a Ruby gem (not from the apt list above). After install, the executable often lands under your user gem bin directory and may not be on <code>PATH</code> yet.</p>
+
+          <h3 class="primer-title">Make WPScan available permanently</h3>
+          <p>This kind of temporary fix works only for the current terminal session:</p>
+          <div class="cmd-wrap">
+            <div class="cmd-bar"><span>bash</span><button type="button" class="copy">Copy</button></div>
+            <pre><code>PATH=$PATH:$HOME/.local/share/gem/ruby/3.3.0/bin</code></pre>
+          </div>
+          <p>The Ruby version folder (<code>3.3.0</code> here) may differ on your machine. Adjust the path if <code>gem environment</code> shows another version.</p>
+          <p>To make the change permanent:</p>
+          <div class="cmd-wrap">
+            <div class="cmd-bar"><span>bash</span><button type="button" class="copy">Copy</button></div>
+            <pre><code>echo 'export PATH="$PATH:$HOME/.local/share/gem/ruby/3.3.0/bin"' >> ~/.bashrc
+source ~/.bashrc</code></pre>
+          </div>
+          <p>Verify:</p>
+          <div class="cmd-wrap">
+            <div class="cmd-bar"><span>bash</span><button type="button" class="copy">Copy</button></div>
+            <pre><code>which wpscan
+wpscan --version</code></pre>
+          </div>
+
+          <h3 class="primer-title">Why WPScan asks for options</h3>
+          <p>If you run <code>wpscan</code> alone, you may see:</p>
+          <div class="cmd-wrap">
+            <div class="cmd-bar"><span>example output</span></div>
+            <pre><code>One of the following options is required:
+--url, --update, --help, --hh, --version</code></pre>
+          </div>
+          <p>That is normal. WPScan needs you to say what to do:</p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th scope="col">Command</th><th scope="col">Purpose</th></tr>
+              </thead>
+              <tbody>
+                <tr><th scope="row"><code>wpscan --version</code></th><td>Display installed version</td></tr>
+                <tr><th scope="row"><code>wpscan --help</code></th><td>Display available commands</td></tr>
+                <tr><th scope="row"><code>wpscan --update</code></th><td>Update WPScan’s local data</td></tr>
+                <tr><th scope="row"><code>wpscan --url URL</code></th><td>Scan a WordPress website</td></tr>
+                <tr><th scope="row"><code>wpscan --api-token TOKEN</code></th><td>Supply a WPScan vulnerability database API token alongside an operation</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h3 class="primer-title">First WordPress scans</h3>
+          <p>Only against WordPress sites you own or are authorized to assess. A general detection scan looks like:</p>
+          <div class="cmd-wrap">
+            <div class="cmd-bar"><span>bash</span><button type="button" class="copy">Copy</button></div>
+            <pre><code>wpscan --url https://YOUR-AUTHORIZED-LAB/ --api-token YOUR_API_TOKEN</code></pre>
+          </div>
+          <p>That command performs general WordPress detection. It may report core version, theme, interesting paths, and HTTP status patterns. It does not necessarily enumerate installed plugins.</p>
+          <p class="note">If a real API token was pasted into a chat, terminal log, shared screen, or command history, regenerate it in your WPScan account. WPScan may redact the token in its own output, but the token can still appear in the command you typed. Prefer placeholders such as <code>YOUR_API_TOKEN</code> in notes and docs.</p>
+
+          <h3 class="primer-title" id="wpscan-plugins" data-spy>Enumerate plugins</h3>
+          <p>To explicitly enumerate installed plugins:</p>
+          <div class="cmd-wrap">
+            <div class="cmd-bar"><span>bash</span><button type="button" class="copy">Copy</button></div>
+            <pre><code>wpscan --url https://YOUR-AUTHORIZED-LAB/ \
+  --enumerate ap \
+  --plugins-detection mixed \
+  --api-token YOUR_API_TOKEN</code></pre>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th scope="col">Flag</th><th scope="col">Meaning</th></tr>
+              </thead>
+              <tbody>
+                <tr><th scope="row"><code>--enumerate ap</code></th><td>Enumerate all detectable plugins, rather than only vulnerable ones. <code>vp</code> limits the focus to vulnerable plugins when vulnerability data is available.</td></tr>
+                <tr><th scope="row"><code>--plugins-detection mixed</code></th><td>Combine passive and active detection methods.</td></tr>
+                <tr><th scope="row"><code>--api-token</code></th><td>Optionally include your token so WPScan can look up vulnerability information for detected components.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>Plugin enumeration is not guaranteed to discover every installed plugin, especially if a plugin leaves no publicly detectable traces. A scan that reports “none identified” means none were detected, not that none are installed.</p>
+
+          <h3 class="primer-title">How WPScan differs from Nmap and Metasploit</h3>
+          <ul class="checks">
+            <li><strong>Nmap.</strong> Finds hosts, open ports, and network services.</li>
+            <li><strong>Metasploit.</strong> Provides scanners, vulnerability checks, and modules for authorized assessments.</li>
+            <li><strong>WPScan.</strong> Identifies WordPress installations, plugins, themes, and known WordPress-related issues.</li>
+          </ul>
+          <p>WPScan is not the right tool for router DNS, gateway admin ports, or other non-WordPress services such as the T-Mobile KVD21 gateway on <code>192.168.12.1</code>.</p>
+
+          <h3 class="primer-title" id="wpscan-findings" data-spy>Analyze WPScan findings</h3>
+          <p>WPScan can surface several useful items for a cybersecurity lab assignment. On one lab target, the most interesting item was a potentially exposed WordPress database backup directory. The same scan did not identify any installed WordPress plugins.</p>
+          <p class="note">WPScan findings are not necessarily confirmed vulnerabilities. Treat them as leads until you validate them within authorized scope.</p>
+
+          <h3 class="primer-title" id="wpscan-scan-results" data-spy>Example of what a scan discovered</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th scope="col">Finding</th><th scope="col">Interpretation</th></tr>
+              </thead>
+              <tbody>
+                <tr><th scope="row">WordPress core version</th><td>Reported as the latest version at scan time; informational unless a CVE is verified for that build</td></tr>
+                <tr><th scope="row">Astra Child theme 1.0.0</th><td>Theme detected; identification alone does not establish a vulnerability</td></tr>
+                <tr><th scope="row"><code>/wp-content/backup-db/</code></th><td>Possible database backup directory, often around 70% confidence</td></tr>
+                <tr><th scope="row">HTTP 403 responses</th><td>Some resources are access-restricted</td></tr>
+                <tr><th scope="row">HTTP 404 responses</th><td>Some requested paths were not found</td></tr>
+                <tr><th scope="row">WPScan API quota</th><td>Token requests remaining at scan time; useful to note in lab evidence</td></tr>
+                <tr><th scope="row">Plugins</th><td>None identified in a general detection scan without plugin enumeration flags</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>The 70% confidence finding does not prove that the backup directory contains files. A <code>403</code> response also does not establish that a database backup exists.</p>
+          <p>Example classification for a vulnerability assessment report:</p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th scope="col">Finding</th><th scope="col">Suggested severity</th><th scope="col">Explanation</th></tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">Potential database backup directory</th>
+                  <td>High if sensitive backups are exposed</td>
+                  <td>Could expose database contents, credentials, or personal information</td>
+                </tr>
+                <tr>
+                  <th scope="row">WordPress readme accessible</th>
+                  <td>Low / Informational</td>
+                  <td>Reveals installation information; generally not an exploitable vulnerability</td>
+                </tr>
+                <tr>
+                  <th scope="row">WP-Cron externally accessible</th>
+                  <td>Low / Informational</td>
+                  <td>Normal WordPress behavior, but may contribute to resource exhaustion under certain conditions</td>
+                </tr>
+                <tr>
+                  <th scope="row">WordPress core version reported</th>
+                  <td>Informational</td>
+                  <td>Version identification alone does not establish a core vulnerability</td>
+                </tr>
+                <tr>
+                  <th scope="row">Theme identification</th>
+                  <td>Informational</td>
+                  <td>Theme identification alone does not establish a vulnerability</td>
+                </tr>
+                <tr>
+                  <th scope="row">nginx and PHP-related headers</th>
+                  <td>Informational</td>
+                  <td>Identifies aspects of the web stack</td>
+                </tr>
+                <tr>
+                  <th scope="row"><code>robots.txt</code> accessible</th>
+                  <td>Informational</td>
+                  <td>Normal web functionality; may reveal publicly listed paths</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p>Those severity labels are preliminary assessments for lab writing, not verified CVSS scores.</p>
+
+          <h3 class="primer-title" id="wpscan-backup-finding" data-spy>Understand the backup directory finding</h3>
+          <p>A scan may report something like:</p>
+          <div class="cmd-wrap">
+            <div class="cmd-bar"><span>example output</span></div>
+            <pre><code>[+] A backup directory has been found:
+https://YOUR-AUTHORIZED-LAB/wp-content/backup-db/
+
+Confidence: 70%</code></pre>
+          </div>
+          <p>This is worth investigating because database backups can contain sensitive information. Notice the 70% confidence: WPScan has not established that the directory contains downloadable backups.</p>
+          <p>On an authorized lab, start by checking response headers only:</p>
+          <div class="cmd-wrap">
+            <div class="cmd-bar"><span>bash</span><button type="button" class="copy">Copy</button></div>
+            <pre><code>curl -I https://YOUR-AUTHORIZED-LAB/wp-content/backup-db/</code></pre>
+          </div>
+          <p>A <code>403 Forbidden</code> response means the server refuses that request. It does not necessarily mean the directory is empty, and it does not identify which backup plugin, if any, created it. WPScan’s finding also does not tell you whether the directory was populated manually or by a plugin.</p>
+          <p>Establish whether the path exists, whether access controls are configured correctly, and whether sensitive backup files are publicly accessible. Do not download or inspect a production database backup without explicit permission.</p>
+          <p>For a report, the appropriate wording is often:</p>
+          <p class="note">Potentially exposed database backup directory — requires validation.</p>
+
+          <h3 class="primer-title" id="wpscan-lab-report" data-spy>Turn a finding into a lab report entry</h3>
+          <p>Example of a professionally structured finding based on that scan result:</p>
+          <div class="tool-note">
+            <h3>Finding 001 — Potential WordPress Backup Exposure</h3>
+            <p><strong>Status:</strong> Unverified</p>
+            <p><strong>Description.</strong> WPScan identified a possible database backup directory under <code>/wp-content/backup-db/</code> with 70% detection confidence.</p>
+            <p><strong>Potential impact.</strong> If database backup files are publicly accessible, unauthorized users may be able to retrieve sensitive information, including application data or credentials.</p>
+            <p><strong>Evidence.</strong> WPScan reported the backup directory through aggressive direct-access detection.</p>
+            <p><strong>Recommendation.</strong> Store database backups outside the publicly served web directory, restrict access, and verify that web server rules prevent retrieval of backup files.</p>
+            <p><strong>Validation status.</strong> Requires authorized confirmation. No sensitive data exposure has been demonstrated.</p>
+          </div>
+
+          <h3 class="primer-title" id="wpscan-next-steps" data-spy>What to do next in the lab</h3>
+          <p>If the website is one you are authorized to assess, a sensible sequence is:</p>
+          <ol class="checks">
+            <li><strong>Document the findings.</strong> Preserve the WPScan output, scan date, target, tool version, and detection confidence.</li>
+            <li><strong>Validate potential exposures.</strong> Determine whether the backup-directory finding is a real access-control weakness, using only checks permitted by your lab.</li>
+            <li><strong>Review plugins and themes.</strong> Theme identification alone does not establish whether installed plugins have known issues.</li>
+            <li><strong>Research CVEs.</strong> Compare verified component versions against vulnerability databases such as <a href="https://nvd.nist.gov/">NVD</a> and the WPScan vulnerability database.</li>
+            <li><strong>Document remediation.</strong> Explain how to reduce exposure and how to verify that the changes worked.</li>
+          </ol>
+
+          <h3 class="primer-title" id="wpscan-workflow" data-spy>Connect WPScan to CVE research and reporting</h3>
+          <div class="addr-split">
+            <div class="addr-card">
+              <p>1. WPScan</p>
+              <div class="addr-parts">
+                <span class="net"><span class="label">Goal</span><span class="value">Discover WordPress components and potential weaknesses</span></span>
+              </div>
+            </div>
+            <div class="addr-card">
+              <p>2. CVE / vulnerability databases</p>
+              <div class="addr-parts">
+                <span class="net"><span class="label">Goal</span><span class="value">Identify documented issues for verified versions</span></span>
+              </div>
+            </div>
+            <div class="addr-card">
+              <p>3. Authorized lab validation</p>
+              <div class="addr-parts">
+                <span class="net"><span class="label">Goal</span><span class="value">Confirm findings only within authorized scope</span></span>
+              </div>
+            </div>
+            <div class="addr-card">
+              <p>4. Assessment report</p>
+              <div class="addr-parts">
+                <span class="net"><span class="label">Goal</span><span class="value">Evidence, impact, severity, remediation, verification</span></span>
+              </div>
+            </div>
+          </div>
+          <p class="note">Before any hands-on validation against a live domain, confirm that site is the one your instructor or client explicitly authorized, or that you own it. If the domain is only a public sample, use a separate local WordPress lab instead. That distinction decides whether you may investigate backup plugins and database backup configuration on that host.</p>
+        </section>
+
+        <section id="password-auditing" data-spy>
+          <h2>3. Password auditing and authentication security</h2>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th scope="col">Tool</th><th scope="col">Purpose</th></tr>
+              </thead>
+              <tbody>
+                <tr id="john" data-spy><th scope="row">John the Ripper</th><td>Audit password hash strength</td></tr>
+                <tr id="hashcat" data-spy><th scope="row">Hashcat</th><td>GPU-accelerated password hash auditing</td></tr>
+                <tr id="hydra" data-spy><th scope="row">Hydra</th><td>Test authentication resilience in authorized environments</td></tr>
+                <tr id="medusa" data-spy><th scope="row">Medusa</th><td>Parallel authentication auditing</td></tr>
+                <tr id="cewl" data-spy><th scope="row">CeWL</th><td>Generate wordlists from website content</td></tr>
+                <tr id="crunch" data-spy><th scope="row">Crunch</th><td>Generate custom password candidate lists</td></tr>
+                <tr id="hashid" data-spy><th scope="row">hashid</th><td>Identify possible password hash formats</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="cmd-wrap">
+            <div class="cmd-bar"><span>bash</span><button type="button" class="copy">Copy</button></div>
+            <pre><code>sudo apt install -y \
+  john \
+  hashcat \
+  hydra \
+  medusa \
+  crunch</code></pre>
+          </div>
+          <p class="note">Use these only with accounts, hashes, and systems you own or are authorized to assess.</p>
+        </section>
+
+        <section id="exploitation" data-spy>
+          <h2>4. Exploitation and vulnerability assessment</h2>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th scope="col">Tool</th><th scope="col">Purpose</th></tr>
+              </thead>
+              <tbody>
+                <tr id="metasploit" data-spy><th scope="row">Metasploit Framework</th><td>Penetration testing and controlled exploit validation. <a href="#metasploit-primer">Database setup</a></td></tr>
+                <tr id="searchsploit" data-spy><th scope="row">SearchSploit</th><td>Search the Exploit Database locally</td></tr>
+                <tr id="nuclei" data-spy><th scope="row">Nuclei</th><td>Template-based vulnerability scanning</td></tr>
+                <tr id="openvas" data-spy><th scope="row">Greenbone/OpenVAS</th><td>Comprehensive vulnerability scanning</td></tr>
+                <tr id="lynis" data-spy><th scope="row">Lynis</th><td>Linux security auditing and hardening</td></tr>
+                <tr id="trivy" data-spy><th scope="row">Trivy</th><td>Scan containers, dependencies, and infrastructure configurations</td></tr>
+                <tr id="gvm" data-spy><th scope="row">GVM</th><td>Vulnerability assessment and management</td></tr>
+                <tr id="exploitdb" data-spy><th scope="row">ExploitDB</th><td>Public archive of documented vulnerabilities and proof-of-concept exploits</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>A simple starting point:</p>
+          <div class="cmd-wrap">
+            <div class="cmd-bar"><span>bash</span><button type="button" class="copy">Copy</button></div>
+            <pre><code>sudo apt install -y lynis
+sudo lynis audit system</code></pre>
+          </div>
+
+          <h3 class="primer-title" id="metasploit-primer" data-spy>Metasploit database setup</h3>
+          <p>When Metasploit first asks whether to set up its database, select <strong>Yes</strong> (<code>Y</code>) and press Enter.</p>
+          <p>Set up the database if you plan to use Metasploit for network discovery, port scanning, and vulnerability research. Metasploit uses PostgreSQL to store information gathered during scans, including:</p>
+          <ul class="checks">
+            <li><strong>Hosts.</strong> Discovered IP addresses and operating systems.</li>
+            <li><strong>Services.</strong> Open ports, protocols, and service versions.</li>
+            <li><strong>Vulnerabilities.</strong> Identified security weaknesses.</li>
+            <li><strong>Workspaces.</strong> Separate scan results for different networks or projects.</li>
+            <li><strong>Credentials.</strong> Credentials collected during authorized security assessments.</li>
+          </ul>
+
+          <h3 class="primer-title">What happens when you select Yes</h3>
+          <p>Metasploit will attempt to initialize its local PostgreSQL database and configure the connection. This may take a little time.</p>
+          <p>Once initialization finishes and you reach the <code>msf6 &gt;</code> prompt, run:</p>
+          <div class="cmd-wrap">
+            <div class="cmd-bar"><span>msfconsole</span><button type="button" class="copy">Copy</button></div>
+            <pre><code>db_status</code></pre>
+          </div>
+          <p>You should see something similar to:</p>
+          <div class="cmd-wrap">
+            <div class="cmd-bar"><span>example output</span></div>
+            <pre><code>[*] Connected to msf. Connection type: postgresql.</code></pre>
+          </div>
+
+          <h3 class="primer-title">Verify everything works</h3>
+          <p>Run:</p>
+          <div class="cmd-wrap">
+            <div class="cmd-bar"><span>msfconsole</span><button type="button" class="copy">Copy</button></div>
+            <pre><code>workspace</code></pre>
+          </div>
+          <p>You should see a default workspace.</p>
+          <p>Then:</p>
+          <div class="cmd-wrap">
+            <div class="cmd-bar"><span>msfconsole</span><button type="button" class="copy">Copy</button></div>
+            <pre><code>hosts</code></pre>
+          </div>
+          <p>Initially, this will probably be empty because you have not scanned anything yet.</p>
+          <p class="note">Choose Yes. The database is not mandatory for running individual scanner modules, but it is extremely useful for discovery and vulnerability assessment work.</p>
+
+          <h3 class="primer-title" id="metasploit-arp-sweep" data-spy>Local host discovery with <code>arp_sweep</code></h3>
+          <p>After the database is connected, you can load a Metasploit discovery module to find other hosts on the same local network. At the <code>msf6 &gt;</code> prompt:</p>
+          <div class="cmd-wrap">
+            <div class="cmd-bar"><span>msfconsole</span><button type="button" class="copy">Copy</button></div>
+            <pre><code>use auxiliary/scanner/discovery/arp_sweep</code></pre>
+          </div>
+          <p><code>use</code> selects a module so you can set its options and run it. The path names the module:</p>
+          <ul class="checks">
+            <li><strong>auxiliary.</strong> A helper module, not a payload. Discovery and many scanners live here.</li>
+            <li><strong>scanner/discovery.</strong> Modules that look for live hosts.</li>
+            <li><strong>arp_sweep.</strong> Sends ARP requests on the local Ethernet or Wi-Fi segment and reports which addresses answer.</li>
+          </ul>
+          <p>ARP works only on the local broadcast domain. It does not discover hosts across routers. Point it at the subnet from <code>ip -4 addr</code> (for example <code>192.168.12.0/24</code>), not only your own host address. See <a href="#inet-vs-subnet"><code>inet</code> vs the subnet</a>.</p>
+          <p>With the database connected, discovered addresses can appear in <code>hosts</code> after the scan. Use this only on networks you own or are authorized to assess.</p>
+
+          <h3 class="primer-title" id="metasploit-db-nmap" data-spy>Host discovery with <code>db_nmap -sn</code></h3>
+          <p>From the Metasploit console you can also run Nmap through <code>db_nmap</code>. That runs Nmap and stores matching results in the Metasploit database. Example:</p>
+          <div class="cmd-wrap">
+            <div class="cmd-bar"><span>msfconsole</span><button type="button" class="copy">Copy</button></div>
+            <pre><code>db_nmap -sn 192.168.12.0/24</code></pre>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th scope="col">Part</th><th scope="col">Meaning</th></tr>
+              </thead>
+              <tbody>
+                <tr><th scope="row"><code>db_nmap</code></th><td>Metasploit’s wrapper around Nmap. Same scan ideas as Nmap, with results recorded in the connected database when possible.</td></tr>
+                <tr><th scope="row"><code>-sn</code></th><td>Host discovery only. Find which addresses are up. Do not scan ports.</td></tr>
+                <tr><th scope="row"><code>192.168.12.0/24</code></th><td>The whole local subnet from <code>ip -4 addr</code>, not a single host. See <a href="#inet-vs-subnet"><code>inet</code> vs the subnet</a>.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>Example output from a lab scan (trimmed to the lines that matter):</p>
+          <div class="cmd-wrap">
+            <div class="cmd-bar"><span>example output</span></div>
+            <pre><code>db_nmap -sn 192.168.12.0/24
+[*] Nmap: Nmap scan report for KVD21.lan (192.168.12.1)
+[*] Nmap: Host is up.
+[*] Nmap: Nmap scan report for 192.168.12.102
+[*] Nmap: Host is up.
+[*] Nmap: Nmap scan report for 192.168.12.113
+[*] Nmap: Host is up.
+[*] Nmap: Nmap scan report for 40HisenseRokuTV.lan (192.168.12.120)
+[*] Nmap: Host is up.
+[*] Nmap: Nmap scan report for 192.168.12.202
+[*] Nmap: Host is up.
+[*] Nmap: Nmap scan report for jeff-HP-Laptop-15-dy1xxx.lan (192.168.12.246)
+[*] Nmap: Host is up.
+[*] Nmap: Nmap done: 256 IP addresses (6 hosts up) scanned in 8.50 seconds</code></pre>
+          </div>
+          <p>What should stick out:</p>
+          <ul class="checks">
+            <li><strong>Which hosts are up.</strong> Each <code>Nmap scan report for …</code> line is a live address. Here that is <code>.1</code>, <code>.102</code>, <code>.113</code>, <code>.120</code>, <code>.202</code>, and <code>.246</code>.</li>
+            <li><strong>Hostnames when present.</strong> Names such as <code>KVD21.lan</code>, <code>40HisenseRokuTV.lan</code>, and <code>jeff-HP-Laptop-15-dy1xxx.lan</code> are extra context. Addresses without a name still matter; they are just unnamed on the network.</li>
+            <li><strong>Your own machine.</strong> <code>192.168.12.246</code> matches the laptop address from <code>ip -4 addr</code>. Expect to see yourself.</li>
+            <li><strong>Likely gateway.</strong> <code>192.168.12.1</code> is often the router on a home <code>/24</code>. Note it; do not assume every <code>.1</code> is always the gateway.</li>
+            <li><strong>The summary line.</strong> <code>256 IP addresses (6 hosts up)</code> means Nmap considered the whole <code>/24</code> and found six live hosts. That count is the main takeaway.</li>
+          </ul>
+          <p>What you can mostly ignore for now: the <code>[*] Nmap:</code> prefix (Metasploit wrapping Nmap’s text), exact latency times, and Nmap’s version banner. Latency only matters when something looks unusually slow or flaky.</p>
+          <p>Because this used <code>-sn</code>, the scan did not list open ports or service versions. After discovery, run <code>hosts</code> in Metasploit to see what was stored, then use a separate port or version scan on targets you are allowed to assess.</p>
+
+          <h3 class="primer-title" id="metasploit-gateway-scan" data-spy>Reading a gateway version scan</h3>
+          <p>After host discovery, a version scan of your own gateway can show which TCP ports answer and what software Nmap thinks is there. On the T-Mobile KVD21 gateway at <code>192.168.12.1</code>, one lab scan found three open TCP ports:</p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th scope="col">Port</th><th scope="col">State</th><th scope="col">Service</th><th scope="col">Detected software</th></tr>
+              </thead>
+              <tbody>
+                <tr><th scope="row"><code>53/tcp</code></th><td>Open</td><td>DNS</td><td>dnsmasq 2.90</td></tr>
+                <tr><th scope="row"><code>80/tcp</code></th><td>Open</td><td>HTTP</td><td>lighttpd 1.4.78</td></tr>
+                <tr><th scope="row"><code>8080/tcp</code></th><td>Open</td><td>HTTP-like service</td><td>Unknown</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>Nmap also reported something like:</p>
+          <div class="cmd-wrap">
+            <div class="cmd-bar"><span>example output</span></div>
+            <pre><code>Not shown: 997 closed tcp ports (conn-refused)</code></pre>
+          </div>
+          <p>Of the 1,000 TCP ports Nmap checked by default, 997 were closed and three were open. Focus on the open ports and versions, not the long closed-port list.</p>
+
+          <h3 class="primer-title">Port 53 — DNS</h3>
+          <p><code>dnsmasq 2.90</code> is a lightweight DNS and DHCP service commonly used in routers. It helps devices on your network resolve hostnames into IP addresses.</p>
+          <p>General security topics for DNS on routers include cache poisoning, denial-of-service issues, and weak configuration. Those are research areas, not automatic confirmation that this gateway is vulnerable.</p>
+
+          <h3 class="primer-title">Port 80 — HTTP</h3>
+          <p><code>lighttpd 1.4.78</code> is a lightweight web server often used on embedded devices. On a gateway it may serve a local administrative interface or another device-management page.</p>
+          <p>On a network you own, you can open the gateway in a browser to see what is offered:</p>
+          <div class="cmd-wrap">
+            <div class="cmd-bar"><span>browser</span></div>
+            <pre><code>http://192.168.12.1</code></pre>
+          </div>
+
+          <h3 class="primer-title">Port 8080 — unidentified HTTP-like service</h3>
+          <p>This is often the most interesting open port when Nmap gets HTTP-style replies but cannot name the software. Example replies from the scan:</p>
+          <div class="cmd-wrap">
+            <div class="cmd-bar"><span>example output</span></div>
+            <pre><code>HTTP/1.0 404 Not Found
+Content-Length: 0
+
+HTTP/1.1 400 Bad Request</code></pre>
+          </div>
+          <p>Those responses mean something is listening on port 8080 and understands HTTP-style requests. They do not mean there is a confirmed vulnerability. If Nmap labels the service <code>http-proxy</code>, that is a classification guess, not proof that a real HTTP proxy is running.</p>
+
+          <h3 class="primer-title">What the <code>SF-Port8080</code> block is</h3>
+          <p>A long block starting like <code>SF-Port8080-TCP:V=7.98</code> is an Nmap service fingerprint. Nmap sent several probes and recorded the replies, for example:</p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th scope="col">Probe</th><th scope="col">Response</th></tr>
+              </thead>
+              <tbody>
+                <tr><th scope="row"><code>GetRequest</code></th><td>404 Not Found</td></tr>
+                <tr><th scope="row"><code>HTTPOptions</code></th><td>404 Not Found</td></tr>
+                <tr><th scope="row"><code>RTSPRequest</code></th><td>400 Bad Request</td></tr>
+                <tr><th scope="row"><code>Socks5</code></th><td>400 Bad Request</td></tr>
+                <tr><th scope="row"><code>Help</code></th><td>400 Bad Request</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>Nmap keeps these fingerprints so it can improve service detection later. You do not need to decode every hexadecimal escape. Treat the block as “Nmap could not match a known product,” then move on to clearer checks.</p>
+
+          <h3 class="primer-title">Useful follow-up scans</h3>
+          <p>Still inside Metasploit, these commands gather more detail on the HTTP ports without scanning the whole subnet again:</p>
+          <div class="cmd-wrap">
+            <div class="cmd-bar"><span>msfconsole</span><button type="button" class="copy">Copy</button></div>
+            <pre><code>db_nmap -sV --script http-headers -p 80,8080 192.168.12.1</code></pre>
+          </div>
+          <p>Looks at HTTP response headers such as server names and content types.</p>
+          <div class="cmd-wrap">
+            <div class="cmd-bar"><span>msfconsole</span><button type="button" class="copy">Copy</button></div>
+            <pre><code>db_nmap --script http-title -p 80,8080 192.168.12.1</code></pre>
+          </div>
+          <p>Reads page titles, which can show whether either port hosts a management interface.</p>
+          <div class="cmd-wrap">
+            <div class="cmd-bar"><span>msfconsole</span><button type="button" class="copy">Copy</button></div>
+            <pre><code>db_nmap -sV --version-all -p 8080 192.168.12.1</code></pre>
+          </div>
+          <p>Asks Nmap to use its fuller set of version-detection probes on the unidentified port.</p>
+          <p>A combined next step:</p>
+          <div class="cmd-wrap">
+            <div class="cmd-bar"><span>msfconsole</span><button type="button" class="copy">Copy</button></div>
+            <pre><code>db_nmap -sV --script http-headers,http-title -p 80,8080 192.168.12.1</code></pre>
+          </div>
+
+          <h3 class="primer-title">Researching the detected versions</h3>
+          <p>Once you have product names and versions, research their history. In Metasploit you can search by product name:</p>
+          <div class="cmd-wrap">
+            <div class="cmd-bar"><span>msfconsole</span><button type="button" class="copy">Copy</button></div>
+            <pre><code>search dnsmasq
+search lighttpd</code></pre>
+          </div>
+          <p>You can also look up the versions in the <a href="https://nvd.nist.gov/">National Vulnerability Database</a>. A matching product name or version alone does not prove the gateway is vulnerable. Embedded vendors often backport fixes without changing the banner you see.</p>
+
+          <h3 class="primer-title">Ruby warning from Metasploit</h3>
+          <p>You may also see a message like:</p>
+          <div class="cmd-wrap">
+            <div class="cmd-bar"><span>example output</span></div>
+            <pre><code>warning: nested repeat operator '+' and '?' was replaced
+with '*' in regular expression</code></pre>
+          </div>
+          <p>That warning comes from Metasploit’s <code>recog</code> fingerprinting library. It is not a network vulnerability, and it does not mean the scan failed.</p>
+        </section>
+
+        <section id="wireless" data-spy>
+          <h2>5. Wireless network security</h2>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th scope="col">Tool</th><th scope="col">Purpose</th></tr>
+              </thead>
+              <tbody>
+                <tr id="aircrack-ng" data-spy><th scope="row">Aircrack-ng</th><td>Wi-Fi security auditing</td></tr>
+                <tr id="kismet" data-spy><th scope="row">Kismet</th><td>Wireless network discovery and monitoring</td></tr>
+                <tr id="bettercap" data-spy><th scope="row">Bettercap</th><td>Network reconnaissance and traffic analysis</td></tr>
+                <tr id="wifite" data-spy><th scope="row">Wifite</th><td>Automated wireless security assessment</td></tr>
+                <tr id="reaver" data-spy><th scope="row">Reaver</th><td>Assess WPS security</td></tr>
+                <tr id="hcxdumptool" data-spy><th scope="row">hcxdumptool</th><td>Capture wireless authentication traffic for auditing</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="cmd-wrap">
+            <div class="cmd-bar"><span>bash</span><button type="button" class="copy">Copy</button></div>
+            <pre><code>sudo apt install -y \
+  aircrack-ng \
+  kismet</code></pre>
+          </div>
+          <p>Wireless tools generally require a compatible Wi-Fi adapter, often one supporting monitor mode.</p>
+        </section>
+
+        <section id="forensics" data-spy>
+          <h2>6. Digital forensics and reverse engineering</h2>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th scope="col">Tool</th><th scope="col">Purpose</th></tr>
+              </thead>
+              <tbody>
+                <tr><th scope="row"><a href="#ghidra">Ghidra</a></th><td>Reverse engineer compiled programs</td></tr>
+                <tr><th scope="row"><a href="#radare2">Radare2</a></th><td>Binary analysis and reverse engineering</td></tr>
+                <tr><th scope="row"><a href="#binwalk">Binwalk</a></th><td>Analyze firmware images and embedded files</td></tr>
+                <tr><th scope="row"><a href="#volatility">Volatility 3</a></th><td>Memory forensics</td></tr>
+                <tr><th scope="row"><a href="#autopsy">Autopsy</a></th><td>Digital forensic investigations</td></tr>
+                <tr><th scope="row"><a href="#foremost">Foremost</a></th><td>Recover files from disk images</td></tr>
+                <tr><th scope="row"><a href="#exiftool">ExifTool</a></th><td>Inspect file metadata</td></tr>
+                <tr><th scope="row"><a href="#strace">strace</a></th><td>Trace Linux system calls</td></tr>
+                <tr><th scope="row"><a href="#ltrace">ltrace</a></th><td>Trace library calls</td></tr>
+                <tr><th scope="row"><a href="#gdb">GDB</a></th><td>Debug programs and inspect execution</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="cmd-wrap">
+            <div class="cmd-bar"><span>bash</span><button type="button" class="copy">Copy</button></div>
+            <pre><code>sudo apt install -y \
+  binwalk \
+  foremost \
+  libimage-exiftool-perl \
+  strace \
+  ltrace \
+  gdb</code></pre>
+          </div>
+
+          <h3 class="primer-title">Notes on each tool</h3>
+          <p>These notes are for examining files, disk images, memory captures, and programs you are allowed to analyze. Work on copies when you can, so the original evidence stays unchanged.</p>
+          <div class="tool-notes">
+            <article class="tool-note" id="ghidra" data-spy>
+              <h3>Ghidra</h3>
+              <p>A desktop suite for taking a compiled program apart. Import an executable and Ghidra disassembles it, then shows a C-like decompilation you can rename and annotate as you figure out what each function does.</p>
+              <p>It is not in the apt command above. Download a release from <a href="https://github.com/NationalSecurityAgency/ghidra">the Ghidra project</a>, run <code>ghidraRun</code>, import the file, and open it in CodeBrowser.</p>
+            </article>
+            <article class="tool-note" id="radare2" data-spy>
+              <h3>Radare2</h3>
+              <p>A command-line framework for the same kind of work: open a binary, analyze it, and print functions or disassembly. It stays in the terminal, which helps when you want a scriptable look at a file instead of a desktop app.</p>
+              <p>It is not in the apt command above. <code>r2 -A ./program</code> opens a file and analyzes it. Inside the prompt, <code>afl</code> lists functions and <code>pdf @ main</code> prints one function.</p>
+            </article>
+            <article class="tool-note" id="binwalk" data-spy>
+              <h3>Binwalk</h3>
+              <p>Scans a firmware image or other blob and reports embedded files, compressed data, and filesystems it recognizes by their headers. Extraction writes those pieces out so you can inspect them separately.</p>
+              <p>Installed by the apt command above. <code>binwalk firmware.bin</code> lists what it finds. <code>binwalk -e firmware.bin</code> extracts them.</p>
+            </article>
+            <article class="tool-note" id="volatility" data-spy>
+              <h3>Volatility 3</h3>
+              <p>Reads a memory capture rather than a file on disk. With a dump and the right symbols for that operating system, it can list processes, network connections, and command lines that were in RAM at capture time.</p>
+              <p>It is not in the apt command above. The command is <code>vol</code>. A Linux process list is <code>vol -f memory.dmp linux.pslist</code>; a Windows capture uses <code>windows.pslist</code> instead.</p>
+            </article>
+            <article class="tool-note" id="autopsy" data-spy>
+              <h3>Autopsy</h3>
+              <p>A desktop case manager for disk investigations. You create a case, add a disk image, and then browse files, search keywords, look at a timeline, and review items the tool flags as deleted or interesting.</p>
+              <p>It is not in the apt command above. Start it with <code>autopsy</code> after you install it, then add the image as a data source.</p>
+            </article>
+            <article class="tool-note" id="foremost" data-spy>
+              <h3>Foremost</h3>
+              <p>Recovers files from a disk image by looking for known file headers and footers, which still works when the directory listing is damaged or the file was deleted. It writes what it carves into an output folder and leaves the image itself unchanged.</p>
+              <p>Installed by the apt command above. <code>foremost -i disk.img -o recovered</code> carves the image into <code>recovered</code>.</p>
+            </article>
+            <article class="tool-note" id="exiftool" data-spy>
+              <h3>ExifTool</h3>
+              <p>Prints metadata embedded in a file: camera make, timestamps, software names, GPS coordinates, and document authors, depending on the format. Reading does not change the file.</p>
+              <p>Installed by the apt command above as <code>libimage-exiftool-perl</code>. The command itself is <code>exiftool photo.jpg</code>.</p>
+            </article>
+            <article class="tool-note" id="strace" data-spy>
+              <h3>strace</h3>
+              <p>Prints the system calls a running program makes, such as opening a file, reading it, or connecting to a network address. That shows what the program actually did, which is useful when you cannot see the source.</p>
+              <p>Installed by the apt command above. <code>strace -f -o trace.txt ./program</code> follows child processes and saves the trace. <code>strace -p PID</code> attaches to a process that is already running.</p>
+            </article>
+            <article class="tool-note" id="ltrace" data-spy>
+              <h3>ltrace</h3>
+              <p>The library-call counterpart of strace. Instead of kernel calls, it shows calls into shared libraries such as <code>strcmp</code>, <code>malloc</code>, and <code>printf</code>, including the arguments and return values it can decode.</p>
+              <p>Installed by the apt command above. <code>ltrace ./program</code> traces a new process. <code>ltrace -p PID</code> attaches to one that is already running.</p>
+            </article>
+            <article class="tool-note" id="gdb" data-spy>
+              <h3>GDB</h3>
+              <p>A debugger. You run a program under GDB, stop at a function or line, step one instruction or one source line, and print variables, registers, and the call stack.</p>
+              <p>Installed by the apt command above. <code>gdb ./program</code> starts a session. Inside it, <code>break main</code> sets a stop, <code>run</code> starts the program, <code>next</code> steps over a line, and <code>backtrace</code> shows who called the current function.</p>
+            </article>
+          </div>
+        </section>
+
+        <section id="toolkit" data-spy>
+          <h2>7. Install a useful security toolkit in one command</h2>
+          <p>For a general-purpose Ubuntu penetration testing environment, start with this collection. It also includes <code>whois</code>, which is not listed in the tables above.</p>
+          <div class="cmd-wrap">
+            <div class="cmd-bar"><span>bash</span><button type="button" class="copy">Copy</button></div>
+            <pre><code>sudo apt update
+sudo apt install -y \
+  nmap \
+  netcat-openbsd \
+  tcpdump \
+  wireshark \
+  dnsutils \
+  whois \
+  traceroute \
+  nikto \
+  gobuster \
+  sqlmap \
+  john \
+  hashcat \
+  hydra \
+  aircrack-ng \
+  binwalk \
+  foremost \
+  strace \
+  gdb \
+  lynis</code></pre>
+          </div>
+          <p>Package availability depends on your Ubuntu version and enabled repositories. You can verify individual packages through the <a href="https://packages.ubuntu.com/">Ubuntu package directory</a>.</p>
+        </section>
+
+        <section id="additional-tools" data-spy>
+          <h2>8. Additional tools worth installing separately</h2>
+          <p>These are particularly useful for more advanced security work and are not all packaged in the commands above.</p>
+          <div class="cards">
+            <article class="tool-card" id="metasploit-detail" data-spy>
+              <h3>Metasploit Framework</h3>
+              <p>A major exploitation and penetration testing framework. Useful for validating vulnerabilities in controlled environments.</p>
+              <p>On first launch, set up the local PostgreSQL database when prompted. See <a href="#metasploit-primer">Metasploit database setup</a>.</p>
+              <p><a href="https://www.metasploit.com/">metasploit.com</a></p>
+            </article>
+            <article class="tool-card" id="burp-suite-detail" data-spy>
+              <h3>Burp Suite Community</h3>
+              <p>Particularly useful for testing web applications, APIs, authentication, and session management.</p>
+              <p><a href="https://portswigger.net/burp/communitydownload">portswigger.net</a></p>
+            </article>
+            <article class="tool-card" id="owasp-zap-detail" data-spy>
+              <h3>OWASP ZAP</h3>
+              <p>Open-source web application scanner with a graphical interface and automation support.</p>
+              <p><a href="https://www.zaproxy.org/download/">zaproxy.org</a></p>
+            </article>
+            <article class="tool-card" id="ghidra-detail" data-spy>
+              <h3>Ghidra</h3>
+              <p>Reverse engineering suite for inspecting executables and compiled applications.</p>
+              <p><a href="https://github.com/NationalSecurityAgency/ghidra">github.com/NationalSecurityAgency/ghidra</a></p>
+            </article>
+          </div>
+        </section>
+
+        <section id="references" data-spy>
+          <h2>9. References</h2>
+          <p>Links and books in the same order as the sections above. Use only systems you own or have written permission to assess.</p>
+
+          <h3 class="primer-title" id="ref-network" data-spy>1. Network scanning and reconnaissance</h3>
+          <ul class="ref-list">
+            <li>
+              <a href="https://nmap.org/nsedoc/">Nmap NSE documentation</a>
+              <span class="url">https://nmap.org/nsedoc/</span>
+              <span class="blurb">Documentation for Nmap Scripting Engine scripts. Matches section 1 and the Nmap primer.</span>
+            </li>
+            <li>
+              <a href="https://nvd.nist.gov/vuln/detail/CVE-2011-2523">NVD — CVE-2011-2523</a>
+              <span class="url">https://nvd.nist.gov/vuln/detail/CVE-2011-2523</span>
+              <span class="blurb">Official record for the vsftpd 2.3.4 example in the Nmap primer.</span>
+            </li>
+            <li>
+              <a href="https://nvd.nist.gov/">National Vulnerability Database</a>
+              <span class="url">https://nvd.nist.gov/</span>
+              <span class="blurb">Search CVE records, severity scores, and vendor references.</span>
+            </li>
+          </ul>
+
+          <h3 class="primer-title" id="ref-web" data-spy>2. Web application security testing</h3>
+          <ul class="ref-list">
+            <li>
+              <a href="https://portswigger.net/burp/communitydownload">Burp Suite Community</a>
+              <span class="url">https://portswigger.net/burp/communitydownload</span>
+              <span class="blurb">Download page for Burp Suite Community. Matches section 2 and section 8.</span>
+            </li>
+            <li>
+              <a href="https://www.zaproxy.org/download/">OWASP ZAP</a>
+              <span class="url">https://www.zaproxy.org/download/</span>
+              <span class="blurb">Download page for OWASP ZAP. Matches section 2 and section 8.</span>
+            </li>
+            <li>
+              <strong><em>The Web Application Hacker’s Handbook</em></strong>
+              <span class="blurb">A standard reference for web application testing concepts and methodology.</span>
+            </li>
+          </ul>
+
+          <h3 class="primer-title" id="ref-exploitation" data-spy>4. Exploitation and vulnerability assessment</h3>
+          <ul class="ref-list">
+            <li>
+              <a href="https://www.metasploit.com/">Metasploit Framework</a>
+              <span class="url">https://www.metasploit.com/</span>
+              <span class="blurb">Project site for Metasploit. Matches section 4 and section 8.</span>
+            </li>
+            <li>
+              <a href="https://docs.metasploit.com/">Metasploit Framework docs</a>
+              <span class="url">https://docs.metasploit.com/</span>
+              <span class="blurb">Official documentation for the Metasploit Framework.</span>
+            </li>
+            <li>
+              <a href="https://sourceforge.net/projects/metasploitable/">Metasploitable 2</a>
+              <span class="url">https://sourceforge.net/projects/metasploitable/</span>
+              <span class="blurb">An intentionally vulnerable Linux VM for local labs. Run it in VirtualBox or VMware on an isolated host-only network.</span>
+            </li>
+          </ul>
+
+          <h3 class="primer-title" id="ref-forensics" data-spy>6. Digital forensics and reverse engineering</h3>
+          <ul class="ref-list">
+            <li>
+              <a href="https://github.com/NationalSecurityAgency/ghidra">Ghidra</a>
+              <span class="url">https://github.com/NationalSecurityAgency/ghidra</span>
+              <span class="blurb">NSA Ghidra project. Matches section 6 and section 8.</span>
+            </li>
+            <li>
+              <strong><em>Hacking: The Art of Exploitation</em></strong>
+              <span class="blurb">A deeper look at how software vulnerabilities work at a technical level.</span>
+            </li>
+          </ul>
+
+          <h3 class="primer-title" id="ref-packages" data-spy>7–8. Packages and separate installs</h3>
+          <ul class="ref-list">
+            <li>
+              <a href="https://packages.ubuntu.com/">Ubuntu package directory</a>
+              <span class="url">https://packages.ubuntu.com/</span>
+              <span class="blurb">Confirm whether a tool package exists for your Ubuntu release. Matches the toolkit and install notes.</span>
+            </li>
+          </ul>
+
+          <h3 class="primer-title" id="ref-labs" data-spy>Labs</h3>
+          <ul class="ref-list">
+            <li>
+              <a href="https://tryhackme.com/">TryHackMe</a>
+              <span class="url">https://tryhackme.com/</span>
+              <span class="blurb">Guided rooms and learning paths, including beginner offensive and defensive tracks.</span>
+            </li>
+            <li>
+              <a href="https://www.hackthebox.com/">Hack The Box</a>
+              <span class="url">https://www.hackthebox.com/</span>
+              <span class="blurb">Practice machines and starting points in a hosted lab environment.</span>
+            </li>
+            <li>
+              <a href="https://www.vulnhub.com/">VulnHub</a>
+              <span class="url">https://www.vulnhub.com/</span>
+              <span class="blurb">Downloadable vulnerable virtual machines for offline practice.</span>
+            </li>
+          </ul>
+
+          <h3 class="primer-title" id="ref-courses" data-spy>Courses and certifications</h3>
+          <ul class="ref-list">
+            <li>
+              <a href="https://www.offsec.com/">Offensive Security</a>
+              <span class="url">https://www.offsec.com/</span>
+              <span class="blurb">Training such as PEN-200 / OSCP-style penetration testing courses.</span>
+            </li>
+            <li>
+              <a href="https://www.sans.org/">SANS</a>
+              <span class="url">https://www.sans.org/</span>
+              <span class="blurb">Professional offensive and defensive security courses.</span>
+            </li>
+            <li>
+              <a href="https://ine.com/">INE</a>
+              <span class="url">https://ine.com/</span>
+              <span class="blurb">Structured intro-to-intermediate paths, including eJPT-style material.</span>
+            </li>
+          </ul>
+
+          <h3 class="primer-title" id="ref-books" data-spy>Books</h3>
+          <ul class="ref-list">
+            <li>
+              <strong><em>Penetration Testing</em> (Georgia Weidman)</strong>
+              <span class="blurb">A common introductory penetration testing book with lab-oriented coverage.</span>
+            </li>
+          </ul>
+        </section>
+
+        <footer class="page-end">
+          <p>Install commands use package names from Ubuntu repositories. Confirm a package in the <a href="https://packages.ubuntu.com/">Ubuntu package directory</a> if a name is missing on your release.</p>
+        </footer>
+      </article>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var root = document.documentElement;
+      var main = document.getElementById("main");
+      var toggle = document.getElementById("menu-toggle");
+      var backdrop = document.getElementById("backdrop");
+      var sectionToggle = document.getElementById("toggle-sections");
+      var filter = document.getElementById("toc-filter");
+      var empty = document.getElementById("toc-empty");
+      var searchMeta = document.getElementById("search-meta");
+      var toc = document.getElementById("toc");
+      var contentRoot = document.querySelector(".content");
+      var groups = Array.prototype.slice.call(toc.querySelectorAll("details"));
+      var links = Array.prototype.slice.call(toc.querySelectorAll("a"));
+      var spies = Array.prototype.slice.call(document.querySelectorAll("[data-spy]"));
+      var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      var mobileQuery = window.matchMedia("(max-width: 840px)");
+      var spyLock = false;
+      var hitIndex = -1;
+      var currentHits = [];
+
+      var highlightBlocks = Array.prototype.slice.call(contentRoot.querySelectorAll(
+        "article.tool-note, article.tool-card, tr[id], .primer-title, .note, .addr-card, .cmd-wrap, .ref-list li, .table-wrap, .page-toc, h2, h3, .lede, .checks li"
+      ));
+
+      function normalizeText(value) {
+        return (value || "").replace(/\s+/g, " ").trim().toLowerCase();
+      }
+
+      function blockText(el) {
+        return normalizeText(el.innerText || el.textContent || "");
+      }
+
+      function clearSearchHits() {
+        Array.prototype.forEach.call(contentRoot.querySelectorAll(".search-hit"), function (el) {
+          el.classList.remove("search-hit");
+        });
+        currentHits = [];
+        hitIndex = -1;
+      }
+
+      function nearestId(el) {
+        var node = el;
+        while (node && node !== contentRoot) {
+          if (node.id && node.tagName !== "SECTION") return node.id;
+          var sib = node.previousElementSibling;
+          while (sib) {
+            if (sib.id && sib.tagName !== "SECTION") return sib.id;
+            sib = sib.previousElementSibling;
+          }
+          node = node.parentElement;
+        }
+        return null;
+      }
+
+      function sectionFor(el) {
+        return el.closest("section[id]") || null;
+      }
+
+      function scopeText(el) {
+        if (!el) return "";
+        if (el.tagName === "SECTION") {
+          var heading = el.querySelector(":scope > h2");
+          return heading ? blockText(heading) : "";
+        }
+        var parts = [el.innerText || el.textContent || ""];
+        var node = el.nextElementSibling;
+        while (node) {
+          if (node.id) break;
+          if (/^H[1-6]$/.test(node.tagName)) break;
+          if (node.classList.contains("primer-title")) break;
+          if (node.tagName === "SECTION") break;
+          parts.push(node.innerText || node.textContent || "");
+          node = node.nextElementSibling;
+        }
+        return normalizeText(parts.join(" "));
+      }
+
+      function idsMatchingQuery(query) {
+        var matched = {};
+
+        Array.prototype.forEach.call(contentRoot.querySelectorAll("[id]"), function (el) {
+          if (el.tagName === "SECTION") {
+            var heading = el.querySelector(":scope > h2");
+            if (heading && blockText(heading).indexOf(query) !== -1) matched[el.id] = true;
+            return;
+          }
+          if (scopeText(el).indexOf(query) !== -1) matched[el.id] = true;
+        });
+
+        highlightBlocks.forEach(function (el) {
+          if (blockText(el).indexOf(query) === -1) return;
+          if (el.closest(".search-hit")) return;
+          el.classList.add("search-hit");
+          currentHits.push(el);
+          var id = nearestId(el);
+          if (id) matched[id] = true;
+        });
+
+        return matched;
+      }
+
+      function linkMatches(link, query, matchedIds) {
+        var label = normalizeText(link.textContent);
+        if (label.indexOf(query) !== -1) return true;
+        var href = link.getAttribute("href") || "";
+        if (href.charAt(0) !== "#") return false;
+        var id = decodeURIComponent(href.slice(1));
+        if (!id) return false;
+        if (matchedIds[id]) return true;
+        var target = document.getElementById(id);
+        if (!target) return false;
+        return scopeText(target).indexOf(query) !== -1;
+      }
+
+      function sidebarOpen() {
+        return !root.classList.contains("sidebar-closed");
+      }
+
+      function setSidebar(open) {
+        root.classList.toggle("sidebar-closed", !open);
+        toggle.setAttribute("aria-expanded", open ? "true" : "false");
+        try {
+          localStorage.setItem("security-sidebar", open ? "open" : "closed");
+        } catch (e) {}
+      }
+
+      toggle.setAttribute("aria-expanded", sidebarOpen() ? "true" : "false");
+
+      toggle.addEventListener("click", function () {
+        setSidebar(!sidebarOpen());
+      });
+
+      backdrop.addEventListener("click", function () {
+        setSidebar(false);
+      });
+
+      document.addEventListener("keydown", function (event) {
+        if (event.key === "Escape" && sidebarOpen() && mobileQuery.matches) {
+          setSidebar(false);
+        }
+      });
+
+      function updateSectionToggle() {
+        var anyOpen = groups.some(function (group) { return group.open && !group.hidden; });
+        sectionToggle.textContent = anyOpen ? "Collapse all" : "Expand all";
+      }
+
+      sectionToggle.addEventListener("click", function () {
+        var anyOpen = groups.some(function (group) { return group.open && !group.hidden; });
+        groups.forEach(function (group) { group.open = !anyOpen; });
+        updateSectionToggle();
+      });
+
+      groups.forEach(function (group) {
+        group.addEventListener("toggle", updateSectionToggle);
+      });
+
+      function applyFilter() {
+        var query = normalizeText(filter.value);
+        clearSearchHits();
+        var matchedIds = {};
+        var shown = 0;
+
+        if (query) matchedIds = idsMatchingQuery(query);
+
+        groups.forEach(function (group) {
+          var visibleLinks = 0;
+          Array.prototype.forEach.call(group.querySelectorAll("a"), function (link) {
+            var match = !query || linkMatches(link, query, matchedIds);
+            link.hidden = !match;
+            if (match) visibleLinks += 1;
+          });
+          group.hidden = query.length > 0 && visibleLinks === 0;
+          if (query && !group.hidden) group.open = true;
+          if (!group.hidden) shown += 1;
+        });
+
+        empty.hidden = !query || shown !== 0;
+        if (!query) {
+          searchMeta.hidden = true;
+          searchMeta.textContent = "";
+        } else {
+          searchMeta.hidden = false;
+          searchMeta.textContent = currentHits.length
+            ? currentHits.length + " match" + (currentHits.length === 1 ? "" : "es") + " in the page. Press Enter for next."
+            : "No matches in the page.";
+        }
+        updateSectionToggle();
+      }
+
+      function jumpToHit(step) {
+        if (!currentHits.length) return;
+        hitIndex = (hitIndex + step + currentHits.length) % currentHits.length;
+        var target = currentHits[hitIndex];
+        var id = nearestId(target) || (sectionFor(target) && sectionFor(target).id);
+        scrollMainTo(target);
+        if (id) setActive(id);
+        searchMeta.textContent = "Match " + (hitIndex + 1) + " of " + currentHits.length + ". Press Enter for next.";
+      }
+
+      filter.addEventListener("input", applyFilter);
+      filter.addEventListener("keydown", function (event) {
+        if (event.key === "Enter") {
+          event.preventDefault();
+          if (!currentHits.length) applyFilter();
+          jumpToHit(event.shiftKey ? -1 : 1);
+        }
+      });
+
+      function scrollMainTo(el) {
+        if (!el || el.id === "top") {
+          main.scrollTo({ top: 0, behavior: reduceMotion ? "auto" : "smooth" });
+          return;
+        }
+        var header = document.querySelector(".main-header");
+        var offset = (header ? header.offsetHeight : 72) + 16;
+        var top = el.getBoundingClientRect().top - main.getBoundingClientRect().top + main.scrollTop - offset;
+        main.scrollTo({ top: Math.max(0, top), behavior: reduceMotion ? "auto" : "smooth" });
+      }
+
+      function setActive(id) {
+        var current = toc.querySelector("a.active");
+        if (current) current.classList.remove("active");
+        groups.forEach(function (group) { group.classList.remove("has-active"); });
+        var link = toc.querySelector('a[href="#' + id + '"]');
+        if (!link || link.hidden) return;
+        link.classList.add("active");
+        var parent = link.closest("details");
+        if (parent) parent.classList.add("has-active");
+        if (!toc.matches(":hover") && !spyLock) {
+          var tocRect = toc.getBoundingClientRect();
+          var linkRect = link.getBoundingClientRect();
+          if (linkRect.top < tocRect.top || linkRect.bottom > tocRect.bottom) {
+            link.scrollIntoView({ block: "nearest" });
+          }
+        }
+      }
+
+      function spy() {
+        var mainTop = main.getBoundingClientRect().top;
+        var active = spies[0];
+        spies.forEach(function (node) {
+          if (node.getBoundingClientRect().top - mainTop <= 120) active = node;
+        });
+        if (active) setActive(active.id);
+      }
+
+      main.addEventListener("scroll", spy, { passive: true });
+
+      function goTo(id) {
+        var target = document.getElementById(id);
+        if (!target) return;
+        spyLock = true;
+        scrollMainTo(target);
+        setActive(id);
+        if (history.replaceState) history.replaceState(null, "", "#" + id);
+        window.setTimeout(function () { spyLock = false; }, reduceMotion ? 50 : 900);
+        if (mobileQuery.matches) setSidebar(false);
+      }
+
+      document.querySelectorAll('a[href^="#"]').forEach(function (link) {
+        link.addEventListener("click", function (event) {
+          var id = link.getAttribute("href").slice(1);
+          if (!id || !document.getElementById(id)) return;
+          event.preventDefault();
+          goTo(id);
+        });
+      });
+
+      document.querySelectorAll(".copy").forEach(function (button) {
+        button.addEventListener("click", function () {
+          var code = button.closest(".cmd-wrap").querySelector("code");
+          var text = code.innerText.replace(/\n$/, "");
+          var done = function () {
+            button.textContent = "Copied";
+            window.setTimeout(function () { button.textContent = "Copy"; }, 1400);
+          };
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(done).catch(function () {
+              fallbackCopy(text);
+              done();
+            });
+          } else {
+            fallbackCopy(text);
+            done();
+          }
+        });
+      });
+
+      function fallbackCopy(text) {
+        var area = document.createElement("textarea");
+        area.value = text;
+        area.setAttribute("readonly", "");
+        area.style.position = "fixed";
+        area.style.left = "-9999px";
+        document.body.appendChild(area);
+        area.select();
+        try { document.execCommand("copy"); } catch (e) {}
+        document.body.removeChild(area);
+      }
+
+      if (location.hash) {
+        var hashed = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+        if (hashed) {
+          window.requestAnimationFrame(function () {
+            scrollMainTo(hashed);
+            setActive(hashed.id);
+          });
+        }
+      } else {
+        spy();
+      }
+    })();
+  </script>
+</body>
+</html>

@@ -21,16 +21,21 @@ CELLS = [
         """
 # Keras tutorial
 
-A hands-on path that matches [KERAS.md](KERAS.md). Cells are short, CPU-friendly (few epochs), and adapted from official **keras-team** notebooks and guides:
+**This notebook is the keyboard. [KERAS.html](KERAS.html) is the notes.**
 
-| Cell topic | Official source |
-| --- | --- |
-| Sequential API | [keras-io/guides/sequential_model.py](https://github.com/keras-team/keras-io/blob/master/guides/sequential_model.py) (Chollet) |
-| `compile` / `fit` / `evaluate` | [Training & evaluation](https://keras.io/guides/training_with_built_in_methods/) |
-| MNIST convnet | [keras-io/examples/vision/mnist_convnet.py](https://github.com/keras-team/keras-io/blob/master/examples/vision/mnist_convnet.py) |
-| Functional API | [keras-io/guides/functional_api.py](https://github.com/keras-team/keras-io/blob/master/guides/functional_api.py) |
-| Callbacks | [Writing your own callbacks](https://keras.io/guides/writing_your_own_callbacks/) |
-| Binary Dense net | The 3-feature safety-signal toy on the Keras page in this book |
+This notebook accompanies the KERAS.html text. KERAS.html explains the ideas. This file is where you run the code. Use the same section numbers in both files (0 through 8). Later cells reuse variables from earlier cells (`model`, `clf`, the MNIST images, `fn`). Run the sections in order.
+
+| Step | Run here | Read first in [KERAS.html](KERAS.html) | Official source |
+| --- | --- | --- | --- |
+| 0 | Setup and backend | [Setup and backend](KERAS.html#setup-and-backend) | [Getting started](https://keras.io/getting_started/) |
+| 1 | Sequential stack | [A Sequential stack](KERAS.html#a-sequential-stack) | [sequential_model.py](https://github.com/keras-team/keras-io/blob/master/guides/sequential_model.py) |
+| 2 | Binary `compile` / `fit` | [Binary classification](KERAS.html#binary-classification-with-compile-fit-evaluate-predict) | [Training & evaluation](https://keras.io/guides/training_with_built_in_methods/) |
+| 3 | MNIST convnet | [MNIST convnet](KERAS.html#mnist-convnet) | [mnist_convnet.py](https://github.com/keras-team/keras-io/blob/master/examples/vision/mnist_convnet.py) |
+| 4 | Functional API | [Functional API](KERAS.html#functional-api) | [functional_api.py](https://github.com/keras-team/keras-io/blob/master/guides/functional_api.py) |
+| 5 | Callbacks | [Callbacks](KERAS.html#callbacks-early-stopping-and-checkpoints) | [Writing callbacks](https://keras.io/guides/writing_your_own_callbacks/) |
+| 6 | Overfitting on purpose | [Overfitting on purpose](KERAS.html#overfitting-on-purpose) | — |
+| 7 | Imbalanced metrics | [Imbalanced metrics](KERAS.html#imbalanced-metrics) | — |
+| 8 | Save and reload | [Save and reload](KERAS.html#save-and-reload) | [Serialization](https://keras.io/guides/serialization_and_saving/) |
 
 Install once:
 
@@ -41,7 +46,13 @@ pip install --upgrade keras tensorflow matplotlib scikit-learn
 Keras 3 needs a backend. TensorFlow 2.16+ installs Keras 3 by default. Configure the backend **before** importing Keras if you want JAX or PyTorch instead.
 """
     ),
-    md("## 0. Setup and backend"),
+    md(
+        """
+## 0. Setup and backend
+
+Notes: [KERAS.html — Setup and backend](KERAS.html#setup-and-backend).
+"""
+    ),
     code(
         """
 import os
@@ -68,9 +79,15 @@ keras.utils.set_random_seed(0)
         """
 ## 1. A Sequential stack
 
-From the official Sequential guide: a `Sequential` model is a **plain stack of layers**, each with one input tensor and one output tensor. It is the wrong tool for residuals, multi-input graphs, or layer sharing — use the Functional API there.
+A **Sequential** model is the simplest Keras model: a Python list of layers, run from first to last.
 
-The snippet below follows [sequential_model.py](https://github.com/keras-team/keras-io/blob/master/guides/sequential_model.py): pass a list of layers, or `add()` them one at a time. Specify `Input(shape=...)` so `summary()` works before you see data.
+A **layer** is one step of math (multiply by weights, add a bias, maybe ReLU).
+
+A **tensor** is a list or table of numbers (a NumPy array). Each Sequential layer takes one tensor in and gives one tensor out.
+
+The code below builds `model` with four ticket numbers in, a hidden layer of 2 units, and one score out. Scores are random until section 2. Do not use Sequential for a skip, two inputs, or a shared layer — that is section 4.
+
+Read first: [KERAS.html — A Sequential stack](KERAS.html#a-sequential-stack).
 """
     ),
     code(
@@ -84,6 +101,26 @@ model = keras.Sequential(
     name="tiny_sequential",
 )
 model.summary()
+
+# Practical example: one ticket as a length-4 input tensor.
+# Columns: urgency (1–3), impact (1–3), word count, hours since opened.
+ticket = np.array([[3, 2, 40, 6]], dtype="float32")
+print("one ticket  input tensor  shape", ticket.shape, " values", ticket[0])
+out = model.predict(ticket, verbose=0)
+print("one ticket  output tensor shape", out.shape, " logit", float(out[0, 0]))
+
+# A batch is the same stack, first axis = how many rows.
+batch = np.array(
+    [
+        [3, 2, 40, 6],   # hot, wordy, open 6h
+        [1, 1, 8, 1],    # quiet, short, just opened
+    ],
+    dtype="float32",
+)
+batch_out = model.predict(batch, verbose=0)
+print("batch       input tensor  shape", batch.shape)
+print("batch       output tensor shape", batch_out.shape, " logits", batch_out.ravel())
+print("(untrained weights — these logits are random guesses, not predictions yet)")
 """
     ),
     md(
@@ -111,6 +148,8 @@ print("trainable from summary:     ", model.count_params())
     md(
         """
 ## 2. Binary classification with `compile` / `fit` / `evaluate` / `predict`
+
+Notes: [KERAS.html — Binary classification](KERAS.html#binary-classification-with-compile-fit-evaluate-predict).
 
 Same API as the Keras page in the notes: three numeric features (urgency, impact, word count) → hidden ReLU layer → sigmoid *P*(safety signal). Labels are 0/1. Loss is binary cross-entropy.
 
@@ -188,6 +227,8 @@ Accuracy on this balanced-ish toy is fine as a *printed* metric. On the real tic
         """
 ## 3. MNIST convnet (official example)
 
+Notes: [KERAS.html — MNIST convnet](KERAS.html#mnist-convnet).
+
 Adapted from Chollet’s [Simple MNIST convnet](https://github.com/keras-team/keras-io/blob/master/examples/vision/mnist_convnet.py) in keras-team/keras-io. Original runs 15 epochs and reports ~99% test accuracy. Here we use **2 epochs** so the cell is a demo, not a overnight job. Increase `epochs` to match the official notebook.
 """
     ),
@@ -238,6 +279,8 @@ print("test loss", round(float(score[0]), 4), "test accuracy", round(float(score
         """
 ## 4. Functional API (multi-input / non-linear graphs)
 
+Notes: [KERAS.html — Functional API](KERAS.html#functional-api).
+
 From the official [Functional API guide](https://keras.io/guides/functional_api/). Use this when Sequential is not enough: two inputs, a skip connection, or a model that is a graph rather than a list.
 
 The MNIST vector version below is the guide’s “train, evaluate, infer” pattern with `SparseCategoricalCrossentropy`.
@@ -266,6 +309,8 @@ print("test", fn.evaluate(x_te, y_test_int, verbose=0))
     md(
         """
 ## 5. Callbacks: early stopping and checkpoints
+
+Notes: [KERAS.html — Callbacks](KERAS.html#callbacks-early-stopping-and-checkpoints).
 
 From the training guide and [Writing your own callbacks](https://keras.io/guides/writing_your_own_callbacks/). Pass a list to `fit`. `EarlyStopping` is the usual regularizer when val loss bottoms out; `ModelCheckpoint` writes a `.keras` file.
 """
@@ -301,6 +346,8 @@ print("reloaded test", loaded.evaluate(x_te, y_test_int, verbose=0))
     md(
         """
 ## 6. Overfitting on purpose
+
+Notes: [KERAS.html — Overfitting on purpose](KERAS.html#overfitting-on-purpose).
 
 A wide net on few labeled rows memorizes. That is the ticket-classifier risk: many TF–IDF or embedding features, few expert labels ([overfitting notes](KERAS.md#overfitting-and-generalization)).
 
@@ -355,6 +402,8 @@ print("regularized last val acc", round(h_reg.history["val_accuracy"][-1], 3))
         """
 ## 7. Imbalanced metrics (the ticket-queue scorecard)
 
+Notes: [KERAS.html — Imbalanced metrics](KERAS.html#imbalanced-metrics).
+
 A 95% accurate “always negative” model catches **zero** safety signals. Use precision, recall, F1/F2, and **PR AUC** as the headline ranking metric ([evaluating the Keras classifier](KERAS.md#evaluating-the-keras-classifier)).
 
 Sklearn’s `average_precision_score` is Average Precision (AP), a close cousin of trapezoidal PR AUC — report which one you used.
@@ -407,6 +456,8 @@ for thr in (0.9, 0.7, 0.5, 0.4, 0.2):
         """
 ## 8. Save and reload
 
+Notes: [KERAS.html — Save and reload](KERAS.html#save-and-reload).
+
 Keras 3 wants the **`.keras`** zip format (`model.save("name.keras")`), not the legacy HDF5 path, unless you have a reason. Same as the TensorFlow page in the notes.
 """
     ),
@@ -421,7 +472,9 @@ print(np.round(again.predict(X_test[:3], verbose=0).ravel(), 3))
         """
 ## Next
 
-- Read [KERAS.md](KERAS.md) in outline order; keep this notebook as the keyboard.
+You have finished the numbered path. The [Patient Safety Signal Detector](KERAS.html#patient-safety-signal-detector) pages in the HTML are the product-shaped version of the binary net from §2.
+
+- Re-read [KERAS.html](KERAS.html#learning-outline) if a step still feels thin.
 - Run the full MNIST convnet (15 epochs) from [mnist_convnet.py](https://github.com/keras-team/keras-io/blob/master/examples/vision/mnist_convnet.py).
 - Structured / mixed-type tables: [structured_data_classification_from_scratch.py](https://github.com/keras-team/keras-io/blob/master/examples/structured_data/structured_data_classification_from_scratch.py).
 - Transfer learning: [keras.io/guides/transfer_learning](https://keras.io/guides/transfer_learning/).

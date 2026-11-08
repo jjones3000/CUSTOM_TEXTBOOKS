@@ -1,0 +1,4 @@
+FIRST_PUSH_TO_PERSONAL_GITHUB.md
+.env
+.env.*
+!.env.example
