@@ -3537,7 +3537,7 @@ Your web application      (backend; usually HTTP inside the VNet)
    --file REDACTED-{env}.pfx \
    --password &quot;{pfx-password}&quot;
 </code></pre>
-<p>Example for development: vault <code>kv-REDACTED-dev</code>. In the portal: <strong>Azure Portal → Key Vaults → kv-REDACTED-dev → Certificates</strong>.</p>
+<p>Example for sandbox work: vault <code>kv-REDACTED-sbx</code> (do not put new Control Panel certs in the existing <code>kv-REDACTED-dev</code>). In the portal: <strong>Azure Portal → Key Vaults → kv-REDACTED-sbx → Certificates</strong>.</p>
 <pre><code>Let's Encrypt → certificate → PFX → Azure Key Vault
 </code></pre>
 <h4 id="how-the-web-application-uses-it">How the web application uses it</h4>
@@ -9309,7 +9309,7 @@ with pyodbc.connect(conn_str) as conn, ThreadPoolExecutor(max_workers=WORKERS) a
 <h3 id="app-logs">Checking app logs</h3>
 <h4 id="app-logs-portal">1. Azure portal, live log (easiest)</h4>
 <ol>
-<li>In the portal, open the Container App <code>ca-control-panel-dev</code>.</li>
+<li>In the portal, open the Container App you are debugging (<code>ca-control-panel-sbx</code> for sandbox work; the existing live app on <code>REDACTED-dev</code> may still be <code>ca-control-panel-dev</code>).</li>
 <li>In the left menu, go to <strong>Monitoring → Log stream</strong>. Leave it on the <strong>Console</strong> log, not <strong>System</strong>.</li>
 <li>In another tab, open the labeling page and click <strong>Start</strong>.</li>
 <li>The error appears in the stream within a few seconds. Copy the <code>Failed to load annotation records</code> line and the error text under it.</li>
@@ -9375,12 +9375,12 @@ JOIN HIT.Incidents AS i ON i.IncidentID = p.IncidentID;
 </tr>
 <tr>
 <td>Key Vault</td>
-<td><code>kv-REDACTED-{env}</code> (for example <code>kv-REDACTED-dev</code>)</td>
+<td><code>kv-REDACTED-{env}</code> (for example <code>kv-REDACTED-sbx</code>; leave existing <code>kv-REDACTED-dev</code> alone)</td>
 <td><code>kv-REDACTED-prod</code></td>
 </tr>
 <tr>
 <td>Container Apps</td>
-<td>Suffixed by environment, for example <code>ca-control-panel-dev</code></td>
+<td>Suffixed by environment, for example <code>ca-control-panel-sbx</code> (existing live app on <code>REDACTED-dev</code> may still be <code>ca-control-panel-dev</code>)</td>
 <td>Same pattern, <code>-prod</code></td>
 </tr>
 <tr>
