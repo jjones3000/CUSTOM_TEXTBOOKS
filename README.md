@@ -21,17 +21,6 @@ Clone the repo and open a file locally. GitHub’s file view shows the HTML sour
 | Startup engineering and venture capital | [STARTUP/startup.html](STARTUP/startup.html) |
 | Ubuntu | [UBUNTU/ubuntu.html](UBUNTU/ubuntu.html) |
 
-The machine-learning folder also has an interview practice pack in [MACHINE_LEARNING/eci_builder_ii_prep](MACHINE_LEARNING/eci_builder_ii_prep/README.md).
-
-## Startup book
-
-The startup page is generated from Markdown.
-
-1. Edit [STARTUP/STARTUP.md](STARTUP/STARTUP.md).
-2. From `STARTUP/`, run `python3 _md_to_html.py`.
-
-That rewrites `STARTUP/startup.html`.
-
 ## Publishing
 
 [scripts/publish-s3.sh](scripts/publish-s3.sh) syncs this folder to an existing S3 bucket and sets it as a static website. The bucket must already exist.
