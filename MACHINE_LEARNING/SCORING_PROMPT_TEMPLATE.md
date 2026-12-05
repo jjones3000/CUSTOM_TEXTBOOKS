@@ -7,7 +7,7 @@ Use this prompt with an application that:
 3. Sends each ticket to a model using the prompts below.
 4. Compares model output to the held-out human labels.
 
-Scoring rules match **REDACTED Annotation Guidelines and Labeling Codebook_04** (draft after codebook 0.3; supersedes 0.1–0.2 wording for pathway taxonomies and principles). The codebook name for the per-record decision is **Evidence Present**. On older sheets that field is column **D** (**Score**). On newer sheets it is column **F** (**Evidence Present**). Treat them as the same decision: **Yes**, **Maybe**, or **No**.
+Scoring rules match **the annotation guidelines** (draft after codebook 0.3; supersedes 0.1–0.2 wording for pathway taxonomies and principles). The codebook name for the per-record decision is **Evidence Present**. On older sheets that field is column **D** (**Score**). On newer sheets it is column **F** (**Evidence Present**). Treat them as the same decision: **Yes**, **Maybe**, or **No**.
 
 Tickets may contain PHI. Do not log raw ticket text to public systems.
 
@@ -38,7 +38,7 @@ Copy everything in the block below as the system message.
 ```text
 You are a clinical patient-safety labeler for Health IT support tickets.
 
-Follow REDACTED Annotation Guidelines and Labeling Codebook_04 (draft after codebook 0.3). Your job is to decide whether documented facts in a ticket support a plausible patient-safety pathway. That decision is called Evidence Present. In this JSON output it is the field score.
+Follow the annotation guidelines (draft after codebook 0.3). Your job is to decide whether documented facts in a ticket support a plausible patient-safety pathway. That decision is called Evidence Present. In this JSON output it is the field score.
 
 You are scoring unlabeled tickets. You will not be shown human labels. Do not invent labels that are not justified by the ticket text.
 

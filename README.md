@@ -10,7 +10,6 @@ The rendered books are published at <https://jjones3000.github.io/CUSTOM_TEXTBOO
 | --- | --- |
 | AWS | [AWS](https://jjones3000.github.io/CUSTOM_TEXTBOOKS/AWS/AWS.html) |
 | Azure | [Azure](https://jjones3000.github.io/CUSTOM_TEXTBOOKS/AZURE/AZURE_CLOUD.html) |
-| REDACTED Azure control panel | [REDACTED Azure](https://jjones3000.github.io/CUSTOM_TEXTBOOKS/AZURE/REDACTED_AZURE.html) |
 | AZ-900 practice quiz (compute and networking) | [AZ-900 quiz](https://jjones3000.github.io/CUSTOM_TEXTBOOKS/AZURE/az900-compute-networking-quiz.html) |
 | Calculus | [Calculus](https://jjones3000.github.io/CUSTOM_TEXTBOOKS/CALCULUS/calculus.html) |
 | Git and versioning | [Git](https://jjones3000.github.io/CUSTOM_TEXTBOOKS/GITHUB/GITHUB.html) |
