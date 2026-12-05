@@ -1,0 +1,479 @@
+{
+  "items": [
+    {
+      "branch": "NORTH",
+      "sku": "LUM-24",
+      "on_hand": 30,
+      "minimum": 40,
+      "maximum": 100,
+      "lead_time": 7,
+      "days_supply": 10,
+      "preferred_supplier": "S1",
+      "active": true
+    },
+    {
+      "branch": "NORTH",
+      "sku": "NAIL-10",
+      "on_hand": 25,
+      "minimum": 25,
+      "maximum": 80,
+      "lead_time": 5,
+      "days_supply": 7,
+      "preferred_supplier": "S1",
+      "active": true
+    },
+    {
+      "branch": "NORTH",
+      "sku": "SCREW-50",
+      "on_hand": 0,
+      "minimum": 0,
+      "maximum": 48,
+      "lead_time": 0,
+      "days_supply": 5,
+      "preferred_supplier": "S2",
+      "active": true
+    },
+    {
+      "branch": "NORTH",
+      "sku": "TAPE-01",
+      "on_hand": 2,
+      "minimum": 0,
+      "maximum": 0,
+      "lead_time": 3,
+      "days_supply": 3,
+      "preferred_supplier": "S1",
+      "active": true
+    },
+    {
+      "branch": "NORTH",
+      "sku": "PLY-12",
+      "on_hand": -3,
+      "minimum": 10,
+      "maximum": 40,
+      "lead_time": 4,
+      "days_supply": 4,
+      "preferred_supplier": "S2",
+      "active": true
+    },
+    {
+      "branch": "NORTH",
+      "sku": "GLUE-02",
+      "on_hand": 2,
+      "minimum": 10,
+      "maximum": 32,
+      "lead_time": 4,
+      "days_supply": 5,
+      "preferred_supplier": "S3",
+      "active": true
+    },
+    {
+      "branch": "NORTH",
+      "sku": "BOLT-04",
+      "on_hand": 3,
+      "minimum": 8,
+      "maximum": 30,
+      "lead_time": 2,
+      "days_supply": 3,
+      "preferred_supplier": "S1",
+      "active": true
+    },
+    {
+      "branch": "NORTH",
+      "sku": "HINGE-01",
+      "on_hand": 1,
+      "minimum": 5,
+      "maximum": 18,
+      "lead_time": 3,
+      "days_supply": 2,
+      "preferred_supplier": "S2",
+      "active": true
+    },
+    {
+      "branch": "NORTH",
+      "sku": "BAD-01",
+      "on_hand": 4,
+      "minimum": 15,
+      "maximum": 10,
+      "lead_time": 3,
+      "days_supply": 3,
+      "preferred_supplier": "S1",
+      "active": true
+    },
+    {
+      "branch": "NORTH",
+      "sku": "SEAL-05",
+      "on_hand": 1,
+      "minimum": 5,
+      "maximum": 24,
+      "lead_time": 3,
+      "days_supply": 3,
+      "preferred_supplier": "S1",
+      "active": false
+    },
+    {
+      "branch": "SOUTH",
+      "sku": "LUM-24",
+      "on_hand": 80,
+      "minimum": 30,
+      "maximum": 90,
+      "lead_time": 7,
+      "days_supply": 10,
+      "preferred_supplier": "S1",
+      "active": true
+    }
+  ],
+  "suppliers": [
+    {
+      "id": "S1",
+      "name": "Pine Ridge Wholesale",
+      "active": true
+    },
+    {
+      "id": "S2",
+      "name": "Delta Hardware",
+      "active": true
+    },
+    {
+      "id": "S3",
+      "name": "Ozark Supply",
+      "active": false
+    }
+  ],
+  "supplier_terms": [
+    {
+      "supplier_id": "S1",
+      "sku": "LUM-24",
+      "minimum_order": 20,
+      "package_size": 5,
+      "order_multiple": 10,
+      "maximum_order": null,
+      "active": true
+    },
+    {
+      "supplier_id": "S2",
+      "sku": "LUM-24",
+      "minimum_order": 10,
+      "package_size": 4,
+      "order_multiple": 6,
+      "maximum_order": null,
+      "active": true
+    },
+    {
+      "supplier_id": "S1",
+      "sku": "NAIL-10",
+      "minimum_order": 1,
+      "package_size": 1,
+      "order_multiple": 1,
+      "maximum_order": null,
+      "active": true
+    },
+    {
+      "supplier_id": "S2",
+      "sku": "SCREW-50",
+      "minimum_order": 12,
+      "package_size": 6,
+      "order_multiple": 8,
+      "maximum_order": null,
+      "active": true
+    },
+    {
+      "supplier_id": "S2",
+      "sku": "PLY-12",
+      "minimum_order": 10,
+      "package_size": 5,
+      "order_multiple": 4,
+      "maximum_order": null,
+      "active": true
+    },
+    {
+      "supplier_id": "S3",
+      "sku": "GLUE-02",
+      "minimum_order": 1,
+      "package_size": 1,
+      "order_multiple": 1,
+      "maximum_order": null,
+      "active": true
+    },
+    {
+      "supplier_id": "S1",
+      "sku": "BOLT-04",
+      "minimum_order": 10,
+      "package_size": 6,
+      "order_multiple": 4,
+      "maximum_order": 20,
+      "active": true
+    },
+    {
+      "supplier_id": "S2",
+      "sku": "HINGE-01",
+      "minimum_order": 1,
+      "package_size": 1,
+      "order_multiple": 1,
+      "maximum_order": null,
+      "active": false
+    },
+    {
+      "supplier_id": "S1",
+      "sku": "BAD-01",
+      "minimum_order": 1,
+      "package_size": 1,
+      "order_multiple": 1,
+      "maximum_order": null,
+      "active": true
+    }
+  ],
+  "purchase_lines": [
+    {
+      "id": "P1",
+      "sku": "LUM-24",
+      "branch": "NORTH",
+      "status": "ORDERED",
+      "due": "2026-12-09",
+      "quantity": 18,
+      "received": 8
+    },
+    {
+      "id": "P2",
+      "sku": "LUM-24",
+      "branch": "NORTH",
+      "status": "ORDERED",
+      "due": "2026-12-10",
+      "quantity": 100,
+      "received": 0
+    },
+    {
+      "id": "P3",
+      "sku": "LUM-24",
+      "branch": "NORTH",
+      "status": "DRAFT",
+      "due": "2026-12-04",
+      "quantity": 50,
+      "received": 0
+    },
+    {
+      "id": "P4",
+      "sku": "LUM-24",
+      "branch": "SOUTH",
+      "status": "ORDERED",
+      "due": "2026-12-03",
+      "quantity": 60,
+      "received": 0
+    },
+    {
+      "id": "P5",
+      "sku": "LUM-24",
+      "branch": "NORTH",
+      "status": "CLOSED",
+      "due": "2026-12-03",
+      "quantity": 30,
+      "received": 0
+    },
+    {
+      "id": "P6",
+      "sku": "SCREW-50",
+      "branch": "NORTH",
+      "status": "ORDERED",
+      "due": "2026-12-09",
+      "quantity": 3,
+      "received": 3
+    },
+    {
+      "id": "P7",
+      "sku": "PLY-12",
+      "branch": "NORTH",
+      "status": "ORDERED",
+      "due": "2026-12-01",
+      "quantity": 4,
+      "received": 0
+    }
+  ],
+  "customer_lines": [
+    {
+      "id": "C1",
+      "sku": "LUM-24",
+      "branch": "NORTH",
+      "status": "OPEN",
+      "due": "2026-12-12",
+      "quantity": 20,
+      "fulfilled": 5
+    },
+    {
+      "id": "C2",
+      "sku": "LUM-24",
+      "branch": "NORTH",
+      "status": "OPEN",
+      "due": "2026-12-13",
+      "quantity": 60,
+      "fulfilled": 0
+    },
+    {
+      "id": "C3",
+      "sku": "LUM-24",
+      "branch": "NORTH",
+      "status": "CANCELLED",
+      "due": "2026-12-04",
+      "quantity": 20,
+      "fulfilled": 0
+    },
+    {
+      "id": "C4",
+      "sku": "LUM-24",
+      "branch": "SOUTH",
+      "status": "OPEN",
+      "due": "2026-12-04",
+      "quantity": 15,
+      "fulfilled": 0
+    },
+    {
+      "id": "C5",
+      "sku": "PLY-12",
+      "branch": "NORTH",
+      "status": "OPEN",
+      "due": "2026-12-01",
+      "quantity": 9,
+      "fulfilled": 1
+    }
+  ],
+  "users": [
+    {
+      "id": "u-sales",
+      "role": "CLERK"
+    },
+    {
+      "id": "u-dispatch",
+      "role": "DISPATCHER"
+    },
+    {
+      "id": "u-credit",
+      "role": "CREDIT_MANAGER"
+    },
+    {
+      "id": "u-receiving",
+      "role": "RECEIVER"
+    }
+  ],
+  "customers": [
+    {
+      "id": "C100",
+      "active": true,
+      "held": false,
+      "credit_limit_cents": 100000,
+      "outstanding_cents": 35000
+    },
+    {
+      "id": "C200",
+      "active": true,
+      "held": false,
+      "credit_limit_cents": 50000,
+      "outstanding_cents": 10000
+    },
+    {
+      "id": "C300",
+      "active": true,
+      "held": true,
+      "credit_limit_cents": 90000,
+      "outstanding_cents": 0
+    },
+    {
+      "id": "C400",
+      "active": false,
+      "held": false,
+      "credit_limit_cents": 50000,
+      "outstanding_cents": 0
+    }
+  ],
+  "products": [
+    {
+      "sku": "WOOD",
+      "active": true,
+      "min_qty": 2,
+      "max_qty": 50,
+      "unit_price_cents": 2500
+    },
+    {
+      "sku": "NAILS",
+      "active": true,
+      "min_qty": 1,
+      "max_qty": 100,
+      "unit_price_cents": 500
+    },
+    {
+      "sku": "PAINT",
+      "active": true,
+      "min_qty": 1,
+      "max_qty": 20,
+      "unit_price_cents": 3200
+    },
+    {
+      "sku": "OLD",
+      "active": false,
+      "min_qty": 1,
+      "max_qty": 10,
+      "unit_price_cents": 100
+    }
+  ],
+  "orders": [
+    {
+      "id": "O100",
+      "customer_id": "C100",
+      "status": "OPEN",
+      "delivery_date": null,
+      "total": 25000,
+      "request_id": null,
+      "request_payload": null
+    },
+    {
+      "id": "O101",
+      "customer_id": "C100",
+      "status": "SCHEDULED",
+      "delivery_date": "2026-12-05",
+      "total": 10000,
+      "request_id": null,
+      "request_payload": null
+    },
+    {
+      "id": "O102",
+      "customer_id": "C200",
+      "status": "CANCELLED",
+      "delivery_date": null,
+      "total": 16000,
+      "request_id": null,
+      "request_payload": null
+    },
+    {
+      "id": "O103",
+      "customer_id": "C200",
+      "status": "OPEN",
+      "delivery_date": null,
+      "total": 10000,
+      "request_id": null,
+      "request_payload": null
+    }
+  ],
+  "order_lines": [
+    {
+      "order_id": "O100",
+      "sku": "WOOD",
+      "quantity": 10,
+      "unit_price": 2500
+    },
+    {
+      "order_id": "O101",
+      "sku": "NAILS",
+      "quantity": 20,
+      "unit_price": 500
+    },
+    {
+      "order_id": "O102",
+      "sku": "PAINT",
+      "quantity": 5,
+      "unit_price": 3200
+    },
+    {
+      "order_id": "O103",
+      "sku": "WOOD",
+      "quantity": 4,
+      "unit_price": 2500
+    }
+  ]
+}

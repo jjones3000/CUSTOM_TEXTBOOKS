@@ -1,0 +1,4 @@
+# Candidate instructions
+Timebox: 30 minutes. Have a colleague or an AI interviewer read INTERVIEWER.md and run the simulation. Ask them to reveal one question at a time, allow follow-ups, and provide a scorecard only at the end. If you prefer a blind simulation, do not read INTERVIEWER.md beforehand. Prepare a real project you can describe without disclosing confidential material. You may discuss your own engineering decisions, architecture, evaluation results and mistakes. No prepared answers are supplied.
+
+Suggested prompt: “Act as a VP of Engineering interviewing a senior Builder II agentic software engineer. Use the attached interviewer guide, ask one question at a time, challenge my responses, keep the session to approximately 30 minutes, and score me at the end. Do not give me answers during the interview.”

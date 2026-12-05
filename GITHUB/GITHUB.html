@@ -1025,7 +1025,13 @@ body.nav-locked {
 <li><a href="#if-git-push-still-uses-the-old-account">If push still uses the old account</a></li>
 <li><a href="#check-after-switching">Check after switching</a></li>
 </ul></li>
-<li><a href="#3-seeing-where-you-are-status-branch-repo-name">Seeing where you are (status, branch, repo name)</a></li>
+<li><a href="#3-seeing-where-you-are-status-branch-repo-name">Seeing where you are (status, branch, repo name)</a><ul>
+<li><a href="#current-branch">Current branch</a></li>
+<li><a href="#name-and-location-of-the-current-repo">Name and location of the current repo</a></li>
+<li><a href="#print-only-the-repo-folder-name">Print only the repo folder name</a></li>
+<li><a href="#remote-names-and-url">Remote name(s) and URL</a></li>
+<li><a href="#am-i-inside-a-repo">Am I inside a repo?</a></li>
+</ul></li>
 <li><a href="#4-staging">Staging</a></li>
 <li><a href="#5-committing">Committing</a></li>
 <li><a href="#6-diff-and-history">Diff and history</a></li>
@@ -1546,7 +1552,8 @@ body.nav-locked {
 </code></pre>
 </div>
 <p><code>--show-toplevel</code> prints the root of the working tree (the folder that contains <code>.git</code>), for example <code>/home/you/CUSTOM_TEXT_BOOKS</code>. The last segment of that path is the directory name.</p>
-<p>On bash / WSL, the folder name only:</p>
+<h3 id="print-only-the-repo-folder-name">Print only the repo folder name</h3>
+<p>When you only need the directory name (not the full path), wrap <code>--show-toplevel</code> in <code>basename</code>:</p>
 <div class="cmd-fill">
   <div class="cmd-fill-bar">
     <span>bash</span>
@@ -1555,6 +1562,7 @@ body.nav-locked {
 <pre><code class="language-bash">basename &quot;$(git rev-parse --show-toplevel)&quot;
 </code></pre>
 </div>
+<p><code>basename</code> strips directories and prints the final path segment. The quotes keep paths with spaces intact. Example output: <code>CUSTOM_TEXT_BOOKS</code>.</p>
 <p>On PowerShell:</p>
 <div class="cmd-fill">
   <div class="cmd-fill-bar">

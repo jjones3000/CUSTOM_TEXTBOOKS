@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>AZ-900 quiz: Compute and Networking</title>
+  <style>
+:root {
+  --bg: #ffffff;
+  --fg: #24292f;
+  --muted: #57606a;
+  --border: #d0d7de;
+  --code-bg: #f6f8fa;
+  --link: #0969da;
+  --link-hover: #0550ae;
+  --heading: #1f2328;
+  --selection: #0969da33;
+  --content-width: 46rem;
+  --font-body: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  --answer-bg: #f6f8fa;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0d1117;
+    --fg: #e6edf3;
+    --muted: #8b949e;
+    --border: #30363d;
+    --code-bg: #161b22;
+    --link: #2f81f7;
+    --link-hover: #58a6ff;
+    --heading: #e6edf3;
+    --selection: #2f81f733;
+    --answer-bg: #161b22;
+  }
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.6;
+}
+::selection { background: var(--selection); }
+a { color: var(--link); text-decoration: none; }
+a:hover { color: var(--link-hover); text-decoration: underline; }
+header {
+  border-bottom: 1px solid var(--border);
+  padding: 1rem 1.25rem;
+}
+header .wrap, main {
+  max-width: var(--content-width);
+  margin: 0 auto;
+}
+header h1 {
+  margin: 0 0 0.35rem;
+  font-size: 1.35rem;
+  color: var(--heading);
+}
+header p { margin: 0; color: var(--muted); font-size: 0.95rem; }
+main { padding: 1.5rem 1.25rem 3rem; }
+.lede { color: var(--muted); margin: 0 0 1.5rem; }
+.q {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1rem 1.1rem;
+  margin: 0 0 1rem;
+}
+.q h2 {
+  margin: 0 0 0.65rem;
+  font-size: 1.05rem;
+  font-weight: 650;
+  color: var(--heading);
+  line-height: 1.45;
+}
+.q .prompt { margin: 0 0 0.75rem; }
+.choices {
+  margin: 0 0 0.85rem;
+  padding-left: 1.2rem;
+}
+.choices li { margin: 0.2rem 0; }
+code {
+  font-family: var(--font-mono);
+  font-size: 0.9em;
+  background: var(--code-bg);
+  padding: 0.1em 0.35em;
+  border-radius: 4px;
+}
+details.answer {
+  border-top: 1px solid var(--border);
+  padding-top: 0.65rem;
+}
+details.answer > summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--link);
+  list-style: none;
+  user-select: none;
+}
+details.answer > summary::-webkit-details-marker { display: none; }
+details.answer > summary::before {
+  content: "▸ ";
+  color: var(--muted);
+}
+details.answer[open] > summary::before { content: "▾ "; }
+details.answer > .answer-body {
+  margin-top: 0.65rem;
+  padding: 0.75rem 0.9rem;
+  background: var(--answer-bg);
+  border-radius: 6px;
+  border: 1px solid var(--border);
+}
+details.answer > .answer-body p { margin: 0 0 0.5rem; }
+details.answer > .answer-body p:last-child { margin-bottom: 0; }
+footer {
+  margin-top: 2rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <h1>AZ-900 practice quiz: Compute and Networking</h1>
+      <p>Companion to <a href="AZURE_CLOUD.html#az900-compute-networking">Azure Compute and Networking Services</a>. Answers stay hidden until you open them.</p>
+    </div>
+  </header>
+  <main>
+    <p class="lede">Twelve scenario questions at fundamentals level. Prefer the best Azure service or choice for the goal described. Click <strong>Reveal answer</strong> only after you decide.</p>
+
+    <article class="q" id="q1">
+      <h2>1. Lift-and-shift with full OS control</h2>
+      <p class="prompt">A company moves a legacy Windows Server app that needs custom OS agents and scheduled tasks. Which compute option fits best?</p>
+      <ol class="choices" type="A">
+        <li>Azure Functions on Consumption</li>
+        <li>Azure App Service (code deploy)</li>
+        <li>Azure Virtual Machine</li>
+        <li>Azure Container Instances</li>
+      </ol>
+      <details class="answer"><summary>Reveal answer</summary>
+        <div class="answer-body">
+          <p><strong>C. Azure Virtual Machine.</strong> VMs are IaaS: you own the OS, agents, and anything that cannot run cleanly on PaaS. Functions and App Service hide the OS; ACI is for packaged containers without a full Windows Server guest.</p>
+        </div>
+      </details>
+    </article>
+
+    <article class="q" id="q2">
+      <h2>2. Resources a VM needs</h2>
+      <p class="prompt">You create an Azure VM for a public demo API. Which set of resources does the VM normally need?</p>
+      <ol class="choices" type="A">
+        <li>Only a managed disk</li>
+        <li>VNet and subnet, NIC, managed OS disk, optional public IP, and usually an NSG</li>
+        <li>Only Azure DNS and ExpressRoute</li>
+        <li>Only an App Service plan</li>
+      </ol>
+      <details class="answer"><summary>Reveal answer</summary>
+        <div class="answer-body">
+          <p><strong>B.</strong> A VM sits on a NIC in a subnet of a virtual network, boots from a managed OS disk, may use a public IP for internet access, and is typically protected by an NSG.</p>
+        </div>
+      </details>
+    </article>
+
+    <article class="q" id="q3">
+      <h2>3. Scale out for peak traffic</h2>
+      <p class="prompt">An e-commerce site runs identical web front ends. Traffic spikes on weekends. Which option is built to add and remove identical VM instances automatically?</p>
+      <ol class="choices" type="A">
+        <li>A single large VM resized every Friday</li>
+        <li>Proximity placement group</li>
+        <li>Virtual Machine Scale Set</li>
+        <li>Availability set alone</li>
+      </ol>
+      <details class="answer"><summary>Reveal answer</summary>
+        <div class="answer-body">
+          <p><strong>C. Virtual Machine Scale Set.</strong> Scale sets are groups of identical, load-balanced VMs that scale out and in on schedules or metrics. Resizing one VM is scale up. Availability sets and proximity groups place VMs; they do not autoscale the fleet.</p>
+        </div>
+      </details>
+    </article>
+
+    <article class="q" id="q4">
+      <h2>4. Availability set vs zones vs proximity</h2>
+      <p class="prompt">You must keep VMs as close together as possible for the lowest latency between them. Which feature do you use?</p>
+      <ol class="choices" type="A">
+        <li>Availability set</li>
+        <li>Availability zones across three zones</li>
+        <li>Proximity placement group</li>
+        <li>ExpressRoute</li>
+      </ol>
+      <details class="answer"><summary>Reveal answer</summary>
+        <div class="answer-body">
+          <p><strong>C. Proximity placement group.</strong> It packs VMs close (same datacenter) for latency. Availability sets and zones spread VMs for resilience, which is the opposite trade-off.</p>
+        </div>
+      </details>
+    </article>
+
+    <article class="q" id="q5">
+      <h2>5. App Service plan tier</h2>
+      <p class="prompt">You need a production web API with a custom domain, TLS, a staging deployment slot you can swap, and autoscale when CPU rises. Which App Service plan tier is the usual starting choice?</p>
+      <ol class="choices" type="A">
+        <li>Free</li>
+        <li>Shared</li>
+        <li>Basic</li>
+        <li>Standard</li>
+      </ol>
+      <details class="answer"><summary>Reveal answer</summary>
+        <div class="answer-body">
+          <p><strong>D. Standard.</strong> Free/Shared lack production features and SLA. Basic has custom domains and TLS but not autoscale or deployment slots. Standard adds slots, autoscale, and backups.</p>
+        </div>
+      </details>
+    </article>
+
+    <article class="q" id="q6">
+      <h2>6. Containers without Kubernetes</h2>
+      <p class="prompt">A team wants microservices in containers that scale on HTTP traffic, including down to zero, without managing a Kubernetes cluster. Which service fits?</p>
+      <ol class="choices" type="A">
+        <li>Azure Kubernetes Service (AKS)</li>
+        <li>Azure Container Apps</li>
+        <li>Azure Virtual Desktop</li>
+        <li>Azure Virtual Machine Scale Sets only</li>
+      </ol>
+      <details class="answer"><summary>Reveal answer</summary>
+        <div class="answer-body">
+          <p><strong>B. Azure Container Apps.</strong> Serverless containers with KEDA-style scaling and revisions, without the full Kubernetes control plane. AKS is for teams that need the Kubernetes API. ACI is simpler and weaker on multi-service autoscaling.</p>
+        </div>
+      </details>
+    </article>
+
+    <article class="q" id="q7">
+      <h2>7. Event-driven billing</h2>
+      <p class="prompt">Whenever a PDF lands in Blob storage, a short Python job must parse it. You want to pay per execution and scale to zero between files. Which service?</p>
+      <ol class="choices" type="A">
+        <li>Always-on App Service WebJob on Basic</li>
+        <li>Azure Functions with a blob trigger on Consumption or Flex Consumption</li>
+        <li>A continuously running VM with a cron job</li>
+        <li>Azure Virtual Desktop</li>
+      </ol>
+      <details class="answer"><summary>Reveal answer</summary>
+        <div class="answer-body">
+          <p><strong>B. Azure Functions</strong> with a blob trigger on a pay-per-execution plan. That matches event-driven, scale-to-zero work. An always-on VM or Basic WebJob keeps paying for idle compute.</p>
+        </div>
+      </details>
+    </article>
+
+    <article class="q" id="q8">
+      <h2>8. Multi-session virtual desktops</h2>
+      <p class="prompt">Contractors need Windows 11 desktops from browsers and laptops. Several users should share each session-host VM. Which service?</p>
+      <ol class="choices" type="A">
+        <li>Azure Virtual Desktop</li>
+        <li>Azure App Service</li>
+        <li>Azure Container Instances</li>
+        <li>Azure DNS private zones</li>
+      </ol>
+      <details class="answer"><summary>Reveal answer</summary>
+        <div class="answer-body">
+          <p><strong>A. Azure Virtual Desktop.</strong> It provides desktop and RemoteApp virtualization, including multi-session Windows 10/11 Enterprise that only AVD offers in Azure.</p>
+        </div>
+      </details>
+    </article>
+
+    <article class="q" id="q9">
+      <h2>9. Private path that never uses the internet</h2>
+      <p class="prompt">A bank needs a private connection from its on-premises datacenter to Azure that does not cross the public internet, with steady high bandwidth. VPN Gateway or ExpressRoute?</p>
+      <ol class="choices" type="A">
+        <li>VPN Gateway site-to-site</li>
+        <li>ExpressRoute</li>
+        <li>VNet peering only</li>
+        <li>A public endpoint with an NSG</li>
+      </ol>
+      <details class="answer"><summary>Reveal answer</summary>
+        <div class="answer-body">
+          <p><strong>B. ExpressRoute.</strong> It is a private circuit through a connectivity provider. VPN Gateway encrypts over the public internet. Peering connects Azure VNets to each other, not an on-premises datacenter over a provider circuit.</p>
+        </div>
+      </details>
+    </article>
+
+    <article class="q" id="q10">
+      <h2>10. Name resolution inside a VNet</h2>
+      <p class="prompt">VMs in a virtual network must resolve <code>db.internal.contoso.local</code> to private IPs. Which Azure DNS option?</p>
+      <ol class="choices" type="A">
+        <li>Azure DNS public zone only</li>
+        <li>Azure DNS private zone linked to the virtual network</li>
+        <li>ExpressRoute circuit naming</li>
+        <li>App Service custom domains</li>
+      </ol>
+      <details class="answer"><summary>Reveal answer</summary>
+        <div class="answer-body">
+          <p><strong>B. Azure DNS private zone</strong> linked to the VNet. Public zones serve internet names; private zones serve names inside your virtual networks.</p>
+        </div>
+      </details>
+    </article>
+
+    <article class="q" id="q11">
+      <h2>11. Public vs private endpoint</h2>
+      <p class="prompt">A storage account must be reachable only from a private IP inside your VNet, with public access disabled. Which feature?</p>
+      <ol class="choices" type="A">
+        <li>Service endpoint alone, keeping the public address</li>
+        <li>Private endpoint (Azure Private Link)</li>
+        <li>A public IP on a VM</li>
+        <li>Azure DNS public zone</li>
+      </ol>
+      <details class="answer"><summary>Reveal answer</summary>
+        <div class="answer-body">
+          <p><strong>B. Private endpoint (Private Link).</strong> It gives the PaaS service a private IP in your VNet so you can turn off the public endpoint. A service endpoint still uses the service’s public address, with traffic steered over the Microsoft backbone from chosen subnets.</p>
+        </div>
+      </details>
+    </article>
+
+    <article class="q" id="q12">
+      <h2>12. Stop vs deallocate</h2>
+      <p class="prompt">You shut down a Linux VM with <code>sudo shutdown -h now</code> from inside the guest OS. Compute billing for the VM size continues. What should you do in Azure to stop compute charges while keeping the disks?</p>
+      <ol class="choices" type="A">
+        <li>Delete the resource group</li>
+        <li>Use <strong>Stop (deallocate)</strong> in Azure (or <code>az vm deallocate</code>)</li>
+        <li>Attach a second NIC</li>
+        <li>Move the VM to an availability set</li>
+      </ol>
+      <details class="answer"><summary>Reveal answer</summary>
+        <div class="answer-body">
+          <p><strong>B. Stop (deallocate)</strong> in Azure. An OS-level shutdown can leave the VM allocated. Deallocate releases the compute and stops VM-size charges; managed disks still bill.</p>
+        </div>
+      </details>
+    </article>
+
+    <footer>
+      <p>Back to the book: <a href="AZURE_CLOUD.html#az900-compute-networking">Azure Compute and Networking Services</a> · <a href="AZURE_CLOUD.html#az900-check-compute-networking">Check yourself</a></p>
+    </footer>
+  </main>
+</body>
+</html>

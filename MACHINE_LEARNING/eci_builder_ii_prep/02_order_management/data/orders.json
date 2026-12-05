@@ -1,0 +1,127 @@
+{
+  "as_of": "2026-12-02",
+  "users": [
+    {
+      "id": "u-sales",
+      "role": "CLERK"
+    },
+    {
+      "id": "u-dispatch",
+      "role": "DISPATCHER"
+    },
+    {
+      "id": "u-credit",
+      "role": "CREDIT_MANAGER"
+    }
+  ],
+  "customers": [
+    {
+      "id": "C100",
+      "active": true,
+      "held": false,
+      "credit_limit_cents": 100000,
+      "outstanding_cents": 35000
+    },
+    {
+      "id": "C200",
+      "active": true,
+      "held": false,
+      "credit_limit_cents": 50000,
+      "outstanding_cents": 10000
+    },
+    {
+      "id": "C300",
+      "active": true,
+      "held": true,
+      "credit_limit_cents": 90000,
+      "outstanding_cents": 0
+    },
+    {
+      "id": "C400",
+      "active": false,
+      "held": false,
+      "credit_limit_cents": 50000,
+      "outstanding_cents": 0
+    }
+  ],
+  "products": [
+    {
+      "sku": "WOOD",
+      "active": true,
+      "min_qty": 2,
+      "max_qty": 50,
+      "unit_price_cents": 2500
+    },
+    {
+      "sku": "NAILS",
+      "active": true,
+      "min_qty": 1,
+      "max_qty": 100,
+      "unit_price_cents": 500
+    },
+    {
+      "sku": "PAINT",
+      "active": true,
+      "min_qty": 1,
+      "max_qty": 20,
+      "unit_price_cents": 3200
+    },
+    {
+      "sku": "OLD",
+      "active": false,
+      "min_qty": 1,
+      "max_qty": 10,
+      "unit_price_cents": 100
+    }
+  ],
+  "orders": [
+    {
+      "id": "O100",
+      "customer_id": "C100",
+      "status": "OPEN",
+      "delivery_date": null,
+      "lines": [
+        {
+          "sku": "WOOD",
+          "quantity": 10
+        }
+      ]
+    },
+    {
+      "id": "O101",
+      "customer_id": "C100",
+      "status": "SCHEDULED",
+      "delivery_date": "2026-12-05",
+      "lines": [
+        {
+          "sku": "NAILS",
+          "quantity": 20
+        }
+      ]
+    },
+    {
+      "id": "O102",
+      "customer_id": "C200",
+      "status": "CANCELLED",
+      "delivery_date": null,
+      "lines": [
+        {
+          "sku": "PAINT",
+          "quantity": 5
+        }
+      ]
+    },
+    {
+      "id": "O103",
+      "customer_id": "C200",
+      "status": "OPEN",
+      "delivery_date": null,
+      "lines": [
+        {
+          "sku": "WOOD",
+          "quantity": 4
+        }
+      ]
+    }
+  ]
+}
