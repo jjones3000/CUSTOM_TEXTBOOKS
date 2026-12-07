@@ -1070,6 +1070,16 @@ body.nav-locked {
 <li><a href="#19-rolling-back">Rolling back</a></li>
 <li><a href="#20-everyday-extras">Everyday extras</a></li>
 <li><a href="#21-command-cheat-sheet">Command cheat sheet</a></li>
+<li><a href="#22-cleaning-secrets-from-history">Cleaning secrets from history</a><ul>
+<li><a href="#rotate-first-always">Rotate first (always)</a></li>
+<li><a href="#confirm-the-leak">Confirm the leak</a></li>
+<li><a href="#stop-tracking-going-forward">Stop tracking going forward</a></li>
+<li><a href="#rewrite-history-with-git-filter-repo">Rewrite history with <code>git filter-repo</code></a></li>
+<li><a href="#force-push-the-cleaned-history">Force-push the cleaned history</a></li>
+<li><a href="#what-collaborators-must-do">What collaborators must do</a></li>
+<li><a href="#github-side-cleanup">GitHub-side cleanup</a></li>
+<li><a href="#prevention">Prevention</a></li>
+</ul></li>
 <li><a href="#glossary-of-terms">Glossary of terms</a></li>
 <li><a href="#23-command-quick-reference">Command quick reference</a></li>
 </ol>
@@ -1690,7 +1700,7 @@ origin  git@github.com:org/CUSTOM_TEXT_BOOKS.git (push)
 </code></pre>
 </div>
 <p><code>-p</code> is <strong>patch</strong>: Git shows each hunk and you choose whether to stage it.</p>
-<p>Do not <code>git add</code> secrets (<code>.env</code>, keys, credentials). Put them in <code>.gitignore</code> first — <a href="#20-everyday-extras">Everyday extras</a>.</p>
+<p>Do not <code>git add</code> secrets (<code>.env</code>, keys, credentials). Put them in <code>.gitignore</code> first — <a href="#20-everyday-extras">Everyday extras</a>. If a secret already landed in a commit, stopping tracking is not enough; see <a href="#22-cleaning-secrets-from-history">Cleaning secrets from history</a>.</p>
 <hr>
 <h2 id="5-committing">5. Committing</h2>
 <p><a href="#contents">← Back to Contents</a></p>
@@ -3255,7 +3265,7 @@ git rebase --continue
 </code></pre>
 </div>
 <p><code>--cached</code> updates the <strong>index only</strong>: Git stops tracking the file, but the copy on disk stays.</p>
-<p>Then commit. Rotate any secrets that were already pushed.</p>
+<p>Then commit. Rotate any secrets that were already pushed. Removing the file from the <em>latest</em> commit does <strong>not</strong> erase it from older commits — use <a href="#22-cleaning-secrets-from-history">Cleaning secrets from history</a> for that.</p>
 <h3 id="remove-or-rename-git-aware">Remove or rename (Git-aware)</h3>
 <div class="cmd-fill">
   <div class="cmd-fill-bar">
@@ -3636,6 +3646,185 @@ git merge --abort             # or: git rebase --abort
 </code></pre>
 </div>
 <hr>
+<h2 id="22-cleaning-secrets-from-history">22. Cleaning secrets from history</h2>
+<p><a href="#contents">← Back to Contents</a></p>
+<p>If a password, API key, AWS credential, private key, or <code>.env</code> file was committed, deleting it in a later commit is <strong>not</strong> enough. Anyone who can clone the repo (or who already has an old clone) can still recover the secret from earlier commits. Treat the value as public the moment it hit a remote, even if the repo is private.</p>
+<p>This section is for <strong>purging a leaked file or string from history</strong>. For “stop tracking but keep the file on disk,” see <a href="#gitignore"><code>.gitignore</code></a> in Everyday extras. For ordinary undo without rewriting history, see <a href="#19-rolling-back">Rolling back</a>.</p>
+<h3 id="rotate-first-always">Rotate first (always)</h3>
+<p>Before you rewrite history (and even if you never do):</p>
+<ol>
+<li><strong>Revoke / rotate</strong> every leaked secret at the provider (OpenAI, AWS IAM, Stripe, GitHub PAT, database password, etc.).</li>
+<li>Update your local <code>.env</code> or secret store with the new values.</li>
+<li>Only then clean Git history — cleanup without rotation leaves a still-valid key in old clones, forks, CI logs, and backups.</li>
+</ol>
+<p>History rewrite removes the secret from <em>this</em> repo’s Git objects after a successful force-push. It does not recall copies that already left the repo.</p>
+<h3 id="confirm-the-leak">Confirm the leak</h3>
+<p>List commits that still touch a sensitive path (for example <code>.env</code>):</p>
+<div class="cmd-fill">
+  <div class="cmd-fill-bar">
+    <span>bash</span>
+    <button type="button" class="cmd-fill-copy">Copy</button>
+  </div>
+<pre><code class="language-bash">git log --all --full-history -- .env
+</code></pre>
+</div>
+<p>Search the current tip for key-like strings:</p>
+<div class="cmd-fill">
+  <div class="cmd-fill-bar">
+    <span>bash</span>
+    <button type="button" class="cmd-fill-copy">Copy</button>
+  </div>
+<pre><code class="language-bash">git grep -n -I -E 'AKIA[0-9A-Z]{16}|sk-[a-zA-Z0-9]{20,}|ghp_|BEGIN .*PRIVATE KEY' HEAD
+</code></pre>
+</div>
+<p>Search <strong>every commit</strong> (slower; catches secrets removed from the tip but still in history):</p>
+<div class="cmd-fill">
+  <div class="cmd-fill-bar">
+    <span>bash</span>
+    <button type="button" class="cmd-fill-copy">Copy</button>
+  </div>
+<pre><code class="language-bash">git rev-list --all | while read c; do git grep -n -I -E 'AKIA[0-9A-Z]{16}|sk-[a-zA-Z0-9]{20,}|ghp_|BEGIN .*PRIVATE KEY' &quot;$c&quot; 2&gt;/dev/null; done
+</code></pre>
+</div>
+<p>If the tip is clean but <code>git log --all --full-history -- .env</code> still lists old commits, the secret is in history and needs a rewrite (or at least rotation).</p>
+<h3 id="stop-tracking-going-forward">Stop tracking going forward</h3>
+<p>Make sure the sensitive path is ignored and no longer in the index (details in <a href="#gitignore">Everyday extras</a>):</p>
+<div class="cmd-fill">
+  <div class="cmd-fill-bar">
+    <span>bash</span>
+    <button type="button" class="cmd-fill-copy">Copy</button>
+  </div>
+<pre><code class="language-bash">echo '.env' &gt;&gt; .gitignore
+</code></pre>
+</div>
+<div class="cmd-fill">
+  <div class="cmd-fill-bar">
+    <span>bash</span>
+    <button type="button" class="cmd-fill-copy">Copy</button>
+  </div>
+<pre><code class="language-bash">git rm --cached .env
+</code></pre>
+</div>
+<div class="cmd-fill">
+  <div class="cmd-fill-bar">
+    <span>bash</span>
+    <button type="button" class="cmd-fill-copy">Copy</button>
+  </div>
+<pre><code class="language-bash">git add .gitignore
+</code></pre>
+</div>
+<div class="cmd-fill">
+  <div class="cmd-fill-bar">
+    <span>bash</span>
+    <button type="button" class="cmd-fill-copy">Copy</button>
+  </div>
+<pre><code class="language-bash">git commit -m &quot;Stop tracking .env; ignore local secrets.&quot;
+</code></pre>
+</div>
+<p>That only fixes <strong>new</strong> commits. Old blobs remain until you rewrite history.</p>
+<h3 id="rewrite-history-with-git-filter-repo">Rewrite history with <code>git filter-repo</code></h3>
+<p><code>git filter-repo</code> is the current recommended tool for purging paths or strings from history. Install it first (examples):</p>
+<div class="cmd-fill">
+  <div class="cmd-fill-bar">
+    <span>bash</span>
+    <button type="button" class="cmd-fill-copy">Copy</button>
+  </div>
+<pre><code class="language-bash">pip install git-filter-repo
+</code></pre>
+</div>
+<p>or, on Debian/Ubuntu:</p>
+<div class="cmd-fill">
+  <div class="cmd-fill-bar">
+    <span>bash</span>
+    <button type="button" class="cmd-fill-copy">Copy</button>
+  </div>
+<pre><code class="language-bash">sudo apt install git-filter-repo
+</code></pre>
+</div>
+<p>Work on a <strong>fresh mirror clone</strong> so you can discard the attempt if something goes wrong:</p>
+<div class="cmd-fill" data-placeholder="OWNER/REPO">
+  <div class="cmd-fill-bar">
+    <span>bash</span>
+    <button type="button" class="cmd-fill-copy">Copy</button>
+  </div>
+<pre><code class="language-bash">git clone --mirror https://github.com/<span class="cmd-slot" contenteditable="true" spellcheck="false" role="textbox" aria-label="owner/repo">OWNER/REPO</span>.git
+</code></pre>
+</div>
+<div class="cmd-fill" data-placeholder="REPO.git">
+  <div class="cmd-fill-bar">
+    <span>bash</span>
+    <button type="button" class="cmd-fill-copy">Copy</button>
+  </div>
+<pre><code class="language-bash">cd <span class="cmd-slot" contenteditable="true" spellcheck="false" role="textbox" aria-label="mirrored repo directory">REPO.git</span>
+</code></pre>
+</div>
+<p>Remove a whole sensitive file from every commit (example: <code>.env</code>):</p>
+<div class="cmd-fill">
+  <div class="cmd-fill-bar">
+    <span>bash</span>
+    <button type="button" class="cmd-fill-copy">Copy</button>
+  </div>
+<pre><code class="language-bash">git filter-repo --invert-paths --path .env
+</code></pre>
+</div>
+<p><code>--invert-paths</code> means “keep everything <em>except</em> these paths.” <code>--path .env</code> is the path to drop from all history.</p>
+<p>To scrub a known secret <em>string</em> that was pasted into ordinary files (replace the placeholders with the real leaked value and a safe substitute):</p>
+<div class="cmd-fill">
+  <div class="cmd-fill-bar">
+    <span>bash</span>
+    <button type="button" class="cmd-fill-copy">Copy</button>
+  </div>
+<pre><code class="language-bash">git filter-repo --replace-text &lt;(printf '%s==&gt;%s\n' 'THE_LEAKED_SECRET' 'REDACTED')
+</code></pre>
+</div>
+<p>You can also put many lines of <code>old==&gt;new</code> in a file and pass <code>--replace-text replacements.txt</code>.</p>
+<p>Commit hashes change. Tags and branch tips move to the rewritten commits. Coordinate with anyone else who has a clone before you force-push.</p>
+<p>(Older guides mention the BFG Repo-Cleaner. Prefer <code>git filter-repo</code> for new cleanups; the idea is the same: rewrite objects, then force-push.)</p>
+<h3 id="force-push-the-cleaned-history">Force-push the cleaned history</h3>
+<p>After a successful rewrite in the mirror clone, push every ref back to GitHub. This <strong>rewrites remote history</strong>:</p>
+<div class="cmd-fill">
+  <div class="cmd-fill-bar">
+    <span>bash</span>
+    <button type="button" class="cmd-fill-copy">Copy</button>
+  </div>
+<pre><code class="language-bash">git push --force --all origin
+</code></pre>
+</div>
+<div class="cmd-fill">
+  <div class="cmd-fill-bar">
+    <span>bash</span>
+    <button type="button" class="cmd-fill-copy">Copy</button>
+  </div>
+<pre><code class="language-bash">git push --force --tags origin
+</code></pre>
+</div>
+<p><code>--force</code> overwrites remote branches/tags with your rewritten ones. Do this only when the team agrees; it breaks any clone still based on the old hashes. Prefer a normal <code>git push</code> for day-to-day work — force-push belongs to recovery workflows like this one.</p>
+<p>If branch protection blocks force-push on <code>main</code>, temporarily relax the rule (or use an admin override), push, then turn protection back on.</p>
+<h3 id="what-collaborators-must-do">What collaborators must do</h3>
+<p>Old local clones still contain the leaked blobs. Tell everyone to <strong>re-clone</strong>, or to reset hard to the new remote tips after fetching (risky if they have unpushed work). Safest:</p>
+<ol>
+<li>Stash or copy any unpushed work somewhere outside the repo.</li>
+<li>Delete the old local clone.</li>
+<li><code>git clone</code> again from the cleaned remote.</li>
+</ol>
+<p>Do not merge old local branches that still contain the secret back into the cleaned history.</p>
+<h3 id="github-side-cleanup">GitHub-side cleanup</h3>
+<p>After the force-push:</p>
+<ul>
+<li>Confirm the tip and a known-bad old commit: the bad path should be gone from history searches you ran above on a fresh clone.</li>
+<li>Rotate secrets again if there is any doubt they were exposed while the old history was reachable.</li>
+<li>Remember forks, Actions logs, gist mirrors, and downloaded ZIP archives may still hold the old value — rotation covers those cases.</li>
+<li>GitHub may keep unreachable objects for a while after a force-push; for a highly sensitive leak, contact GitHub Support about a cache purge, and rely on rotation first.</li>
+</ul>
+<h3 id="prevention">Prevention</h3>
+<ul>
+<li>Add <code>.env</code>, <code>*.pem</code>, key files, and credential dumps to <code>.gitignore</code> <strong>before</strong> the first commit.</li>
+<li>Keep an <code>env.example</code> (or similar) with placeholder values only — never real keys.</li>
+<li>Use a pre-commit secret scanner (for example <code>gitleaks</code> or GitHub secret scanning) so bad adds fail locally or get flagged on push.</li>
+<li>Prefer short-lived tokens and cloud IAM roles over long-lived access keys in files.</li>
+</ul>
+<p>Quick mental model: <strong>rotate → ignore → purge history → force-push → make teammates re-clone</strong>. Skipping rotation is the most common mistake.</p>
+<hr>
 <h2 id="glossary-of-terms">Glossary of terms</h2>
 <p><a href="#contents">← Back to Contents</a></p>
 <p><strong>Amend</strong> — Replace the most recent <em>local</em> commit (<code>git commit --amend</code>). Do not amend published shared history.</p>
@@ -3647,6 +3836,8 @@ git merge --abort             # or: git rebase --abort
 <p><strong>Detached HEAD</strong> — HEAD points at a commit, not a branch. Fine for inspection; make a branch before committing if you want to keep the work.</p>
 <p><strong>Fast-forward</strong> — Merge where the target branch can simply move forward; no merge commit needed.</p>
 <p><strong>Fetch</strong> — Download remote commits without merging them into your current branch.</p>
+<p><strong>Filter-repo / history rewrite</strong> — Rebuild commits so a path or string never appears (<code>git filter-repo</code>). Changes hashes; requires a force-push. See <a href="#22-cleaning-secrets-from-history">section 22</a>.</p>
+<p><strong>Force-push</strong> — <code>git push --force</code> overwrites a remote branch with your local history. Needed after a rewrite; dangerous on shared branches during normal work.</p>
 <p><strong>HEAD</strong> — The commit you have checked out (usually the tip of the current branch).</p>
 <p><strong>Index / staging area</strong> — The next-commit snapshot; populated by <code>git add</code>.</p>
 <p><strong>Init</strong> — Create a new <code>.git</code> directory in a folder (<code>git init</code>).</p>
@@ -3662,6 +3853,7 @@ git merge --abort             # or: git rebase --abort
 <p><strong>Reset</strong> — Move the current branch to another commit; <code>--hard</code> also changes files on disk.</p>
 <p><strong>Restore</strong> — Restore files in the working tree or index from a commit or the index.</p>
 <p><strong>Revert</strong> — New commit that undoes an older commit; safe on shared branches.</p>
+<p><strong>Secret / credential leak</strong> — A password, API key, token, or private key that was committed. Removing it from the tip does not remove it from history; rotate it and purge history (<a href="#22-cleaning-secrets-from-history">section 22</a>).</p>
 <p><strong>Staging</strong> — Selecting changes for the next commit (<code>git add</code>).</p>
 <p><strong>Stash</strong> — Temporary shelf for uncommitted work.</p>
 <p><strong>Tracking branch / upstream</strong> — The remote branch <code>git pull</code> / <code>git push</code> use by default (<code>origin/main</code>).</p>
@@ -4218,6 +4410,34 @@ git merge --abort             # or: git rebase --abort
 <tr>
 <td><code class="nowrap">git status -h</code></td>
 <td>Short flags help for a command</td>
+</tr>
+<tr>
+<td><strong>Secrets in history</strong> (<a href="#22-cleaning-secrets-from-history">§22</a>)</td>
+<td></td>
+</tr>
+<tr>
+<td><code>git log --all --full-history -- .env</code></td>
+<td>List commits that still touch a sensitive path</td>
+</tr>
+<tr>
+<td><code>git grep -n -I -E '…' HEAD</code></td>
+<td>Search the current tip for key-like strings</td>
+</tr>
+<tr>
+<td><code>git filter-repo --invert-paths --path .env</code></td>
+<td>Remove <code class="nowrap">.env</code> from every commit in history</td>
+</tr>
+<tr>
+<td><code>git filter-repo --replace-text replacements.txt</code></td>
+<td>Replace leaked strings across history (<code class="nowrap">old==&gt;new</code> lines)</td>
+</tr>
+<tr>
+<td><code class="nowrap">git push --force --all origin</code></td>
+<td>Publish rewritten branches (after filter-repo)</td>
+</tr>
+<tr>
+<td><code class="nowrap">git push --force --tags origin</code></td>
+<td>Publish rewritten tags</td>
 </tr>
 </tbody>
 </table></div>
