@@ -1,0 +1,21 @@
+# Local planning notes (not published with the book)
+plans/
+
+# Secrets / local env
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+*.Zone.Identifier
+.idea/
+.vscode/

@@ -14,6 +14,7 @@ The rendered books are published at <https://jjones3000.github.io/CUSTOM_TEXTBOO
 | Calculus | [Calculus](https://jjones3000.github.io/CUSTOM_TEXTBOOKS/CALCULUS/calculus.html) |
 | Git and versioning | [Git](https://jjones3000.github.io/CUSTOM_TEXTBOOKS/GITHUB/GITHUB.html) |
 | Keras | [Keras](https://jjones3000.github.io/CUSTOM_TEXTBOOKS/Keras/KERAS.html) |
+| LangChain | [LangChain](https://jjones3000.github.io/CUSTOM_TEXTBOOKS/LANGCHAIN/lang-chain.html) |
 | Linear algebra | [Linear algebra](https://jjones3000.github.io/CUSTOM_TEXTBOOKS/LINEAR_ALGEBRA/linear_algebra.html) |
 | Machine learning | [Machine learning](https://jjones3000.github.io/CUSTOM_TEXTBOOKS/MACHINE_LEARNING/ML.html) |
 | Security tools for Ubuntu | [Security](https://jjones3000.github.io/CUSTOM_TEXTBOOKS/SECURITY/security.html) |
